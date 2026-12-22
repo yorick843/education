@@ -1,0 +1,66 @@
+<section class="mod wide" id="stand" data-title="Стенд «Сломай клиента»" data-group="Часть 3. Контракт и его жизнь" data-desc="Двенадцать изменений, три живых клиента: предскажите, кто упадёт" data-min="45-60" data-noterms>
+<style>
+.kg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px}html.narrow .kg{grid-template-columns:minmax(0,1fr)}
+.kb{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}.kb h4{margin:0 0 8px}.kl{display:grid;gap:5px}.kl button{text-align:left;font-size:15px;background:var(--bg)}.kl button.on{border-color:var(--acc);background:var(--soft)}.kl button .mk{float:right;font-weight:700}.mk.y{color:var(--ok)}.mk.n{color:var(--warn)}
+.kc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.kc{grid-template-columns:minmax(0,1fr)}}.kc>div{border:2px solid var(--line);border-radius:12px;padding:12px;font-size:15px}.kc b{display:block}.kc .out{font:14px/1.5 var(--mono);background:var(--panel);border-radius:7px;padding:8px;margin:8px 0;min-height:64px;overflow-wrap:anywhere}.kc .ok{border-color:var(--ok)}.kc .bad{border-color:var(--bad)}.kc .sil{border-color:var(--warn)}.kc select{font:15px var(--txt);width:100%;min-height:44px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.kb .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kb pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:13.5px}.kb pre .cp{display:none}.kb label{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}.kb input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}.verd{font-weight:600}
+</style>
+<h2>Стенд «Сломай клиента»</h2>
+<p class="lead">Вы отвечаете за API заявок. Выберите изменение, предскажите, что будет с каждым клиентом, и выпустите.</p>
+<div class="note"><b>Чем стенд отличается от жизни</b>Три клиента внутри страницы — настоящие маленькие программы: каждая сама разбирает ответ и падает по-настоящему. Но в жизни вы их кода не видите, а изменения выходят не по одному.</div>
+<ol class="steps"><li><div>Выберите изменение и посмотрите, как поменялся ответ сервиса или правила запроса.</div></li><li><div>Предскажите судьбу каждого клиента: работает, падает или <b>молча ошибается</b> — показывает неверное и не знает об этом.</div></li><li><div>Нажмите «Выпустить как есть», затем «Выпустить безопасно» и сравните.</div></li></ol>
+<div class="widget kg" id="kw"><div><div class="kb"><h4>Изменения <span id="kN" style="font-weight:400;color:var(--mut)"></span></h4><div class="kl" id="kL"></div></div>
+<div class="kb"><h4>Договорённость</h4><label><input type="checkbox" id="kT"><span>Отчётность пропускает незнакомые поля. Сейчас она сверяет ответ строго и на лишнее поле отвечает отказом.</span></label></div></div>
+<div><div class="kb"><h4 id="kH"></h4><p id="kD" style="margin:0"></p><pre id="kJ"></pre></div>
+<div class="kb"><h4>Клиенты</h4><div class="kc" id="kC"></div><div class="bt"><button type="button" class="pri" id="kGo">Выпустить как есть</button><button type="button" id="kSafe">Выпустить безопасно</button></div><p id="kV" class="verd" aria-live="polite"></p><p id="kW" style="margin:0"></p><div class="bt"><button type="button" id="kR">Начать заново</button></div></div></div></div>
+<h3>Что унести со стенда</h3>
+<ul><li><b>Падение — не худший исход.</b> Копейки вместо рублей не сломали никого, и ошибку нашёл бы инвестор.</li><li><b>«Мы просто добавили поле»</b> безопасно, только если клиенты заранее обещали пропускать незнакомое.</li><li><b>Один и тот же релиз</b> для одного клиента незаметен, а другого останавливает. Поэтому список потребителей — часть контракта.</li></ul>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const base=()=>({id:'ord-58213',ticker:'MORE',quantity:10,filled:4,price:{amount:'200.50',currency:'RUB'},status:'partially_filled',createdAt:'2026-12-22T11:24:05Z',comment:null});
+const KNOWN=Object.keys(base()),ST={accepted:'Принята',partially_filled:'Исполнена частично',filled:'Исполнена',cancelled:'Отменена'};
+const need=(v,n)=>{if(v===undefined)throw Error('нет поля '+n);return v};
+/* три клиента: каждый разбирает ответ своим кодом */
+const CL=[
+{n:'Мобильное приложение',s:'версия 3.1, стоит на телефонах',q:{accountId:'acc-1001',ticker:'MORE',side:'buy',quantity:10},
+ r:o=>{const a=need(o.price,'price').amount.replace('.',','),s=ST[o.status];if(!s)throw Error('нет подписи для статуса '+o.status);const c=o.comment!==null?o.comment.trim():'';const d=new Date(o.createdAt);if(isNaN(d))throw Error('дата не читается');
+  return `MORE ${o.filled}/${o.quantity} шт. по ${a} ₽ · ${s} · ${String(d.getUTCHours()+3).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`+(c?' · '+c:'')}},
+{n:'Сервис отчётности',s:'внутренний, сверяет ответ строго',q:null,
+ r:(o,t)=>{if(!t){const x=Object.keys(o).find(k=>!KNOWN.includes(k))||Object.keys(o.price).filter(k=>k!=='amount'&&k!=='currency').map(k=>'price.'+k)[0];if(x)throw Error('лишнее поле '+x)}KNOWN.forEach(k=>need(o[k],k));const d=new Date(o.createdAt);if(isNaN(d))throw Error('дата не читается');return `Оборот за ${d.toISOString().slice(0,10)}: ${(o.filled*Number(o.price.amount)).toFixed(2)} ₽`}},
+{n:'Партнёр «Компас»',s:'меняется по договору, раз в квартал',q:{accountId:'acc-7',ticker:'MORE',side:'buy',quantity:5000},
+ r:o=>{const s=ST[o.status]||'В обработке';return `Заявка ${need(o.id,'id')}: ${need(o.quantity,'quantity')} шт., цена ${Number(need(o.price,'price').amount).toFixed(2)} ₽, ${s.toLowerCase()}`}}];
+const REQ=(b,r)=>{if(r.tif&&!b.timeInForce)return'400: нет обязательного поля timeInForce';if(b.quantity>(r.max||10000))return'400: quantity больше '+r.max;return null};
+/* c — изменение ответа, r — новые правила запроса, sc/sr — безопасный вариант */
+const M=[
+{t:'Добавить поле venue',d:'В ответе появляется площадка, где исполняется заявка.',c:o=>{o.venue='MOEX'},sc:o=>{o.venue='MOEX'},w:'Само изменение безобидно, пока клиенты пропускают незнакомое. Строгая сверка превращает любое добавление в поломку. Включите договорённость слева и выпустите ещё раз.',sw:'Правило «пропускайте незнакомые поля» пишут в контракт до первого релиза.'},
+{t:'Переименовать quantity в qty',d:'Команде так привычнее.',c:o=>{o.qty=o.quantity;delete o.quantity},sc:o=>{o.qty=o.quantity},w:'Приложение не упало: оно показывает «undefined» вместо количества. Остальные остановились.',sw:'Оба поля живут рядом, старое помечено устаревшим. Удалят его, когда не останется читателей.'},
+{t:'Цена числом, а не строкой',d:'200.5 вместо "200.50": «так же короче».',c:o=>{o.price.amount=200.5},sc:o=>{},w:'Приложение вызывало у цены операцию, которая есть только у строк. Двум другим повезло: их код переводит всё в число.',sw:'Тип существующего поля не меняют. Нужен другой — заводят новое поле.'},
+{t:'Новый статус suspended',d:'Биржа приостановила торги, заявка ждёт.',c:o=>{o.status='suspended'},sc:o=>{o.status='accepted';o.statusDetail='suspended'},ok:{2:1},sok:1,w:'«Компас» заранее решил, что делать с незнакомым, и показал «в обработке». Приложение такого не умело.',sw:'Старое поле хранит знакомое значение, подробность лежит рядом в новом. А в контракт добавляем правило для незнакомых значений.'},
+{t:'Убрать пустой comment',d:'Он всё равно всегда null, зачем занимать место.',c:o=>{delete o.comment},sc:o=>{},w:'«Пусто» и «поля нет» — разные вещи. Приложение проверяло на null, а получило отсутствие.',sw:'Пустое поле остаётся в ответе. Убирают его так же, как любое другое: с предупреждением и сроком.'},
+{t:'filled станет null, пока сверяем',d:'Число исполненных бумаг временно неизвестно, отдаём null.',c:o=>{o.filled=null},sc:o=>{o.filledStatus='checking'},w:'Никто не упал. Но отчётность умножила пустоту на цену, получила ноль и записала его в оборот. А приложение показало «null/10».',sw:'Прежнее поле хранит последнее известное число, рядом появилась пометка «сверяем».'},
+{t:'Дата в привычном виде',d:'22.12.2026 14:24 вместо 2026-12-22T11:24:05Z.',c:o=>{o.createdAt='22.12.2026 14:24'},sc:o=>{o.createdAtText='22.12.2026 14:24'},w:'Формат даты — часть типа. «Компас» уцелел лишь потому, что дату не показывает.',sw:'Дата для программы остаётся прежней. Вид для человека — дело экрана, в крайнем случае отдельное поле.'},
+{t:'Цена в копейках',d:'20050 вместо 200.50, поле и тип прежние.',c:o=>{o.price.amount='20050'},sc:o=>{o.price.amountMinor=20050},w:'Самое опасное изменение стенда: ни одной ошибки в журнале, а у всех цена выросла в сто раз.',sw:'Новые единицы — новое имя. По нему видно, что внутри: amountMinor, «в минимальных единицах».'},
+{t:'Обязательный срок заявки',d:'Новое обязательное поле timeInForce в запросе.',r:{tif:1},sr:{},w:'Старые клиенты о поле не знают и прислать его не могут. Отчётность заявок не создаёт, поэтому цела.',sw:'Поле необязательное, а если его нет, берём прежнее поведение: «до конца дня».'},
+{t:'Необязательный срок заявки',d:'То же поле, но необязательное. Не прислали — «до конца дня».',r:{},sr:{},w:'Все целы: сервис требует не больше, чем вчера.',sw:'Менять нечего: изменение уже безопасно.'},
+{t:'Предел: не больше 1000 бумаг',d:'Было 10 000 за одну заявку.',r:{max:1000},sr:{},w:'Проверка стала строже, и крупные заявки «Компаса» перестали проходить. На тестах с десятью бумагами этого не видно.',sw:'Сначала смотрим по журналу, кто присылает больше тысячи, предупреждаем и только потом включаем предел.'},
+{t:'Новый метод: список сделок',d:'GET /orders/{id}/fills. Старые методы не тронуты.',c:o=>{},sc:o=>{},w:'Новый адрес никому не мешает: о нём ещё никто не знает.',sw:'Менять нечего: изменение уже безопасно.'}];
+const OPT=[['','Ваш прогноз…'],['ok','Работает'],['bad','Падает'],['sil','Молча ошибается']],LBL={ok:'Работает',bad:'Упал',sil:'Молча ошибается'};
+let cur=0,done={},mode='';
+const resp=(m,safe)=>{const o=base(),f=safe?m.sc:m.c;if(f)f(o);return o};
+function run(i,safe){const m=M[i],o=resp(m,safe),r=(safe?m.sr:m.r)||{},t=$('kT').checked,b=base();return CL.map((c,k)=>{
+ if(c.q){const e=REQ(c.q,r);if(e)return{k:'bad',x:'Заявка не отправлена. '+e}}
+ let x;try{x=c.r(o,t)}catch(e){return{k:'bad',x:e instanceof TypeError?'программа ждала здесь текст, а его нет':e.message}}
+ return{k:x===c.r(b,true)||(safe?m.sok:m.ok&&m.ok[k])?'ok':'sil',x}})}
+function show(res){$('kC').innerHTML=CL.map((c,k)=>{const r=res&&res[k],p=done[cur]&&done[cur].p||[];return `<div class="${r?r.k:''}"><b>${c.n}</b><span style="font-size:13.5px;color:var(--mut)">${c.s}</span><div class="out">${r?esc(r.x):esc(c.r(base(),true))}</div>${r?`<b>${LBL[r.k]}</b>`:''}${mode?(p[k]?`<span style="font-size:14px">Прогноз: ${OPT.find(z=>z[0]===p[k])[1].toLowerCase()}</span>`:''):`<select data-k="${k}" aria-label="Прогноз: ${c.n}">${OPT.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`}</div>`}).join('')}
+function view(){const m=M[cur];$('kH').textContent=`${cur+1}. ${m.t}`;$('kD').textContent=m.d;
+ const s=mode==='safe';$('kJ').textContent=(m.c?'Ответ GET /v1/orders/ord-58213\n'+JSON.stringify(resp(m,s),null,1):'Запрос POST /v1/orders, правила\n'+(m.r.tif?(s?'timeInForce — необязательно, по умолчанию "day"':'timeInForce — обязательно: "day" или "gtc"'):m.r.max?(s?'quantity — от 1 до 10 000, крупные заявки пока только считаем':'quantity — от 1 до 1000'):'timeInForce — необязательно, по умолчанию "day"'));
+ $('kL').innerHTML=M.map((x,i)=>{const d=done[i];return `<button type="button" data-i="${i}" class="${i===cur?'on':''}">${i+1}. ${x.t}${d?`<span class="mk ${d.s===3?'y':'n'}">${d.s===null?'•':d.s+'/3'}</span>`:''}</button>`}).join('');
+ const g=Object.values(done).filter(d=>d.s!==null);$('kN').textContent=`выпущено ${Object.keys(done).length} из ${M.length}, угадано ${g.reduce((a,d)=>a+d.s,0)} из ${g.length*3}`}
+function go(safe){const res=run(cur,safe),m=M[cur];if(!safe&&!done[cur]){const p=[...document.querySelectorAll('#kC select')].map(x=>x.value);const full=p.length===3&&p.every(Boolean);done[cur]={p,s:full?p.filter((v,i)=>v===res[i].k).length:null}}
+ mode=safe?'safe':'raw';show(res);const bad=res.filter(r=>r.k!=='ok').length;$('kV').textContent=(safe?'Безопасный вариант: ':'Как есть: ')+(bad?`пострадали клиенты: ${bad} из 3`:'все клиенты работают');
+ $('kW').textContent=safe?m.sw+(bad?' Но отчётность всё ещё сверяет строго: включите договорённость слева и повторите.':''):m.w+(done[cur].s===null?' Прогноз по этому изменению не засчитан: выбраны не все ответы.':'');view()}
+function pick(i){cur=i;mode='';$('kV').textContent='';$('kW').textContent='';view();show()}
+$('kL').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pick(+b.dataset.i);if(document.documentElement.classList.contains('narrow'))$('kH').scrollIntoView({block:'center'});else $('kL').children[cur].focus({preventScroll:true})}};
+$('kGo').onclick=()=>go(false);$('kSafe').onclick=()=>go(true);$('kT').onchange=()=>{if(mode)go(mode==='safe')};
+$('kR').onclick=()=>{done={};$('kT').checked=false;pick(0)};pick(0)}</script>
+</section>

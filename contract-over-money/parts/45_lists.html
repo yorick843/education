@@ -1,0 +1,49 @@
+<section class="mod wide" id="lists" data-title="Большие списки" data-group="Часть 2. Проектирование" data-desc="Страницы, фильтры, сортировка и почему заявка показалась дважды">
+<style>.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.pg{grid-template-columns:minmax(0,1fr)}}.pg>div{border:1px solid var(--line);border-radius:12px;padding:14px}.pg h4{margin:0 0 6px}.pg .rw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pg .od{font:600 14px var(--mono);border:1px solid var(--line);border-radius:7px;padding:4px 9px;background:var(--panel)}.pg .od.new{border-color:var(--acc);background:var(--soft)}.pg .od.dup{background:var(--bad);color:var(--bg)}.pg .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pg .sm{font-size:14px;color:var(--mut)}</style>
+<h2>Большие списки</h2>
+<p class="lead">На тестовом стенде у инвестора пять заявок, и метод отдаёт их все. У живого трейдера их сорок тысяч.</p>
+<p>Список без предела однажды положит и сервис, и приложение. Поэтому любой метод, который возвращает список, с первого дня отдаёт его частями — страницами. Добавить их потом нельзя, не сломав клиентов: те привыкли, что в ответе всё.</p>
+<h3>Два способа листать</h3>
+<table class="stack"><tr><th></th><th>По смещению (offset)</th><th>По курсору (cursor)</th></tr>
+<tr><td>Запрос</td><td><code>?offset=100&amp;limit=50</code></td><td><code>?after=b3JkLTU4MjEz&amp;limit=50</code></td></tr>
+<tr><td>Смысл</td><td>Пропусти сто, дай пятьдесят</td><td>Дай пятьдесят после вот этой</td></tr>
+<tr><td>Прыжок на страницу 7</td><td>Да</td><td>Нет, только дальше и иногда назад</td></tr>
+<tr><td>Список пополняется, пока листают</td><td>Повторы и пропуски</td><td>Листает ровно</td></tr>
+<tr><td>Далёкие страницы</td><td>Всё медленнее: базе приходится отсчитать пропущенное</td><td>Одинаково быстро, если есть подходящий индекс</td></tr>
+<tr><td>Когда</td><td>Справочник, экран сотрудника с номерами страниц</td><td>Лента заявок, история операций, выгрузка партнёру</td></tr></table>
+<h3>Посмотрите, как заявка показывается дважды</h3>
+<p>Новые заявки встают в начало списка. Прочитайте первую страницу, затем добавьте новую заявку и попросите вторую страницу обоими способами.</p>
+<div class="widget"><div class="pg"><div style="grid-column:1/-1"><h4>В базе, от новых к старым</h4><div class="rw" id="lB"></div><div class="bt"><button type="button" id="lA">Биржа приняла новую заявку</button><button type="button" id="lR">Начать заново</button></div></div>
+<div><h4>По смещению</h4><p class="sm" id="lOq"></p><div class="rw" id="lO"></div><div class="bt"><button type="button" class="pri" id="lOn">Следующая страница</button></div><p class="sm" id="lOs" aria-live="polite"></p></div>
+<div><h4>По курсору</h4><p class="sm" id="lCq"></p><div class="rw" id="lC"></div><div class="bt"><button type="button" class="pri" id="lCn">Следующая страница</button></div><p class="sm" id="lCs" aria-live="polite"></p></div></div></div>
+<script>{const $=i=>document.getElementById(i);let db,o,c,n;
+const chip=(x,k)=>`<span class="od ${k||''}">${x}</span>`;
+const draw=()=>{$('lB').innerHTML=db.map(x=>chip(x,x>9?'new':'')).join('');
+$('lOq').innerHTML=`Следующий запрос: <code>?offset=${o.length}&limit=3</code>`;$('lCq').innerHTML=c.length?`Следующий запрос: <code>?after=${c[c.length-1]}&limit=3</code>`:'Следующий запрос: <code>?limit=3</code>';
+const seen=new Set();$('lO').innerHTML=o.map(x=>{const d=seen.has(x);seen.add(x);return chip(x,d?'dup':'')}).join('')||'пусто';$('lC').innerHTML=c.map(x=>chip(x)).join('')||'пусто';
+const dup=o.length-new Set(o).size;$('lOs').textContent=dup?`Повторов: ${dup}. Приложение покажет заявку дважды, а отчёт посчитает её два раза.`:'';
+$('lOn').disabled=o.length>=db.length;$('lCn').disabled=c.length>0&&db.indexOf(c[c.length-1])===db.length-1;$('lCs').textContent=$('lCn').disabled?'Дошли до конца без повторов. Новые заявки клиент увидит, когда начнёт список сначала.':''};
+const reset=()=>{db=[9,8,7,6,5,4,3,2,1];o=[];c=[];n=10;draw()};
+$('lA').onclick=()=>{if(n>14)return;db.unshift(n++);draw()};$('lOn').onclick=()=>{o.push(...db.slice(o.length,o.length+3));draw()};
+$('lCn').onclick=()=>{const i=c.length?db.indexOf(c[c.length-1])+1:0;c.push(...db.slice(i,i+3));draw()};$('lR').onclick=reset;reset()}</script>
+<p>Со смещением бывает и обратное: если запись из начала исчезла, клиент пропустит чужую соседку и не узнает об этом.</p>
+<h3>Как выглядит ответ</h3>
+<pre>GET /v1/orders?accountId=acc-1001&amp;status=filled&amp;limit=50
+
+{
+  "items": [ { "id": "ord-58213", … }, … ],
+  "nextCursor": "b3JkLTU4MTYz"
+}</pre>
+<p>Список лежит в поле <code>items</code>, а не занимает весь ответ: рядом останется место для служебных полей. Нет <code>nextCursor</code> — дошли до конца. Курсор для клиента — непрозрачная строка: разбирать и собирать её самому нельзя, и это тоже записывают в контракт.</p>
+<h3>Чего обычно не хватает в постановке</h3>
+<table class="stack"><tr><th>Вопрос</th><th>Пример ответа</th></tr>
+<tr><td>Размер страницы по умолчанию и предел</td><td>50, не больше 200. Просят больше — отдаём 200 или отказываем с 400: выберите и запишите</td></tr>
+<tr><td>Порядок</td><td>По <code>createdAt</code> от новых к старым, при совпадении — по <code>id</code></td></tr>
+<tr><td>Фильтры и их сочетание</td><td><code>status=filled,cancelled</code> — любой из двух; разные параметры — одновременно</td></tr>
+<tr><td>Границы периода</td><td><code>from</code> входит, <code>to</code> не входит: дни не пересекаются</td></tr>
+<tr><td>Общее количество</td><td>Не отдаём: на большом списке его дорого считать, а экрану оно не нужно</td></tr>
+<tr><td>Глубина истории</td><td>Три года, старше — через отчёт</td></tr></table>
+<div class="warn"><b>Порядок без второго ключа</b>Две заявки созданы в одну миллисекунду. Если сортировать только по времени, их взаимный порядок может меняться от запроса к запросу, и одна потеряется на стыке страниц. Добавляйте в сортировку уникальное поле.</div>
+<div class="ana"><b>Аналогия</b>Смещение — «открой книгу на сотой странице». Курсор — закладка. Если в начало вклеят новую главу, сотая страница окажется другой, а закладка останется на месте.<small>Где аналогия хромает: закладка живёт сколько угодно, а курсор может устареть. Срок его жизни укажите в контракте.</small></div>
+<div class="quiz" data-q="lists"></div>
+</section>

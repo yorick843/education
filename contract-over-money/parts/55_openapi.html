@@ -1,0 +1,115 @@
+<section class="mod wide" id="openapi" data-title="OpenAPI руками" data-group="Часть 3. Контракт и его жизнь" data-desc="Как читать и писать описание API, которое понимает и человек, и программа">
+<h2>OpenAPI руками</h2>
+<p class="lead">Таблица в Confluence понятна людям, но программа её не проверит. Описание в формате OpenAPI читают и те и другие.</p>
+<p><b>OpenAPI</b> — стандартный формат описания HTTP API, обычно файл YAML. Из одного файла получают документацию, поддельный сервис для приложения (mock), проверки ответов и заготовки кода. Старое имя формата — Swagger: так до сих пор называют и инструменты, и сами описания.</p>
+<div class="fig"><div class="cap">Один файл — пять применений</div><pre class="mermaid">
+flowchart LR
+  F["orders.yaml"] --> D["Документация"]
+  F --> M["Поддельный<br/>сервис"]
+  F --> T["Проверка<br/>ответов"]
+  F --> G["Заготовки кода"]
+  F --> R["Сравнение версий:<br/>что сломали"]
+  class F q
+  class D,M,T,G,R fin
+</pre><p class="how">Как читать: файл слева пишет аналитик вместе с разработчиком. Всё справа собирается программами. Последний блок ловит ломающие изменения ещё на ревью.</p></div>
+<h3>Скелет</h3>
+<table class="stack"><tr><th>Раздел</th><th>Что в нём</th></tr>
+<tr><td><code>openapi</code></td><td>Версия самого формата</td></tr>
+<tr><td><code>info</code></td><td>Название и версия <b>вашего</b> API</td></tr>
+<tr><td><code>paths</code></td><td>Адреса, внутри — методы, внутри — параметры, тело и ответы</td></tr>
+<tr><td><code>components</code></td><td>Общие части: схемы, параметры, ошибки. На них ссылаются через <code>$ref</code></td></tr></table>
+<h3>Целый контракт на одном экране</h3>
+<p>Это рабочий файл: скопируйте его в редактор с поддержкой OpenAPI и увидите документацию.</p>
+<pre>openapi: 3.1.1
+info:
+  title: Заявки «Тихой гавани»
+  version: 1.4.0
+paths:
+  /v1/orders:
+    post:
+      operationId: createOrder
+      summary: Подать заявку
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Номер операции. Повтор с тем же ключом не создаёт заявку
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewOrder' }
+      responses:
+        '201':
+          description: Заявка принята
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '409':
+          description: Не хватает денег или закрыты торги
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+components:
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: string
+          pattern: '^\d+\.\d{2,4}$'
+          examples: ['200.50']
+        currency: { type: string, examples: [RUB] }
+    NewOrder:
+      type: object
+      required: [accountId, ticker, side, quantity, limitPrice]
+      properties:
+        accountId: { type: string }
+        ticker: { type: string, examples: [MORE] }
+        side: { type: string, enum: [buy, sell] }
+        quantity: { type: integer, minimum: 1, maximum: 10000 }
+        limitPrice: { $ref: '#/components/schemas/Money' }
+    Order:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id: { type: string, examples: [ord-58213] }
+        status:
+          type: string
+          description: &gt;
+            accepted, partially_filled, filled, cancelled.
+            Список может расширяться: незнакомое значение
+            показывайте как «В обработке».
+        createdAt: { type: string, format: date-time }
+        commission:
+          description: Появляется после исполнения
+          $ref: '#/components/schemas/Money'
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string, examples: [insufficient_funds] }</pre>
+<h3>Читаем по строкам</h3>
+<div class="cards"><div class="card"><h4>Отступы — это структура</h4><p>В YAML вложенность задают пробелы. Табуляция запрещена. Съехавший на два пробела блок окажется в другом месте, и ошибка будет странной.</p></div>
+<div class="card"><h4>required — отдельный список</h4><p>Поле обязательно, только если его имя есть в <code>required</code> своего объекта. Нет в списке — необязательно.</p></div>
+<div class="card"><h4>Коды ответа в кавычках</h4><p><code>'201'</code> — это ключ, то есть строка. Без кавычек часть инструментов споткнётся.</p></div>
+<div class="card"><h4>$ref — ссылка</h4><p>Деньги описаны один раз. Измените <code>Money</code> — изменится везде.</p></div>
+<div class="card"><h4>Статус без enum</h4><p>В ответе значения перечислены словами намеренно: жёсткий <code>enum</code> превратится в код, который упадёт на новом значении.</p></div>
+<div class="card"><h4>description — ваша работа</h4><p>Тип напишет и генератор. Смысл, единицы и правило для незнакомых значений — только вы.</p></div></div>
+<h3>Чего формат не проверит</h3>
+<table class="stack"><tr><th>Правило</th><th>Где его записать</th></tr>
+<tr><td>Цена нужна только для лимитной заявки</td><td>Словами в <code>description</code> и в тест-кейсах. Схемой можно, но её станет трудно читать</td></tr>
+<tr><td>Инвестор видит только свои заявки</td><td>В требованиях к доступу и описании метода</td></tr>
+<tr><td>После отмены статус меняется не сразу</td><td>На схеме состояний, рядом с контрактом</td></tr>
+<tr><td>Ответ за 300 мс для 95 % запросов</td><td>В нефункциональных требованиях</td></tr></table>
+<div class="note"><b>Какую версию формата брать</b>Свежая ветка — 3.2: вышла в сентябре 2025 года, на декабрь 2026-го актуальна редакция 3.2.1. Она совместима с 3.1. Пример выше написан для 3.1. До сих пор много файлов на 3.0, и у неё есть важное отличие: поле, которое может быть пустым, там пишут как <code>nullable: true</code>, а с 3.1 — как <code>type: [string, 'null']</code>. Перед выбором проверьте, что понимают ваши инструменты.</div>
+<div class="warn"><b>Норвегия и другие сюрпризы YAML</b>Старые разборщики читают <code>no</code>, <code>off</code> и <code>yes</code> без кавычек как «да» и «нет». Код страны <code>NO</code> превращается в <code>false</code>. Строки, похожие на слово или число, берите в кавычки.</div>
+<div class="ana"><b>Аналогия</b>Чертёж детали. По нему и токарь работает, и контролёр меряет, и спорить о размере не приходится.<small>Где аналогия хромает: деталь по чертежу остаётся прежней годами. API меняется, поэтому рядом с файлом нужна история изменений.</small></div>
+<div class="quiz" data-q="openapi"></div>
+</section>
