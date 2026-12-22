@@ -73,3 +73,4 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 footer{border-top:1px solid var(--line);padding:18px;font-size:14.5px;color:var(--mut);text-align:center}
 @media(max-width:520px){.top b{flex:0 1 auto;min-width:0}.top .prog{flex:none}}
 .tag{display:inline-block;padding:3px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);margin:3px 2px}
+.more small{color:var(--mut)}.more td:first-child{width:36%}.more td:last-child{width:22%}@media(max-width:600px){.more td:first-child,.more td:last-child{width:auto}}

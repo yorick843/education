@@ -1,4 +1,4 @@
-<section class="mod wide" id="glossary" data-title="Шпаргалка и глоссарий" data-group="Справочник" data-desc="Главное на одной странице и словарь терминов" data-min="15" data-noterms>
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, курсы и видео по теме, словарь терминов" data-min="15" data-noterms>
 <h2>Шпаргалка</h2>
 <div class="cards"><div class="card"><h4>Пишу требование</h4><p>Кто · что · при каком условии · что получит нарушитель · что в журнале · как проверим.</p></div>
 <div class="card"><h4>Смотрю на поле</h4><p>Ноль, минус, максимум, лишнее поле. Цену, комиссию и роль сервер берёт сам.</p></div>
@@ -8,6 +8,37 @@
 <div class="card"><h4>Ищу угрозы</h4><p>Подмена, подделка, отрицание, раскрытие, отказ, повышение прав. И честный обход правил.</p></div>
 <div class="card"><h4>Разбираю находку</h4><p>Есть ли у нас, используют ли уже, видно ли снаружи, что рядом. Потом тяжесть.</p></div>
 <div class="card"><h4>Закрываю находку</h4><p>Прикрыть сегодня, исправить причину, найти такое же рядом, проверить повторно.</p></div></div>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> аналитику — книга Тани Янки, руководителю — манифест моделирования угроз и каталог KEV. Попробовать руками лучше всего в Web Security Academy.</p>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://eksmo.ru/book/zakhvatyvayushchee-puteshestvie-po-bezopasnosti-veb-prilozheniy-vizualnyy-gid-dlya-nachinayushchikh--ITD1291496/" target="_blank" rel="noopener">Alice and Bob Learn Application Security</a><br><small>Таня Янка · есть русский перевод издательства «Бомбора» (ссылка на него)</small></td><td>Безопасность на каждом шаге разработки, начиная с требований. Самая близкая к аналитику книга списка</td><td><a href="#reqs">Требования безопасности</a></td></tr>
+<tr><td><a href="https://shostack.org/pages/threatsbook/" target="_blank" rel="noopener">Threats: What Every Engineer Should Learn From Star Wars</a><br><small>Адам Шостак, 2023 · на английском</small></td><td>Угрозы по STRIDE на примерах из «Звёздных войн», без жаргона</td><td><a href="#threat">Моделирование угроз</a></td></tr>
+<tr><td><a href="https://shostack.org/books/threat-modeling-book" target="_blank" rel="noopener">Threat Modeling: Designing for Security</a><br><small>Адам Шостак, 2014 · на английском</small></td><td>Подробный учебник по моделированию угроз. Второе издание объявлено на 2 февраля 2027 года: есть смысл подождать</td><td><a href="#threat">Моделирование угроз</a></td></tr>
+<tr><td><b>Безопасность веб-приложений. Разведка, защита, нападение</b><br><small>Эндрю Хоффман · на русском</small></td><td>Для тех, кто хочет понять атаки глубже. Нужны основы веб-разработки</td><td><a href="#inject">Данные, ставшие командой</a>, <a href="#access">Чужое и запретное</a></td></tr>
+</table>
+<h3>Курсы и тренажёры</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://portswigger.net/web-security" target="_blank" rel="noopener">Web Security Academy</a><br><small>PortSwigger · на английском · бесплатно</small></td><td>Уроки и учебные сайты, которые можно законно взламывать. Начните с тем Access control и Business logic vulnerabilities</td><td><a href="#access">Чужое и запретное</a>, <a href="#logic">Дыры в бизнес-логике</a></td></tr>
+<tr><td><a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">OWASP Juice Shop</a><br><small>OWASP · на английском · бесплатно</small></td><td>Нарочно дырявый интернет-магазин. Хорош для командного занятия: ставят на свой компьютер</td><td><a href="#stand">Учебный стенд</a></td></tr>
+</table>
+<h3>Видео и лекции</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/course/127/syllabus" target="_blank" rel="noopener">Анализ безопасности веб-проектов</a><br><small>Stepik, образовательный центр VK в МГТУ · на русском · 4 часа видео</small></td><td>Короткий вводный курс для разработчиков. Записан в 2015 году: принципы верны, инструменты устарели</td><td><a href="#attack">Как устроена атака</a>, <a href="#inject">Данные, ставшие командой</a></td></tr>
+<tr><td><a href="https://habr.com/post/414821" target="_blank" rel="noopener">Школа информационной безопасности Яндекса</a><br><small>Яндекс, 2018 · на русском · бесплатно</small></td><td>Лекции практиков; аналитику полезнее первая — о безопасности веб-приложений</td><td><a href="#attack">Как устроена атака</a></td></tr>
+</table>
+<h3>Статьи, стандарты и справочники</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://owasp.org/projects/top-ten" target="_blank" rel="noopener">OWASP Top 10</a><br><small>OWASP, редакция 2025 · на английском</small></td><td>Первоисточник списка из курса, с примерами и мерами защиты по каждому риску</td><td><a href="#api">Карта OWASP</a></td></tr>
+<tr><td><a href="https://portswigger.net/web-security/api-testing/top-10-api-vulnerabilities" target="_blank" rel="noopener">Темы Academy по списку OWASP API Top 10</a><br><small>PortSwigger · на английском · бесплатно</small></td><td>Каждому риску API сопоставлен урок</td><td><a href="#api">Слабые места API</a></td></tr>
+<tr><td><a href="https://owasp.org/www-project-cheat-sheet-series/" target="_blank" rel="noopener">OWASP Cheat Sheet Series</a><br><small>OWASP · на английском</small></td><td>Больше ста памяток. Удобно брать готовые формулировки для требований</td><td><a href="#reqs">Требования безопасности</a></td></tr>
+<tr><td><a href="https://threatmodelingmanifesto.org/" target="_blank" rel="noopener">Threat Modeling Manifesto</a><br><small>на английском · одна страница</small></td><td>Четыре вопроса и принципы. С него удобно начинать первую встречу команды</td><td><a href="#threat">Моделирование угроз</a></td></tr>
+<tr><td><a href="https://habr.com/ru/articles/987110" target="_blank" rel="noopener">Каталог CISA KEV: что это и как применять</a><br><small>Хабр · на русском</small></td><td>Как список уже используемых уязвимостей помогает решить, что чинить первым</td><td><a href="#triage">Что чинить первым</a></td></tr>
+<tr><td><a href="https://bdu.fstec.ru" target="_blank" rel="noopener">Банк данных угроз ФСТЭК</a><br><small>ФСТЭК России · на русском</small></td><td>Российская база угроз и уязвимостей. С неё начинают, если речь о государственных системах</td><td><a href="#norms">Нормы и стандарты</a></td></tr>
+</table>
+<p><small>Проверено 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору. Иностранные материалы — на английском. Где указано «бесплатно», платить не нужно; у остальных цену смотрите на странице.</small></p>
+</div>
 <h2 style="margin-top:30px">Глоссарий</h2>
 <input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
 <div id="gloss"></div>

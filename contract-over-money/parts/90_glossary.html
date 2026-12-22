@@ -1,4 +1,4 @@
-<section class="mod wide" id="glossary" data-title="Шпаргалка и глоссарий" data-group="Справочник" data-desc="Главное на одной странице и словарь терминов" data-min="15" data-noterms>
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, курсы и видео по теме, словарь терминов" data-min="15" data-noterms>
 <h2>Шпаргалка</h2>
 <div class="cards"><div class="card"><h4>Описываю поле</h4><p>Смысл · тип и формат · единицы · обязательность · границы · кто заполняет · пример.</p></div>
 <div class="card"><h4>Описываю пустоту</h4><p>Поля нет, <code>null</code>, ноль, пустой список — это четыре разных ответа.</p></div>
@@ -10,6 +10,40 @@
 <div class="card"><h4>Смотрю чужой контракт</h4><p>Клиенты → деньги, даты, пустота → ошибки и повторы → списки → имена.</p></div></div>
 <h3>Коды ответа</h3>
 <p><span class="tag"><b>200</b> получилось</span> <span class="tag"><b>201</b> создано</span> <span class="tag"><b>202</b> принято, ещё не сделано</span> <span class="tag"><b>204</b> получилось, тела нет</span> <span class="tag"><b>304</b> не изменилось, берите свою копию</span> <span class="tag"><b>400</b> нарушен контракт</span> <span class="tag"><b>401</b> неизвестно, кто вы</span> <span class="tag"><b>403</b> известно, но нельзя</span> <span class="tag"><b>404</b> нет или чужое</span> <span class="tag"><b>409</b> спорит с состоянием</span> <span class="tag"><b>410</b> было, больше не будет</span> <span class="tag"><b>412</b> изменилось, пока вы думали</span> <span class="tag"><b>422</b> правила не соблюдены</span> <span class="tag"><b>429</b> слишком часто</span> <span class="tag"><b>500</b> сломались мы</span> <span class="tag"><b>503</b> временно не работаем</span> <span class="tag"><b>504</b> не дождались того, кто за нами</span></p>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> книга Сергея Константинова: на русском и бесплатно. Если нужна практика с проверкой — практикум «Первые 10 шагов» на Stepik.</p>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://twirl.github.io/The-API-Book/" target="_blank" rel="noopener">API</a><br><small>Сергей Константинов · на русском и английском · бесплатно</small></td><td>От замысла до обратной совместимости и управления API как продуктом. Больше рассуждений, чем рецептов</td><td><a href="#why">Зачем нужен контракт</a>, <a href="#versions">Версии</a></td></tr>
+<tr><td><a href="https://manning.com/books/the-design-of-web-apis-second-edition" target="_blank" rel="noopener">The Design of Web APIs</a><br><small>Арно Лоре, 2-е издание, 2025 · на английском, есть русский перевод «Проектирование веб-API»</small></td><td>Пошаговый учебник: от потребностей потребителя к OpenAPI. Покупая перевод, уточните, какое это издание</td><td><a href="#process">От требования к контракту</a>, <a href="#openapi">OpenAPI руками</a></td></tr>
+</table>
+<h3>Курсы и тренажёры</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/course/310135/promo" target="_blank" rel="noopener">API и интеграции для системного аналитика: первые 10 шагов</a><br><small>Stepik · на русском · бесплатно</small></td><td>Сдаёте не тесты, а документы: требования, диаграмму, файл OpenAPI, и их проверяют</td><td><a href="#openapi">OpenAPI руками</a>, <a href="#process">От требования к контракту</a></td></tr>
+<tr><td><a href="https://stepik.org/course/240320" target="_blank" rel="noopener">Проектирование API (REST, gRPC, GraphQL, SOAP)</a><br><small>Stepik · на русском</small></td><td>Все четыре вида API, которые есть в нашем курсе, с практикой в Postman</td><td><a href="#styles">gRPC, GraphQL, SOAP</a></td></tr>
+<tr><td><a href="https://career.habr.com/courses/5653-proektirovanie-slozhnyh-api-openapi-asyncapi" target="_blank" rel="noopener">Практика документирования в OpenAPI и AsyncAPI</a><br><small>Systems Education · на русском · платно</small></td><td>Воркшоп для аналитиков: синхронные и асинхронные API</td><td><a href="#openapi">OpenAPI руками</a>, <a href="#webhooks">Вебхуки</a></td></tr>
+</table>
+<h3>Видео и лекции</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.infoq.com/presentations/effective-api-design" target="_blank" rel="noopener">How to Design a Good API and Why it Matters</a><br><small>Джошуа Блох · на английском · чуть больше часа</small></td><td>Классический доклад. Примеры о библиотеках Java, но правила те же: имена важны, опубликованное не забрать</td><td><a href="#why">Зачем нужен контракт</a>, <a href="#fields">Поля и типы</a></td></tr>
+</table>
+<h3>Статьи</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stripe.com/gb/blog/idempotency" target="_blank" rel="noopener">Designing robust and predictable APIs with idempotency</a><br><small>Брандур Лич, Stripe · на английском</small></td><td>Почему повторы неизбежны и как их пережить</td><td><a href="#ops">Повторы и долгие операции</a></td></tr>
+<tr><td><a href="https://stripe.com/au/blog/api-versioning" target="_blank" rel="noopener">APIs as infrastructure: future-proofing Stripe with versioning</a><br><small>Брандур Лич, Stripe · на английском</small></td><td>Как годами менять API и не отключать старых клиентов</td><td><a href="#versions">Версии</a></td></tr>
+</table>
+<h3>Стандарты и правила компаний</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://opensource.zalando.com/restful-api-guidelines/" target="_blank" rel="noopener">Zalando RESTful API Guidelines</a><br><small>на английском · бесплатно</small></td><td>Готовый свод правил. Возьмите за основу, если в команде своего ещё нет</td><td><a href="#resources">Ресурсы и методы</a>, <a href="#review">Ревью</a></td></tr>
+<tr><td><a href="https://docs.cloud.google.com/apis/design" target="_blank" rel="noopener">Google Cloud API Design Guide</a><br><small>на английском · бесплатно</small></td><td>Правила Google для REST и gRPC, по короткой статье на тему</td><td><a href="#resources">Ресурсы и методы</a>, <a href="#styles">gRPC</a></td></tr>
+<tr><td><a href="https://learn.openapis.org" target="_blank" rel="noopener">Learn OpenAPI</a><br><small>OpenAPI Initiative · на английском · бесплатно</small></td><td>Учебник от авторов формата</td><td><a href="#openapi">OpenAPI руками</a></td></tr>
+<tr><td><a href="https://github.com/standard-webhooks/standard-webhooks" target="_blank" rel="noopener">Standard Webhooks</a><br><small>на английском</small></td><td>Соглашение о подписи, повторах и заголовках вебхуков</td><td><a href="#webhooks">Вебхуки</a></td></tr>
+<tr><td><b>RFC 9457, Problem Details for HTTP APIs</b><br><small>IETF · на английском</small></td><td>Первоисточник единого вида ошибки. Короткий, с примерами</td><td><a href="#errors">Ошибки</a></td></tr>
+<tr><td><a href="https://www.cbr.ru/Content/Document/File/185555/20251219_od_2887_1.pdf" target="_blank" rel="noopener">Стандарты Открытых API Банка России</a><br><small>Банк России, декабрь 2025 · на русском</small></td><td>«Общие положения» — вход в комплекс стандартов обмена данными клиента</td><td><a href="#process">От требования к контракту</a></td></tr>
+</table>
+<p><small>Проверено 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору. Иностранные материалы — на английском. Где указано «бесплатно», платить не нужно; у остальных цену смотрите на странице.</small></p>
+</div>
 <h2 style="margin-top:30px">Глоссарий</h2>
 <input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
 <div id="gloss"></div>
