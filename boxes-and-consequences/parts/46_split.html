@@ -1,0 +1,51 @@
+<section class="mod wide" id="split" data-title="Раздели монолит" data-group="Часть 3. Монолит и сервисы" data-desc="Двенадцать частей, две команды, и счётчик, который не прощает красивых схем" data-min="40-60" data-noterms>
+<style>.sp .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px;margin:12px 0}.sp .gr label{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-left:6px solid var(--c,var(--line));border-radius:9px;padding:5px 10px;font-size:15px}.sp select{min-height:44px;font-size:15px}.sp .bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sp .bt button{min-height:44px}.sp .bt [aria-pressed=true]{background:var(--acc);color:var(--onacc)}.sp .big{font-size:22px;font-weight:700;margin:10px 0 4px}.sp td:nth-child(2){font-weight:600;white-space:nowrap}.sp .rs{border-radius:9px;padding:11px 14px;background:var(--soft);margin:10px 0}.sp .rs.g{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}</style>
+<h2>Раздели монолит</h2>
+<p class="lead">Одна программа «Тихой гавани» состоит из двенадцати частей. Разложите их по сервисам. Счётчик покажет, сколько часов в неделю команда будет тратить на саму архитектуру.</p>
+<p>Уровня два: маленькая команда и большая. Для маленькой уже есть предложение подрядчика: шесть сервисов, по две части в каждом. Посмотрите, во что оно обойдётся, и почините.</p>
+<div class="widget sp" id="spW"><div class="bt" id="spT"></div><p id="spI"></p><div class="scroll"><svg id="spG"></svg></div>
+<p style="font-size:14.5px;color:var(--mut);margin:4px 0 0">Толстая линия — вместе или никак. Красная — связь порвана между сервисами.</p>
+<div class="gr" id="spF"></div><div class="bt"><button type="button" id="spO">Всё в один</button><button type="button" id="spE">Каждому свой</button><button type="button" id="spH">Подсказка</button></div>
+<p class="big" id="spS" aria-live="polite"></p><div id="spM"></div><div id="spR"></div></div>
+<script>{/*@split_engine.js*/
+/* Тренажёр «Раздели монолит»: 12 частей, связи, общие операции, доработки прошлого года и люди */
+const SPL=(()=>{
+const F=[['quote','Котировки',110,60],['cat','Каталог бумаг',330,60],['order','Заявки',330,190],['risk','Проверка риска',110,190],['port','Портфель',560,190],['fee','Комиссии',560,320],['cash','Деньги',330,320],['pay','Ввод и вывод',110,320],['prof','Профиль клиента',800,60],['kyc','Проверка личности',800,190],['note','Уведомления',800,320],['rep','Отчёты',800,440]];
+/* a, b, звонков на одну операцию, одна операция (вместе или никак) */
+const L=[['order','risk',3,1],['order','cash',3,1],['order','port',3,1],['order','cat',2,0],['cash','fee',2,1],['cash','pay',2,1],['port','quote',2,0],['port','cash',1,0],['quote','cat',1,0],['prof','kyc',3,1],['order','prof',1,0],['pay','prof',1,0],['order','note',1,0],['pay','note',1,0],['kyc','note',1,0],['rep','port',1,0],['rep','cash',1,0],['rep','fee',1,0]];
+/* что меняли вместе за год */
+const G=[['Новая комиссия за сделку',['order','fee','cash']],['Новый вид заявки',['order','risk']],['Вывод на чужой счёт',['pay','cash']],['Стоп по убытку',['order','risk','port']],['Новый вид анкеты',['prof','kyc']],['Лента новостей о ценах',['quote']],['Письмо о выплате',['note']],['Выписка для налоговой',['rep']],['Скидка с оборота',['fee','cash']],['Вход по биометрии',['prof','kyc']]];
+const TEAM=[{id:'s',n:'Маленькая команда',p:6,w:'Шесть разработчиков, две тысячи клиентов. Дежурят по очереди все.'},{id:'b',n:'Большая команда',p:36,w:'Тридцать шесть разработчиков, триста тысяч клиентов. Выпуски ждут друг друга, котировки в час пик давят всё остальное.'}];
+const calc=(A,t)=>{const g={};F.forEach(([k])=>(g[A[k]]=g[A[k]]||[]).push(k));const S=Object.keys(g),n=S.length;
+const calls=L.reduce((s,[a,b,w])=>s+(A[a]!==A[b]?w:0),0),torn=L.filter(([a,b,,x])=>x&&A[a]!==A[b]),chg=G.map(([l,ks])=>[l,new Set(ks.map(k=>A[k])).size]),multi=chg.filter(c=>c[1]>1);
+/* люди: одному сервису нужно не меньше трёх, больше десяти на один — теснота */
+const need=Math.max(0,n*3-t.p),per=t.p/n;let crowd=0;S.forEach(s=>{const share=t.p*g[s].length/12;crowd+=Math.max(0,share-10)*2});
+const hot=t.id==='b'?(g[A.quote].length-1)*2:0;
+const cost={calls,torn:torn.length*8,multi:multi.length*4,run:(n-1)*3+need*5,crowd:Math.round(crowd),hot};
+return{n,calls,torn,multi,need,per,crowd:Math.round(crowd),hot,cost,sum:Object.values(cost).reduce((a,b)=>a+b,0),g}};
+return{F,L,G,TEAM,calc}})();
+/*@end*/
+const $=i=>document.getElementById(i),COL=['#c58a00','#2f7fd1','#2b9a55','#c2478d','#7a62d0','#d0632b'],W={s:null,b:null};let t=SPL.TEAM[0],A,done={},h=0;
+const one=()=>{A={};SPL.F.forEach(([k])=>A[k]=1)},two=()=>{A={};SPL.F.forEach(([k],i)=>A[k]=1+Math.floor(i/2))},begin=()=>t.id==='s'?two():one(),nm=k=>SPL.F.find(f=>f[0]===k)[1];
+const map=()=>{const n={},pos={};SPL.F.forEach(([k,l,x,y])=>{pos[k]=[x,y];n[k]={t:'b',l,x,y,w:150,h:50,b:1}});C4.put('spG',{w:900,h:480,a:'Двенадцать частей и связи между ними',n,e:[]});const v=$('spG');let s='';SPL.L.forEach(([a,b,w,x])=>{const[p,q]=[pos[a],pos[b]],cut=A[a]!==A[b];s+=`<path d="M${p}${a==='pay'&&b==='note'?`Q455 440 ${q}`:`L${q}`}" fill="none" stroke="var(${cut?'--bad':'--mut'})" stroke-width="${x?6:1.500+w*.6}" opacity="${cut?.9:.45}" ${cut?'stroke-dasharray="9 6"':''}/>`});v.insertAdjacentHTML('afterbegin',s);v.querySelectorAll('[data-n]').forEach(g=>{const r=g.querySelector('rect');r.setAttribute('stroke',COL[A[g.dataset.n]-1]);r.setAttribute('stroke-width','4')})};
+const tips=r=>r.torn.length?`Порвана операция «${nm(r.torn[0][0])} и ${nm(r.torn[0][1]).toLowerCase()}». Списать и записать надо вместе: верните их в один сервис.`:r.need>0?`Сервисов ${r.n}, а людей ${t.p}. Дежурить некому: на сервис нужно хотя бы трое. Сливайте.`:r.crowd>0?'В одном сервисе теснятся больше десяти человек и мешают друг другу. Ищите, что отрезать без разрыва толстых линий.':r.hot>4?'Котировкам нужно в двадцать раз больше серверов, а вместе с ними вы умножаете и соседей. Отселите котировки.':r.multi.length?`«${r.multi[0][0]}» трогает сразу ${r.multi[0][1]} сервиса. То, что меняется вместе, лучше держать вместе.`:r.n>4?'Каждый новый сервис — это тревоги, выпуски и дежурства. Есть ли такие, что почти всегда говорят только друг с другом?':'Осталась мелочь: посмотрите на тонкие красные линии и сложите вместе тех, кто чаще болтает.';
+const draw=()=>{const r=SPL.calc(A,t),c=r.cost,goal=t.id==='s'?7:44,ok=r.sum<=goal;W[t.id]=W[t.id]===null?r.sum:Math.min(W[t.id],r.sum);if(ok)done[t.id]=1;map();
+$('spT').innerHTML=SPL.TEAM.map(x=>`<button type="button" data-i="${x.id}" aria-pressed="${x===t}">${x.n}${done[x.id]?' ✓':''}</button>`).join('');$('spT').querySelectorAll('button').forEach(b=>b.onclick=()=>{t=SPL.TEAM.find(x=>x.id===b.dataset.i);begin();$('spR').innerHTML='';draw()});
+$('spI').innerHTML=`<b>${t.n}.</b> ${t.w} Цель: не больше ${goal} часов в неделю.`;
+$('spF').innerHTML=SPL.F.map(([k,l])=>`<label style="--c:${COL[A[k]-1]}">${l}<select data-k="${k}">${[1,2,3,4,5,6].map(i=>`<option value="${i}"${A[k]===i?' selected':''}>сервис ${i}</option>`).join('')}</select></label>`).join('');
+$('spF').querySelectorAll('select').forEach(s=>s.onchange=()=>{const k=s.dataset.k;A[k]=+s.value;$('spR').innerHTML='';draw();const f=$('spF').querySelector(`[data-k="${k}"]`);if(f)f.focus({preventScroll:true})});
+$('spS').textContent=`${r.sum} ч в неделю сверх обычной работы · сервисов: ${r.n}`;
+$('spM').innerHTML=`<table class="stack"><tr><th>За что платим</th><th>Часов</th><th>Откуда</th></tr>
+<tr><td>Звонки между сервисами</td><td>${c.calls}</td><td>${r.calls?'медленные и потерянные ответы':'все вызовы внутри'}</td></tr>
+<tr><td>Порванные операции</td><td>${c.torn}</td><td>${r.torn.length?r.torn.map(([a,b])=>nm(a)+' — '+nm(b).toLowerCase()).join('; '):'нет'}</td></tr>
+<tr><td>Доработки через несколько сервисов</td><td>${c.multi}</td><td>${r.multi.length} из ${SPL.G.length} за прошлый год</td></tr>
+<tr><td>Дежурства и выпуски</td><td>${c.run}</td><td>${r.need?`не хватает людей: ${r.need}`:r.n>1?'за каждый сервис после первого':'сервис один'}</td></tr>
+<tr><td>Теснота</td><td>${c.crowd}</td><td>${c.crowd?'больше десяти человек в одном коде':'никто никому не мешает'}</td></tr>
+<tr><td>Лишние серверы из-за котировок</td><td>${c.hot}</td><td>${c.hot?`вместе с ними растут соседи: ${r.g[A.quote].length-1}`:'нет'}</td></tr></table>`;
+if(ok)$('spR').innerHTML=`<p class="rs g"><b>Принято.</b> ${t.id==='s'?(r.n===1?'Для шести человек лучший ответ — не делить. Разложите код по модулям и возвращайтесь, когда людей станет больше.':'Почти даром, но и выгоды нет: с шестью разработчиками второй сервис ничего не ускорит.')+' Теперь попробуйте большую команду.':`Сервисов: ${r.n}. Торги и деньги остались вместе, и это не лень, а расчёт: их связывают операции «вместе или никак». Лучшее, что нашёл перебор всех вариантов, — 37.`}</p>`};
+$('spO').onclick=()=>{one();$('spR').innerHTML='';draw()};$('spE').onclick=()=>{two();$('spR').innerHTML='';draw()};$('spE').textContent='По два в сервис';
+$('spH').onclick=()=>{const r=SPL.calc(A,t);$('spR').innerHTML=`<p class="rs"><b>Подсказка.</b> ${r.sum<=(t.id==='s'?7:44)?'Цель уже достигнута. Попробуйте сделать ещё дешевле.':tips(r)}</p>`};begin();draw()}</script>
+<h3>Что унести</h3>
+<ul><li><b>Число сервисов считают от людей.</b> Для шести лучший ответ — один.</li><li><b>Деньги, заявки и портфель держатся вместе.</b> Порвать их можно, но за это платят сверками каждую ночь.</li><li><b>Первыми отселяют тех, у кого другой ритм.</b> Котировки, отчёты, анкеты.</li><li><b>«По два в сервис» — худший план.</b> Ровно не значит разумно.</li></ul>
+<div class="note"><b>Насколько это правда</b>Часы придуманы: 8 за порванную операцию, 3 за каждый новый сервис и так далее. В вашей компании числа другие, и это повод их выписать. Правило останется: связи внутри дёшевы, связи наружу дороги.</div>
+</section>

@@ -1,0 +1,55 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, статьи и истории компаний, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Архитектура ли это</h4><p>Сколько стоит передумать через год? Дорого — да, пишем варианты и ADR.</p></div>
+<div class="card"><h4>Мне принесли решение</h4><p>Какую беду лечит · чем заплатим · что ещё рассматривали · как вернёмся назад.</p></div>
+<div class="card"><h4>Выбираю</h4><p>Беда в числах → три варианта и «ничего» → ворота → цена с единицами. Баллы не решают.</p></div>
+<div class="card"><h4>Пишу ADR</h4><p>Контекст · решение · варианты · плюсы и минусы · когда пересмотреть. Старые не правим.</p></div>
+<div class="card"><h4>Рисую C4</h4><p>Контекст: мы и соседи. Контейнеры: что запускаем и где данные. Дальше — только если нужно.</p></div>
+<div class="card"><h4>Подписываю</h4><p>Квадрат: имя-дело [технология]. Стрелка: глагол, предмет, способ, один конец.</p></div>
+<div class="card"><h4>Читаю чужую схему</h4><p>Где данные · кто кого ждёт · что, если закрыть этот квадрат пальцем.</p></div>
+<div class="card"><h4>Делить ли</h4><p>Меньше десяти человек — нет. Режем там, где меняется врозь. Деньги и заявки вместе.</p></div>
+<div class="card"><h4>Переезжаем</h4><p>Перехватчик → простой настоящий кусок → сравнить → следующий → выключить старое.</p></div>
+<div class="card"><h4>Стрелка</h4><p>Можно ответить без него? В очередь. Старое не вредит? Копия. Иначе ждём, со сроком.</p></div>
+<div class="card"><h4>Данные</h4><p>Один хозяин, остальные с копией. Список — из витрины, решение — у хозяина.</p></div>
+<div class="card"><h4>Кеш</h4><p>Насколько старым · от чего зависит ключ · есть ли личное · что, когда пуст · где видно возраст.</p></div>
+<div class="card"><h4>Выпуск</h4><p>Одному проценту, с числом для остановки. База: добавить, перейти, убрать.</p></div>
+<div class="card"><h4>Копии</h4><p>Сервер — стойка — здание — регион. Резервные дальше всего, и раз в квартал восстановить.</p></div>
+<div class="card"><h4>Долг</h4><p>Дней на переделку ÷ дней, теряемых за год = лет до окупаемости. Никто не трогает — не долг.</p></div></div>
+<div class="more" data-checked="2026-12-23">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> нарисуйте контекст своей системы за полчаса и сверьте с сайтом C4. Потом возьмите Ричардса и Форда, первые четыре главы.</p>
+<h3>Книги на русском</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><b>Марк Ричардс, Нил Форд. Фундаментальный подход к программной архитектуре</b><br><small>Издана на русском · платно</small></td><td>Лучшая первая книга: виды архитектур, компромиссы, как говорить с людьми. Читать главами</td><td><a href="#price">Цена</a>, <a href="#options">Варианты</a>, <a href="#argue">Спор</a></td></tr>
+<tr><td><b>Сэм Ньюмен. От монолита к микросервисам</b><br><small>Издана на русском · платно</small></td><td>Тонкая и практичная: когда делить, как переезжать, что делать с базой</td><td><a href="#bound">Где резать</a>, <a href="#move">Переезд</a>, <a href="#data">Свои данные</a></td></tr>
+<tr><td><b>Влад Хононов. Изучаем DDD — предметно-ориентированное проектирование</b><br><small>Издана на русском · платно</small></td><td>Как находить границы по смыслу слов. Самая понятная из книг на эту тему</td><td><a href="#bound">Где резать</a></td></tr>
+<tr><td><b>Мартин Клеппман. Высоконагруженные приложения</b><br><small>Издана на русском · платно</small></td><td>Копии, деление базы, согласованность. Трудная, но без неё о данных не поспоришь</td><td><a href="#scale">Одной базы мало</a>, <a href="#talk">Сразу или потом</a></td></tr>
+<tr><td><b>Крис Ричардсон. Микросервисы. Паттерны разработки и рефакторинга</b><br><small>Издана на русском · платно</small></td><td>Справочник приёмов: шлюз, BFF, CQRS, события</td><td><a href="#gate">Шлюз и BFF</a>, <a href="#data">Свои данные</a></td></tr>
+</table>
+<h3>Сайты и статьи</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://c4model.com/" target="_blank" rel="noopener">C4 model</a><br><small>Саймон Браун · на английском · бесплатно</small></td><td>Первоисточник: уровни, нотация, ответы на споры. На час чтения</td><td><a href="#c4">C4</a>, <a href="#boxes">Контейнеры</a>, <a href="#place">Размещение</a></td></tr>
+<tr><td><a href="https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html" target="_blank" rel="noopener">Architecture Decision Record</a><br><small>Мартин Фаулер, 2026 · на английском · бесплатно</small></td><td>Коротко о том, как писать записи и где их держать</td><td><a href="#adr">ADR</a></td></tr>
+<tr><td><a href="https://adr.github.io/adr-templates" target="_blank" rel="noopener">Шаблоны ADR</a><br><small>adr.github.io · на английском · бесплатно</small></td><td>Найгард, MADR и другие рядом, можно скопировать</td><td><a href="#adr">ADR</a></td></tr>
+<tr><td><a href="https://www.martinfowler.com/bliki/StranglerFigApplication.html" target="_blank" rel="noopener">Strangler Fig</a><br><small>Мартин Фаулер, редакция 2024 года · на английском · бесплатно</small></td><td>Почему переписать целиком почти никогда не выходит</td><td><a href="#move">Переезд</a></td></tr>
+</table>
+<h3>Истории компаний</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://twilio.com/en-us/blog/developers/best-practices/goodbye-microservices" target="_blank" rel="noopener">Goodbye Microservices</a><br><small>Segment, 2018 · на английском · бесплатно</small></td><td>Сто сорок сервисов обратно в один, честно и с цифрами</td><td><a href="#serv">Сервисы</a></td></tr>
+<tr><td><a href="https://www.uber.com/en/blog/microservice-architecture/" target="_blank" rel="noopener">Introducing Domain-Oriented Microservice Architecture</a><br><small>Uber, 2020 · на английском · бесплатно</small></td><td>Что делать, когда сервисов две тысячи</td><td><a href="#bound">Где резать</a></td></tr>
+<tr><td><a href="https://shopify.engineering/shopify-monolith" target="_blank" rel="noopener">Under Deconstruction: The State of Shopify’s Monolith</a><br><small>Shopify, 2020 · на английском · бесплатно</small></td><td>Как жить с большим монолитом и сторожем на границах</td><td><a href="#mono">Монолит</a></td></tr>
+<tr><td><a href="https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/" target="_blank" rel="noopener">More Details on Today’s Outage</a><br><small>Facebook, 2010 · на английском · бесплатно</small></td><td>Две минуты чтения о том, как кеш положил сайт</td><td><a href="#fresh">Срок</a>, <a href="#trouble">Чем опасен</a></td></tr>
+</table>
+<h3>Справочники и инструменты</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://docs.structurizr.com/" target="_blank" rel="noopener">Документация Structurizr</a><br><small>На английском · бесплатно</small></td><td>Язык DSL с примерами, запуск новой версии</td><td><a href="#tools">Инструменты</a></td></tr>
+<tr><td><a href="https://github.com/plantuml-stdlib/C4-PlantUML" target="_blank" rel="noopener">Набор C4 для PlantUML</a><br><small>GitHub · на английском · бесплатно</small></td><td>Все фигуры и примеры схем, можно копировать</td><td><a href="#tools">Инструменты</a></td></tr>
+<tr><td><a href="https://mermaid.js.org/syntax/c4.html" target="_blank" rel="noopener">Схемы C4 в Mermaid</a><br><small>mermaid.js.org · на английском · бесплатно</small></td><td>Посмотреть, вышли ли они из опытных</td><td><a href="#tools">Инструменты</a></td></tr>
+<tr><td><a href="https://learn.microsoft.com/azure/architecture/patterns/strangler-fig" target="_blank" rel="noopener">Strangler Fig в справочнике Azure</a><br><small>Microsoft · частично на русском · бесплатно</small></td><td>Тот же переезд, но по шагам и со схемами. Рядом десятки других приёмов</td><td><a href="#move">Переезд</a>, <a href="#gate">Шлюз и BFF</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 23 декабря 2026 года. Книги названы без ссылок: ищите по названию и автору.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>

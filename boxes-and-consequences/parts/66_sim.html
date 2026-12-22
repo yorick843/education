@@ -1,0 +1,59 @@
+<section class="mod wide" id="sim" data-title="Симулятор кеша" data-group="Часть 5. Кеш" data-desc="Пять историй: крутите срок, сброс и прогрев и смотрите, выживет ли база" data-min="40-60" data-noterms>
+<style>.cs .bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cs button{min-height:44px}.cs .bt [aria-pressed=true]{background:var(--acc);color:var(--onacc)}.cs .kn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px;margin:12px 0}.cs .kn label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-height:44px;font-size:15px;line-height:1.3}.cs .kn input[type=checkbox]{width:20px;height:20px;flex:none}.cs .kn select{min-height:44px;margin-left:auto}.cs .mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.cs .mt div{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:14px;color:var(--mut)}.cs .mt b{display:block;font-size:22px;color:var(--ink)}.cs .mt .b b{color:var(--bad)}.cs .rs{border-radius:9px;padding:11px 14px;background:var(--soft)}.cs .rs.g{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}</style>
+<h2>Симулятор кеша</h2>
+<p class="lead">Пять историй «Тихой гавани». Слева то, что просят люди, справа база, которая может только столько, сколько может. Между ними — ваш кеш.</p>
+<p>Крутите ручки, нажимайте «Прогнать две минуты» и смотрите на график: красная черта — предел базы. В одной истории кеш вообще не нужен. В какой?</p>
+<div class="widget cs" id="csW"><div class="bt" id="csT"></div><h3 id="csN" style="margin:6px 0"></h3><p id="csQ" style="margin:0 0 6px"></p><p style="margin:0"><b>Цель:</b> <span id="csG"></span></p>
+<div class="kn"><label>Срок хранения<select id="k_ttl"><option value="0">без кеша</option><option value="1">1 секунда</option><option value="3">3 секунды</option><option value="5">5 секунд</option><option value="10">10 секунд</option><option value="40">40 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option></select></label>
+<label><input type="checkbox" id="k_drop">Стирать, когда данные изменились</label><label><input type="checkbox" id="k_one">За новым идёт один, остальные ждут</label><label><input type="checkbox" id="k_jit">Разбросать сроки на треть</label><label><input type="checkbox" id="k_warm">Прогреть до запуска</label></div>
+<div class="bt"><button type="button" id="csR" style="background:var(--acc);color:var(--onacc)">Прогнать две минуты</button><button type="button" id="csZ">Как было</button></div>
+<div id="csO" aria-live="polite"></div><p id="csP" style="font-weight:600;margin:10px 0 0"></p></div>
+<script>{/*@cache_engine.js*/
+/* Симулятор кеша: запросы по ключам, срок хранения, сброс, набег, прогрев. Случайность с зерном: одинаковые ручки дают одинаковый результат. */
+const CSM=(()=>{
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* c: rps, keys, skew, change (раз во сколько секунд меняется значение), db (запросов в секунду), ms (время базы), sec; o: ttl, drop, one, jit, warm */
+const run=(c,o)=>{const R=rng(7),T=c.sec||120,N=c.rps*T,K=c.keys,cum=new Float64Array(K);let z=0;for(let i=0;i<K;i++){z+=1/Math.pow(i+1,c.skew||0);cum[i]=z}
+const pick=()=>{const u=R()*z;let a=0,b=K-1;while(a<b){const m=a+b>>1;cum[m]<u?a=m+1:b=m}return a};
+const exp=new Float64Array(K).fill(-1),ver=new Float64Array(K).fill(-1),fly=new Float64Array(K).fill(-1),ph=new Float64Array(K),lim=2;for(let i=0;i<K;i++)ph[i]=R()*c.change;
+const lastCh=(k,t)=>{const n=Math.floor((t+ph[k])/c.change);return n*c.change-ph[k]};/* когда значение менялось в последний раз к моменту t */
+const life=()=>o.jit?o.ttl*(.7+.6*R()):o.ttl;
+if(o.ttl&&o.warm)for(let i=0;i<K;i++){exp[i]=life();ver[i]=0}
+let free=0,hit=0,err=0,sum=0,old=0,maxOld=0,dbN=0;const load=new Array(T).fill(0),bad=new Array(T).fill(0),slow=[];
+for(let i=0;i<N;i++){const t=i/c.rps,k=pick(),s=Math.floor(t);let ch=lastCh(k,t);
+if(o.ttl&&exp[k]>t&&ver[k]<=t){const st=o.drop?0:Math.max(0,ch>ver[k]?t-(()=>{let x=ch;while(x-c.change>ver[k])x-=c.change;return x})():0);if(!(o.drop&&ch>ver[k])){hit++;sum+=1;if(st>0){old++;if(st>maxOld)maxOld=st}continue}}
+if(o.ttl&&o.one&&fly[k]>t){sum+=(fly[k]-t)*1000+1;hit++;continue}
+dbN++;load[s]++;const q=Math.max(0,free-t);if(q>lim){err++;bad[s]++;load[s]--;continue}free=Math.max(free,t)+1/c.db;const done=free+c.ms/1000;sum+=(done-t)*1000;if(done-t>1)slow.push(s);
+if(o.ttl){fly[k]=Math.max(fly[k],done);ver[k]=done;exp[k]=done+life()}}
+const ask=load.map((v,i)=>v+bad[i]);
+return{n:N,hit:hit/N,avg:sum/Math.max(1,N-err),err,old:old/N,maxOld,load:ask,peak:Math.max(...ask),mean:dbN/T,db:c.db,over:ask.filter(v=>v>c.db).length}};
+const TK=[
+{t:'Справочник бумаг',w:'Название, валюта и размер лота меняются раз в сутки. База выдерживает 150 запросов в секунду, а страницы просят 1200.',c:{rps:1200,keys:400,skew:1,change:1e6,db:150,ms:40},st:{ttl:0},need:'Без ошибок, в базу не больше 15 запросов в секунду в среднем',ok:r=>!r.err&&r.mean<=15,
+tip:(r,o)=>r.err?o.ttl?'Кеш включён, но сначала он пуст: в первые секунды все бегут в базу вместе. Пустите одного за всех или наполните кеш заранее.':'Базе достаётся всё подряд, часть клиентов видит ошибку. Включите кеш: задайте срок хранения.':'База уже не падает, но трудится зря: данные меняются раз в сутки, срок можно сделать длиннее.',
+end:'Меняется редко, читают часто — лучший друг кеша. Срок в минуты не повредит никому.'},
+{t:'Котировки на витрине',w:'Цена меняется каждые две секунды. На витрине для гостей договорились: отставание не больше пяти секунд. База держит 120 запросов в секунду.',c:{rps:1500,keys:300,skew:1.1,change:2,db:120,ms:30},st:{ttl:60},need:'Без ошибок, цена отстаёт не больше чем на 5 секунд',ok:r=>!r.err&&r.maxOld<=5,
+tip:(r,o)=>!o.ttl?'Без кеша база захлебнулась. Срок нужен, но небольшой.':r.maxOld>5?`Гость видел цену, которая устарела ${Math.round(r.maxOld)} с назад. Укоротите срок.`:'Срок такой короткий, что база не справляется. Поднимите его до договорённости и пустите за новым значением одного за всех.',
+end:'Срок хранения взяли не из головы, а из договорённости «не старше пяти секунд».'},
+{t:'Бумага дня',w:'Все смотрят одну карточку. Её собирают 600 миллисекунд, и база тянет 12 таких сборок в секунду. Срок — 10 секунд.',c:{rps:800,keys:3,skew:3,change:30,db:12,ms:600},st:{ttl:10},need:'Ни одной ошибки',ok:r=>!r.err,
+tip:()=>'Срок вышел — и за новым значением побежали все сразу. Длинный срок лишь сделает набеги реже. Нужно, чтобы бежал один.',
+end:'Это набег (cache stampede). Лечится правилом «один идёт, остальные ждут».'},
+{t:'Остаток денег',w:'Каждый клиент смотрит свой остаток раз-другой за день, а решение о покупке принимает сразу. База держит 700 запросов в секунду, приходит 400.',c:{rps:400,keys:60000,skew:0,change:90,db:700,ms:15},st:{ttl:300},need:'Ни одного устаревшего остатка и ни одной ошибки',ok:r=>!r.err&&!r.old,
+tip:(r,o)=>!r.old?'База не справляется.':`Старый остаток показали в ${(r.old*100).toFixed(1).replace('.',',')} % ответов. А попаданий всего ${Math.round(r.hit*100)} %: у каждого клиента свой ключ, и второй раз за ним почти не приходят. Что этот кеш вообще даёт?`,
+end:'Не всё нужно кешировать. База справлялась и так, а кеш приносил старые остатки. Со сбросом при изменении тоже верно, но зачем платить за лишнюю деталь?'},
+{t:'Понедельник, 10:00',w:'Сервис перезапустили за секунду до открытия торгов: кеш пуст. Две с половиной тысячи бумаг, срок у всех 40 секунд. База держит 90 запросов в секунду.',c:{rps:2000,keys:2500,skew:.7,change:1e6,db:90,ms:50},st:{ttl:40,one:1},need:'Ни одной ошибки за две минуты',ok:r=>!r.err,
+tip:(r,o)=>!o.ttl?'Без кеша стало только хуже.':r.load.slice(0,5).some(v=>v>r.db)?'Первые секунды: в кеше пусто, и всё летит в базу. Наполните его до того, как пустить людей.':o.jit?'Сроки разнесли, но загрузок в секунду всё равно больше, чем тянет база. Храните дольше.':'Начало пережили, но дальше зубья: загрузили всё вместе — и протухло всё вместе. Разнесите сроки или храните дольше.',
+end:'Прогрев спасает начало, а разброс сроков — всё, что после.'}];
+return{run,TK}})();
+/*@end*/
+const $=i=>document.getElementById(i),KN=['drop','one','jit','warm'],D={};let c=0,tr={};
+const nf=x=>Math.round(x).toLocaleString('ru-RU');
+const load=()=>{const k=CSM.TK[c];$('csT').innerHTML=CSM.TK.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===c}">${i+1}. ${q.t}${D[i]?' ✓':''}</button>`).join('');$('csT').querySelectorAll('button').forEach(b=>b.onclick=()=>{c=+b.dataset.i;load()});$('csN').textContent=k.t;$('csQ').textContent=k.w;$('csG').textContent=k.need+'.';$('k_ttl').value=k.st.ttl;KN.forEach(x=>$('k_'+x).checked=!!k.st[x]);$('csO').innerHTML='';prog()};
+const prog=()=>{const n=Object.keys(D).length;$('csP').textContent=`Решено историй: ${n} из 5.`+(n===5?' Вы умеете ставить кеш, а главное — не ставить.':'')};
+const chart=r=>{const W=860,H=230,L=52,B=28,T=22,mx=Math.max(r.peak,r.db*1.25),X=i=>L+(W-L-8)*i/r.load.length,w=(W-L-8)/r.load.length-1,Y=v=>H-B-(H-B-T)*v/mx;let s='';r.load.forEach((v,i)=>s+=`<rect x="${X(i).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,H-B-Y(v)).toFixed(1)}" fill="var(${v>r.db?'--bad':'--acc'})"/>`);const y=Y(r.db),t=(x,yy,q,a,f)=>`<text x="${x}" y="${yy}" font-size="13" text-anchor="${a}" fill="var(${f||'--mut'})">${q}</text>`;return`<div class="scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Запросы в базу по секундам. Наибольшее ${nf(r.peak)}, предел ${r.db}" style="width:100%;min-width:560px;display:block">${s}<path d="M${L} ${y}H${W-8}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 5"/>${`<text x="${W-10}" y="${y-6}" font-size="13" text-anchor="end" fill="var(--bad)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">база выдерживает ${r.db}</text>`}<path d="M${L} ${T-6}V${H-B}H${W-8}" stroke="var(--line)" fill="none"/>${t(L-6,T+4,nf(mx),'end')}${t(L-6,H-B+4,'0','end')}${[0,30,60,90,120].map(q=>t(X(q),H-8,q+' с',q?q===120?'end':'middle':'start')).join('')}</svg></div><p style="font-size:14.5px;color:var(--mut);margin:4px 0">Сколько запросов в секунду пришло в базу. Красные столбцы — больше, чем она может.</p>`};
+$('csR').onclick=()=>{const k=CSM.TK[c],o={ttl:+$('k_ttl').value};KN.forEach(x=>o[x]=$('k_'+x).checked?1:0);const r=CSM.run(k.c,o),ok=k.ok(r);if(ok)D[c]=1;const m=(v,l,b)=>`<div class="${b?'b':''}"><b>${v}</b>${l}</div>`;
+$('csO').innerHTML=`<div class="mt">${m(Math.round(r.hit*100)+' %','попаданий')}${m(nf(r.avg)+' мс','ответ в среднем',r.avg>1000)}${m(nf(r.mean),'запросов в базу за секунду')}${m(nf(r.err),'ошибок',r.err)}${m(r.maxOld?Math.ceil(r.maxOld)+' с':'0','самый старый ответ',k.c.change<1e5&&!ok&&r.maxOld>5)}</div>${chart(r)}<p class="rs${ok?' g':''}">${ok?`<b>Цель достигнута.</b> ${k.end}`:`<b>Пока нет.</b> ${k.tip(r,o)}`}</p>`;const s=$('csT').children[c];if(ok&&!s.textContent.includes('✓'))s.textContent+=' ✓';prog()};
+$('csZ').onclick=load;load()}</script>
+<h3>Что унести</h3>
+<ul><li><b>Срок берут из договорённости о свежести.</b> История 2.</li><li><b>Популярное и дорогое требует правила «один за всех».</b> История 3.</li><li><b>Личное и важное лучше не кешировать.</b> История 4: попаданий мало, вреда много.</li><li><b>Начало и общий срок опаснее середины.</b> История 5.</li></ul>
+<div class="note"><b>Насколько это правда</b>Модель простая: одна база с очередью, запрос ждёт не больше двух секунд, потом ошибка. Настоящая база сдаётся не так ровно. Но форма графиков похожа: стена в начале, зубья при общем сроке, пила при набеге.</div>
+</section>
