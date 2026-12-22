@@ -1,0 +1,42 @@
+<section class="mod wide" id="dtlab" data-title="Сборка таблицы решений" data-group="Часть 4. Правила" data-desc="Три фразы заказчика, восемь случаев, пять проблем" data-min="20-30" data-noterms>
+<style>.dl{border-collapse:collapse;width:100%;min-width:560px}.dl th,.dl td{border:1px solid var(--line);padding:7px 9px;text-align:left}.dl select{min-height:40px;max-width:100%;font-size:15px}html.narrow .dl{min-width:0}html.narrow #dlA tr,html.narrow #dlB tr{display:block;border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 4px}html.narrow #dlA td,html.narrow #dlB td{display:block;border:0;padding:4px 8px}html.narrow #dlA tr:first-child,html.narrow #dlB tr:first-child{display:none}html.narrow #dlB select{flex:none}html.narrow #dlB td[data-l]{display:flex;justify-content:space-between;align-items:center;gap:10px}html.narrow #dlB td[data-l]::before{content:attr(data-l);font-size:15px}.dl .ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.dl .no{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.dlq{margin:8px 0;padding:10px 14px;border-left:4px solid var(--acc);background:var(--panel)}</style>
+<h2>Сборка таблицы решений</h2>
+<p class="lead">Комиссию за вывод вы уже видели в части 2, готовую и гладкую. Сейчас узнаете, какой она пришла от заказчика.</p>
+<div class="widget"><h3 style="margin-top:0">Шаг 1. Разложить по случаям</h3>
+<p>Заказчик сказал ровно три фразы. Для каждого случая решите: какая выйдет комиссия, <b>если понимать слова буквально</b>? Может оказаться, что правила спорят или молчат. «Премиум» и «Обычный» — это все тарифы, что есть.</p>
+<div id="dlR"></div><div class="scroll"><table class="dl" id="dlA"></table></div><p style="margin:10px 0"><button type="button" id="dlC">Проверить восемь случаев</button></p><p id="dlM" aria-live="polite"></p></div>
+<div class="widget" id="dl2" hidden><h3 style="margin-top:0">Шаг 2. Спросить и сжать</h3>
+<p>Вы пришли к заказчику не со словом «противоречие», а с пятью клиентами. Он подумал и ответил:</p>
+<div class="dlq">«Премиум не платит никогда, это в договоре. Остальные за вывод больше 100 000 платят 1 %, и никаких 50 рублей сверху. А до 100 000 первые два вывода бесплатно, с третьего — 50 ₽. Как же мы про обычных-то забыли…»</div>
+<p>Соберите таблицу <b>как можно короче</b>. «Неважно» накрывает сразу и «да», и «нет». Подходить к каждому случаю должна ровно одна строка.</p>
+<div class="scroll"><table class="dl" id="dlB"></table></div><p style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="dlP">Добавить строку</button><button type="button" id="dlV">Проверить таблицу</button></p><div id="dlO" aria-live="polite"></div></div>
+<button type="button" id="dlZ">Начать заново</button>
+<script>{/*@dt_engine.js*/
+/* «Сборка таблицы решений»: комиссия за вывод. Условия: P — тариф «Премиум», B — больше 100 000, T — третий и дальше за месяц */
+const DT=(()=>{
+const C=[['P','Тариф «Премиум»?'],['B','Сумма больше 100 000 ₽?'],['T','Третий вывод за месяц или дальше?']];
+const R=['1. Премиум выводит бесплатно.','2. С третьего вывода за месяц берём 50 ₽.','3. За вывод больше 100 000 ₽ берём 1 %, со всех.'];
+const cols=[];for(const P of[1,0])for(const B of[0,1])for(const T of[0,1])cols.push({P,B,T});
+const first=c=>{const h=[];if(c.P)h.push('0');if(c.T)h.push('50');if(c.B)h.push('1%');return h.length===0?'gap':h.length>1?'war':h[0]};
+const why=c=>{const h=[];if(c.P)h.push('правило 1: бесплатно');if(c.T)h.push('правило 2: 50 ₽');if(c.B)h.push('правило 3: 1 %');return h.length===0?'Ни одно правило не подходит. Обычный клиент, маленькая сумма, первый вывод: самый частый случай на свете, и о нём забыли.':h.length>1?'Подходят сразу: '+h.join(', ')+'. Какое главнее, не сказано.':'Подходит одно '+h[0]+'.'};
+const O={'0':'0 ₽','50':'50 ₽','1%':'1 %',war:'Правила спорят',gap:'Правила молчат'};
+/* ответ заказчика */
+const fin=c=>c.P?'0':c.B?'1%':c.T?'50':'0';
+const m=(r,c)=>['P','B','T'].every(k=>r[k]==='-'||+r[k]===c[k]);
+const check=rows=>cols.map(c=>{const h=rows.filter(r=>m(r,c)),a=[...new Set(h.map(r=>r.a))];return{c,n:h.length,st:!h.length?'gap':a.length>1?'war':a[0]===fin(c)?'ok':'bad'}});
+return{C,R,O,cols,first,why,fin,check}})();
+/*@end*/
+const $=i=>document.getElementById(i);let A,B,done;const say=c=>`${c.P?'Премиум':'Обычный'}, ${c.B?'больше':'до'} 100 000 ₽, ${c.T?'третий вывод или дальше':'первый или второй вывод'}`;
+$('dlR').innerHTML=DT.R.map(r=>`<div class="dlq">${r}</div>`).join('');
+const drawA=ck=>{$('dlA').innerHTML='<tr><th>№</th><th>Случай</th><th>Что говорят правила</th></tr>'+DT.cols.map((c,i)=>{const r=DT.first(c),g=ck&&A[i]?A[i]===r:null;return`<tr class="${g===null?'':g?'ok':'no'}"><td>${i+1}</td><td>${say(c)}${g===null?'':`<br><small>${g?DT.why(c):'Посмотрите ещё раз: пройдите все три фразы по очереди.'}</small>`}</td><td><select data-i="${i}" aria-label="Случай ${i+1}"><option value="">выберите</option>${Object.entries(DT.O).map(([k,v])=>`<option value="${k}" ${A[i]===k?'selected':''}>${v}</option>`).join('')}</select></td></tr>`}).join('');$('dlA').querySelectorAll('select').forEach(s=>s.onchange=()=>{A[+s.dataset.i]=s.value})};
+$('dlC').onclick=()=>{const n=DT.cols.filter((c,i)=>A[i]===DT.first(c)).length,em=A.filter(a=>!a).length;drawA(1);if(em){$('dlM').textContent=`Верно ${n} из 8. Не заполнено: ${em}.`;return}if(n<8){$('dlM').textContent=`Верно ${n} из 8. Правило подходит, если выполнено его условие, даже когда подходит и другое.`;return}
+$('dlM').innerHTML='<b>Все восемь.</b> Четыре спора, одна дыра и только три ясных случая. А фразы звучали так уверенно.';$('dl2').hidden=false;if(!done){done=1;drawB()}};
+const opt=(v,o)=>o.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
+const drawB=()=>{$('dlB').innerHTML=`<tr><th>№</th>${DT.C.map(c=>`<th>${c[1]}</th>`).join('')}<th>Комиссия</th><th></th></tr>`+B.map((r,i)=>`<tr><td>${i+1}</td>${['P','B','T'].map((k,j)=>`<td data-l="${DT.C[j][1]}"><select data-i="${i}" data-k="${k}" aria-label="Строка ${i+1}. ${DT.C[j][1]}">${opt(r[k],[['-','неважно'],['1','да'],['0','нет']])}</select></td>`).join('')}<td data-l="Комиссия"><select data-i="${i}" data-k="a" aria-label="Строка ${i+1}. Комиссия">${opt(r.a,[['0','0 ₽'],['50','50 ₽'],['1%','1 %']])}</select></td><td><button type="button" data-d="${i}" aria-label="Убрать строку ${i+1}">✕</button></td></tr>`).join('');$('dlB').querySelectorAll('select').forEach(s=>s.onchange=()=>{B[+s.dataset.i][s.dataset.k]=s.value});$('dlB').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{B.splice(+b.dataset.d,1);drawB()});$('dlP').disabled=B.length>7};
+$('dlP').onclick=()=>{B.push({P:'-',B:'-',T:'-',a:'0'});drawB()};
+$('dlV').onclick=()=>{const r=DT.check(B),ok=r.every(x=>x.st==='ok'),two=r.some(x=>x.n>1),T={gap:'не подходит ни одна строка',war:'подходят строки с разной комиссией'};
+$('dlO').innerHTML=(ok&&!two&&B.length===4?'<p><b>Четыре строки, короче не бывает.</b> Ни дыр, ни споров. Каждая строка — готовая проверка, осталось добавить края: 100 000 и 100 000,01 ₽, второй вывод и третий.</p>':ok&&!two?`<p><b>Верно, но можно короче.</b> У вас строк: ${B.length}, хватит четырёх. Найдите две, которые отличаются одним ответом, а комиссия одна.</p>`:ok?'<p><b>Комиссия везде верная, но к некоторым случаям подходят две строки.</b> Сейчас они согласны. Завтра одну изменят, а про вторую забудут.</p>':'<p><b>Пока не сходится.</b> Смотрите красные случаи.</p>')+`<div class="scroll"><table class="dl"><tr><th>Случай</th><th>Что даёт ваша таблица</th></tr>${r.map(x=>`<tr class="${x.st==='ok'&&x.n===1?'ok':'no'}"><td>${say(x.c)}</td><td>${x.st==='ok'?DT.O[DT.fin(x.c)]+(x.n>1?', но строк подходит: '+x.n:''):T[x.st]||'комиссия не та: заказчик сказал иначе'}</td></tr>`).join('')}</table></div>`};
+const init=()=>{A=Array(8).fill('');B=[{P:'-',B:'-',T:'-',a:'0'}];done=0;$('dl2').hidden=true;$('dlM').textContent='';$('dlO').innerHTML='';drawA(0)};$('dlZ').onclick=init;init()}</script>
+<h3>Что вы сейчас сделали</h3>
+<p>Заказчик принёс три уверенные фразы. Восемь случаев показали четыре спора и дыру на самом частом клиенте. Пять вопросов с суммами — и правило стало полным. Вся работа заняла меньше времени, чем один возврат.</p>
+</section>

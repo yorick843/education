@@ -1,0 +1,48 @@
+<section class="mod wide" id="pairs" data-title="Попарный перебор" data-group="Часть 3. Границы" data-desc="144 сочетания, девять проверок и честный разговор о том, что пропустили">
+<style>#pwT{width:100%;min-height:170px;font-family:var(--mono,monospace);font-size:15px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}</style>
+<h2>Попарный перебор</h2>
+<p class="lead">Два тарифа, три способа, две суммы, первый вывод и третий, три устройства, хорошая сеть и плохая. Проверить всё со всем — 144 раза. Проверить каждое по разу — три. Правда посередине, и её можно посчитать.</p>
+<h3>На чём это держится</h3>
+<p>Американский институт стандартов NIST много лет разбирал поломки в настоящих программах и считал, сколько условий должны сойтись, чтобы сломалось. Вышло: <b>чаще всего хватает одного или двух, реже трёх, а больше шести не встретили ни разу</b>. Значит, если каждая <b>пара</b> значений встретится хотя бы однажды, поймаем большую часть поломок от сочетаний.</p>
+<p>Одна проверка накрывает сразу много пар. «Премиум, новая карта, айфон» — это и «премиум с новой картой», и «премиум на айфоне», и «новая карта на айфоне». Поэтому проверок нужно куда меньше, чем сочетаний.</p>
+<div class="widget"><p style="margin:0 0 6px;font-weight:600">Попробуйте на своей задаче</p><p style="margin:0 0 8px">Одна строка — одно условие: имя, двоеточие, значения через запятую. Строка с восклицательным знаком — пара, которой не бывает.</p>
+<label for="pwT" style="font-size:15px">Условия</label><textarea id="pwT" spellcheck="false">Тариф: Обычный, Премиум
+Куда: своя карта, новая карта, счёт в банке
+Сумма: до 100 000, больше 100 000
+Который за месяц: первый, третий
+Устройство: айфон, андроид, компьютер
+Сеть: хорошая, обрыв
+! компьютер + обрыв</textarea>
+<div style="margin:10px 0"><button type="button" id="pwG">Подобрать проверки</button></div><p id="pwS" aria-live="polite" style="font-weight:600"></p><div id="pwO" class="scroll"></div></div>
+<script>{/*@pair_engine.js*/
+/* Попарный перебор: жадный подбор строк, где любая пара значений встретится хоть раз. P: [[имя,[значения]]], bad: запрещённые пары [[i,a,j,b]] */
+const PW=(()=>{const rnd=s=>()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+const make=(P,bad=[])=>{const n=P.length,L=P.map(p=>p[1].length),no=new Set(bad.flatMap(([i,a,j,b])=>[`${i}.${a}|${j}.${b}`,`${j}.${b}|${i}.${a}`])),ok=(i,a,j,b)=>!no.has(`${i}.${a}|${j}.${b}`);
+const all=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let a=0;a<L[i];a++)for(let b=0;b<L[j];b++)if(ok(i,a,j,b))all.push([i,a,j,b]);
+let best=null;for(let seed=1,mx=all.length>300?4:30;seed<=mx;seed++){const R=rnd(seed*7919),need=new Set(all.map(String)),rows=[];let guard=0;
+while(need.size&&guard++<400){let top=null,tg=0;for(let k=0;k<24;k++){const row=Array(n).fill(-1),pick=[...need][Math.floor(R()*need.size)].split(',').map(Number);row[pick[0]]=pick[1];row[pick[2]]=pick[3];
+const rest=[...Array(n).keys()].filter(i=>row[i]<0).sort(()=>R()-.5);let dead=0;for(const i of rest){let bv=-1,bg=-1;for(let v0=0,o=Math.floor(R()*L[i]);v0<L[i];v0++){const v=(v0+o)%L[i];let g=0,f=1;for(let j=0;j<n;j++)if(row[j]>=0){if(!ok(i,v,j,row[j])){f=0;break}if(need.has(String(i<j?[i,v,j,row[j]]:[j,row[j],i,v])))g++}if(f&&g>bg){bg=g;bv=v}}if(bv<0){dead=1;break}row[i]=bv}
+if(dead)continue;let g=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(need.has(String([i,row[i],j,row[j]])))g++;if(g>tg){tg=g;top=row}}
+if(!top)break;rows.push(top);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)need.delete(String([i,top[i],j,top[j]]))}
+const left=need.size;if(!best||left<best.left||left===best.left&&rows.length<best.rows.length)best={rows,left}}
+return{rows:best.rows,left:best.left,pairs:all.length,full:L.reduce((a,b)=>a*b,1)}};return{make}})();
+/*@end*/
+const $=i=>document.getElementById(i),es=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const go=()=>{const L=$('pwT').value.split('\n').map(s=>s.trim()).filter(Boolean),P=[],B=[];let er='';for(const l of L.filter(l=>l[0]!=='!')){const k=l.indexOf(':');if(k<1){er=`В строке «${l}» нет двоеточия.`;break}const v=[...new Set(l.slice(k+1).split(',').map(s=>s.trim()).filter(Boolean))];if(!v.length){er=`У «${l.slice(0,k)}» нет значений.`;break}P.push([l.slice(0,k).trim(),v])}
+if(!er&&(P.length<2||P.length>8))er='Нужно от двух до восьми условий.';if(!er&&P.some(p=>p[1].length>8))er='Не больше восьми значений у условия. Больше — объедините похожие в класс.';
+if(!er)for(const l of L.filter(l=>l[0]==='!')){const w=l.slice(1).split('+').map(s=>s.trim().toLowerCase()),f=w.map(x=>{for(let i=0;i<P.length;i++){const a=P[i][1].findIndex(v=>v.toLowerCase()===x);if(a>=0)return[i,a]}return null});if(w.length!==2||!f[0]||!f[1]||f[0][0]===f[1][0]){er=`Не понял запрет «${l}». Нужны два значения из разных строк через плюс.`;break}B.push([...f[0],...f[1]])}
+if(er){$('pwS').textContent=er;$('pwO').innerHTML='';return}
+const r=PW.make(P,B);$('pwS').textContent=`Всего сочетаний: ${r.full}. Пар, которые надо накрыть: ${r.pairs}. Хватило проверок: ${r.rows.length}.`;
+$('pwO').innerHTML=`<table><tr><th>№</th>${P.map(p=>`<th>${es(p[0])}</th>`).join('')}</tr>${r.rows.map((x,i)=>`<tr><td>${i+1}</td>${x.map((v,k)=>`<td>${es(P[k][1][v])}</td>`).join('')}</tr>`).join('')}</table>`};$('pwG').onclick=go;go()}</script>
+<p>Сочетаний считаем все, вместе с невозможными. Наименьшего числа проверок подбор не обещает: иногда можно обойтись одной меньше. Для настоящей работы есть бесплатная программа PICT от Microsoft, там запреты можно писать целыми условиями.</p>
+<h3>Когда брать, а когда нет</h3>
+<table class="stack"><tr><th>Берите</th><th>Не берите</th></tr>
+<tr><td>Условия почти не связаны: телефон, версия, язык, сеть</td><td>Условия вместе решают ответ: тариф, сумма, счётчик. Тут нужна таблица решений</td></tr>
+<tr><td>Ответ для всех строк один: «должно работать»</td><td>Ответ в каждой строке свой, и его никто не посчитал</td></tr>
+<tr><td>Много значений и мало времени</td><td>Три условия по два значения: восемь строк проще пройти целиком</td></tr></table>
+<div class="warn"><b>Что пары пропускают</b>Поломку от трёх условий сразу: «премиум, новая карта и обрыв сети». Поэтому самые важные сочетания <b>допишите руками</b>, даже если пары уже накрыты. И отдельно — главный путь: подбор может ни разу не поставить рядом всё самое обычное.</div>
+<h3>Что тут делает аналитик</h3>
+<ol class="steps"><li><div><b>Называет условия и значения.</b> Не «телефоны», а какие. Из чего состоит мир задачи, знает он.</div></li><li><div><b>Называет запреты.</b> «На „Премиуме“ не бывает доверенных лиц». Без запрета тестировщик потратит час на случай, которого нет.</div></li><li><div><b>Отмечает три-четыре обязательных сочетания.</b> Самое частое, самое дорогое и то, что уже ломалось.</div></li></ol>
+<div class="ana"><b>Аналогия</b>Рассадить гостей за несколько ужинов так, чтобы каждый познакомился с каждым. Все рассадки перебирать не надо, хватит немногих вечеров.<small>Где хромает: гости, поссорившиеся втроём, на парных знакомствах себя не выдадут. Поломки от трёх условий — тоже.</small></div>
+<div class="quiz" data-q="pairs"></div>
+</section>
