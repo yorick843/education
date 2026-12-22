@@ -1,0 +1,52 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, курсы и видео по теме, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Выбираю способ</h4><p>Ответ нужен сейчас — запрос. Приказываю одному — задача в очереди. Сообщаю факт многим — событие.</p></div>
+<div class="card"><h4>Выбираю брокер</h4><p>Перечитать прошлое, много читателей, большой поток — Kafka. Раздать работу, приоритеты, задержки — RabbitMQ. Оба подходят — тот, что уже есть.</p></div>
+<div class="card"><h4>Описываю событие</h4><p>Имя в прошедшем времени · момент · состав · ключ · признак повтора · хранение · хозяин · читатели.</p></div>
+<div class="card"><h4>Не теряю</h4><p>Outbox у издателя · подтверждение после обработки · копии у брокера · сверка раз в сутки.</p></div>
+<div class="card"><h4>Не задваиваю</h4><p>Номер из бизнеса · уникальность в базе · одна транзакция с результатом · помнить дольше, чем хранится событие.</p></div>
+<div class="card"><h4>Держу порядок</h4><p>Ключ — счёт или заявка · версия в событии · старая версия не записывается поверх новой.</p></div>
+<div class="card"><h4>Разбираю ошибку</h4><p>Временная — повтор с паузой и пределом. Постоянная — сразу в недоставленные, с причиной и хозяином.</p></div>
+<div class="card"><h4>Меняю событие</h4><p>Добавлять необязательное можно. Переименовать, сменить тип или смысл — новое поле или новая версия.</p></div></div>
+<h3>Значения по умолчанию, которые удивляют</h3>
+<table class="stack"><tr><th>Число</th><th>Что это</th><th>Где</th></tr><tr><td><b>7 дней</b></td><td>срок хранения топика</td><td>Kafka</td></tr><tr><td><b>5 минут</b></td><td>сколько можно не возвращаться за новой порцией</td><td>Kafka</td></tr><tr><td><b>5 секунд</b></td><td>как часто закладка двигается сама</td><td>Kafka</td></tr><tr><td><b>около 1 МБ</b></td><td>предел порции записей</td><td>Kafka</td></tr><tr><td><b>20</b></td><td>неудачных попыток до недоставленных</td><td>RabbitMQ, кворумные очереди</td></tr><tr><td><b>30 минут</b></td><td>ожидание подтверждения</td><td>RabbitMQ, кворумные очереди</td></tr><tr><td><b>16 МБ</b></td><td>предел размера сообщения</td><td>RabbitMQ</td></tr></table>
+<p><small>Kafka 4.4, RabbitMQ 4.4; проверено 22 декабря 2026 года. В вашей системе могли поставить другие.</small></p>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> статья «Kafka за 20 минут», на русском и действительно короткая. Если интереснее идеи, чем устройство, прочитайте про Starbucks.</p>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/companies/piter/articles/728020" target="_blank" rel="noopener">Apache Kafka. Потоковая обработка и анализ данных, 2-е издание</a><br><small>издательство «Питер», обзор на «Хабре» · на русском · платно</small></td><td>Основная книга о Kafka. Аналитику хватит первых глав и глав о надёжной доставке. Написана до версии 4.0, поэтому ZooKeeper там ещё есть</td><td><a href="#kafka">Kafka: журнал</a>, <a href="#durable">Kafka: хранение</a></td></tr>
+<tr><td><a href="https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html" target="_blank" rel="noopener">Designing Data-Intensive Applications, 2nd Edition</a><br><small>Мартин Клеппман, Крис Риккомини, O’Reilly, 2026 · на английском · платно</small></td><td>Лучшее объяснение, почему в распределённых системах всё так. Глава о потоках стоит отдельного чтения</td><td><a href="#delivery">Потери и дубли</a>, <a href="#arch">Архитектура</a></td></tr>
+<tr><td><a href="https://www.oreilly.com/library/view/-/9781617291005/" target="_blank" rel="noopener">RabbitMQ in Depth</a><br><small>Гэвин Рой, Manning, 2017 · на английском · платно</small></td><td>Обменники и подтверждения до последнего винтика. Вышла до кворумных очередей, их смотрите в документации</td><td><a href="#rabbit">RabbitMQ: обменники</a>, <a href="#acks">RabbitMQ: подтверждения</a></td></tr>
+</table>
+<h3>Курсы</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/course/258122" target="_blank" rel="noopener">Основы брокеров сообщений на примере Kafka и RabbitMQ</a><br><small>Stepik · на русском · начальный уровень</small></td><td>Те же два брокера, без кода, с визуализаторами. Хорошее продолжение части 2</td><td><a href="#anatomy">Из чего состоит обмен</a>, <a href="#compare">Kafka или RabbitMQ</a></td></tr>
+<tr><td><a href="https://stepik.org/309021" target="_blank" rel="noopener">Интеграции для системного аналитика: практикум с автопроверкой</a><br><small>Stepik · на русском · около 46 часов</small></td><td>Не тесты, а документы: ключи и партиции, дубли, DLQ, outbox, контракт в AsyncAPI. Для тех, кто хочет набить руку</td><td><a href="#event">Как описать событие</a>, <a href="#outbox">Outbox</a></td></tr>
+<tr><td><a href="https://rabbitmq.com/tutorials" target="_blank" rel="noopener">RabbitMQ Tutorials</a><br><small>RabbitMQ · на английском · бесплатно</small></td><td>Семь коротких уроков от «Hello World» до подтверждений. Код можно пропускать, рисунки понятны и так</td><td><a href="#rabbit">RabbitMQ: обменники</a>, <a href="#acks">RabbitMQ: подтверждения</a></td></tr>
+</table>
+<h3>Видео и лекции</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/post/550934" target="_blank" rel="noopener">Видеокурс по Apache Kafka от «Слёрма»</a><br><small>Анатолий Солдатов, Александр Миронов · статья по открытому занятию, базовые темы на YouTube · на русском</small></td><td>Рассказывают инженеры, у которых Kafka под большой нагрузкой</td><td><a href="#kafka">Kafka: журнал</a>, <a href="#ops">Наблюдение</a></td></tr>
+<tr><td><a href="https://gotopia.tech/sessions/47/keynote-the-many-meanings-of-event-driven-architecture" target="_blank" rel="noopener">The Many Meanings of Event-Driven Architecture</a><br><small>Мартин Фаулер, GOTO Chicago 2017 · на английском · 50 минут</small></td><td>Те самые четыре смысла слова «событийная», с примерами и иронией</td><td><a href="#arch">Архитектура</a></td></tr>
+</table>
+<h3>Статьи и разборы</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/companies/kuper/articles/738634" target="_blank" rel="noopener">Kafka за 20 минут. Ментальная модель и как с ней работать</a><br><small>«Купер», «Хабр» · на русском</small></td><td>Короткая и ясная картина целиком. Часть о ZooKeeper уже устарела</td><td><a href="#kafka">Kafka: журнал</a></td></tr>
+<tr><td><a href="https://enterpriseintegrationpatterns.com/ramblings/18_starbucks.html" target="_blank" rel="noopener">Starbucks Does Not Use Two-Phase Commit</a><br><small>Грегор Хоп, 2004 · на английском</small></td><td>Две страницы о кофе, после которых очереди становятся очевидными</td><td><a href="#why">Запрос, очередь или событие</a>, <a href="#saga">Saga</a></td></tr>
+<tr><td><a href="https://www.martinfowler.com/articles/201701-event-driven.html" target="_blank" rel="noopener">What do you mean by “Event-Driven”?</a><br><small>Мартин Фаулер, 2017 · на английском</small></td><td>Короткая письменная версия доклада, удобно пересылать архитекторам</td><td><a href="#arch">Архитектура</a></td></tr>
+<tr><td><a href="https://www.infoq.com/articles/saga-orchestration-outbox/" target="_blank" rel="noopener">Saga Orchestration for Microservices Using the Outbox Pattern</a><br><small>InfoQ · на английском</small></td><td>Два модуля курса в одном подробном примере</td><td><a href="#outbox">Outbox</a>, <a href="#saga">Saga</a></td></tr>
+<tr><td><a href="https://www.pagerduty.com/eng/august-28-kafka-outages-what-happened-and-how-were-improving/" target="_blank" rel="noopener">August 28 Kafka Outages</a><br><small>PagerDuty, 2025 · на английском</small></td><td>Образец честного разбора аварии: что сломалось, почему долго молчали, что изменили</td><td><a href="#ops">Наблюдение</a>, <a href="#lead">Что решает руководитель</a></td></tr>
+</table>
+<h3>Стандарты</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.asyncapi.com/docs/reference/specification/latest" target="_blank" rel="noopener">AsyncAPI</a><br><small>на английском · бесплатно</small></td><td>Полное описание формата. Открывать, когда пишете свой файл</td><td><a href="#event">Как описать событие</a></td></tr>
+<tr><td><a href="https://docs.confluent.io/platform/8.1/schema-registry/fundamentals/schema-evolution.html" target="_blank" rel="noopener">Schema Evolution and Compatibility</a><br><small>Confluent · на английском · бесплатно</small></td><td>Таблицы: какое изменение в каком формате совместимо</td><td><a href="#schema">Схемы и версии</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору. Цены курсов на Stepik смотрите на странице.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>

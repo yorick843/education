@@ -1,0 +1,76 @@
+<section class="mod wide" id="stand" data-title="Стенд: Kafka и RabbitMQ рядом" data-group="Часть 5. Когда сломалось" data-desc="Одни и те же шесть событий через два брокера: уроните потребителя и сравните, что задвоилось" data-min="45-60" data-noterms>
+<style>
+.sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}html.narrow .sg{grid-template-columns:minmax(0,1fr)}.sb{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;min-width:0}.sb h4{margin:0 0 8px}
+.so{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.so label,.sb .pr{display:block;font-size:14.5px}.sb select{font:15px var(--txt);width:100%;min-height:44px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}.sc div{border:2px solid var(--line);border-radius:9px;padding:7px 2px;text-align:center;font-size:12.5px;line-height:1.25;min-height:70px;overflow-wrap:anywhere}.sc b{display:block;font-size:16px}.sc .y{border-color:var(--ok)}.sc .d{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--bg))}.sc .x{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.sl{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px;max-height:330px;overflow:auto}.sl li{display:grid;grid-template-columns:38px 1fr;gap:6px;border-bottom:1px solid var(--line);padding:3px 0}.sl span{font-family:var(--mono);font-size:13px;color:var(--mut)}.sl .x{color:var(--bad)}.sr{font-weight:600;margin:0}.mis{list-style:none;padding:0;margin:0;font-size:15px}.mis li{padding:4px 0}.mis b{color:var(--mut)}.mis .d b{color:var(--ok)}.bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+</style>
+<h2>Стенд: Kafka и RabbitMQ рядом</h2>
+<p class="lead">Шесть событий, два счёта, комиссия 10 ₽ за каждое. Должно списаться ровно 60 ₽. Настройте потребителя, уроните его и посмотрите, что скажут два брокера.</p>
+<div class="note"><b>Как устроен стенд</b>События 1, 3, 5 относятся к счёту 71, события 2, 4, 6 — к счёту 82. Событие 1 обрабатывается четыре такта, остальные по одному. В Kafka три партиции, потребитель берёт до трёх записей и двигает закладку за всю порцию. В RabbitMQ одна кворумная очередь, сообщения берут по одному. Упавший потребитель возвращается через два такта. Без ключа стенд раскладывает записи по партициям по одной, а настоящая Kafka — пачками. Настоящие брокеры сложнее, но считает стенд честно, шаг за шагом.</div>
+<div class="widget"><div class="sb"><h4>Настройки</h4><div class="so">
+<label>Потребителей<select id="kC"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Ключ события в Kafka<select id="kK"><option value="acc">Номер счёта</option><option value="none">Без ключа</option></select></label>
+<label>Чтение очереди RabbitMQ<select id="kS"><option value="0">Читают все сразу</option><option value="1">Один активный потребитель</option></select></label>
+<label>Подтверждать<select id="kA"><option value="after">После обработки</option><option value="before">Сразу при получении</option></select></label>
+<label>Защита от повторов<select id="kD"><option value="0">Нет</option><option value="1">Есть: номер события в базе</option></select></label>
+<label>Очередь недоставленных<select id="kQ"><option value="0">Не настроена</option><option value="1">Есть, после 3 попыток</option></select></label>
+<label style="grid-column:1/-1">Что случится<select id="kF"><option value="no">Ничего</option><option value="after">Упадёт на событии 3: списал, но не подтвердил</option><option value="mid">Упадёт на событии 3: получил, но не списал</option><option value="bad">Событие 3 испорчено, обработать нельзя</option></select></label></div></div>
+<div class="sb"><h4>Ваш прогноз</h4><div class="so"><label>Kafka<select id="pK"></select></label><label>RabbitMQ<select id="pR"></select></label></div><div class="bt"><button type="button" class="pri" id="kG">Отправить шесть событий</button><button type="button" id="kN">Подключить отчёты, которым нужна вся история</button></div><p id="kM" style="font-weight:600;margin:0" aria-live="polite"></p></div>
+<div class="sg"><div class="sb"><h4>Kafka</h4><div class="sc" id="cK"></div><p class="sr" id="rK"></p><ul class="sl" id="lK" tabindex="0" aria-label="Журнал Kafka"></ul></div><div class="sb"><h4>RabbitMQ</h4><div class="sc" id="cR2"></div><p class="sr" id="rR"></p><ul class="sl" id="lR" tabindex="0" aria-label="Журнал RabbitMQ"></ul></div></div>
+<div class="sb"><h4>Задания</h4><ul class="mis" id="kT"></ul><div class="bt" style="margin-bottom:0"><button type="button" id="kZ">Начать заново</button></div></div></div>
+<h3>Что унести со стенда</h3>
+<ul><li><b>Один сбой — разная цена.</b> Kafka помнит одну закладку на партицию и повторяет всю порцию. RabbitMQ возвращает только то, что не подтвердили.</li>
+<li><b>Подтвердить заранее — значит разрешить потерю.</b> Быстро, и иногда это верный выбор, но не для комиссии.</li>
+<li><b>Защита от повторов лечит оба брокера одинаково.</b> Она живёт у потребителя, а не в брокере.</li>
+<li><b>Без ключа порядок ломается даже у одного потребителя.</b> И без всякого сбоя.</li>
+<li><b>Испорченное событие опаснее падения.</b> В Kafka оно останавливает партицию, в RabbitMQ съедает двадцать попыток и исчезает.</li></ul>
+<script>{
+const $=i=>document.getElementById(i),N=6,acc=n=>n%2?71:82,dur=n=>n===1?4:1,END=70;
+const mk=c=>({fx:[],log:[],dlq:[],lost:{},skip:[],seen:{},crashed:false,tries:0,c});
+const L=(w,t,x,b)=>w.log.push([t,x,b]);
+/* списать комиссию; с защитой повтор отбрасывается */
+const pay=(w,t,n,k)=>{if(w.c.dd&&w.seen[n]){w.skip.push(n);L(w,t,`${k}: событие ${n} уже было, пропустил`);return}w.seen[n]=1;w.fx.push(n);L(w,t,`${k}: событие ${n}, списал 10 ₽${w.fx.filter(x=>x===n).length>1?' ещё раз':''}`,w.fx.filter(x=>x===n).length>1)};
+function kafka(c){const w=mk(c),P=[[],[],[]];for(let n=1;n<=N;n++)P[c.key==='acc'?(acc(n)===71?0:1):(n-1)%3].push(n);
+ const pos=[0,0,0],C=[...Array(c.n)].map((_,i)=>({k:'Потребитель '+(i+1),down:0,b:null,own:[0,1,2].filter(p=>p%c.n===i),nx:0}));
+ for(let t=1;t<=END;t++)for(const x of C){if(t<=x.down)continue;
+  if(!x.b){for(let j=0;j<x.own.length&&!x.b;j++){const p=x.own[(x.nx+j)%x.own.length];if(pos[p]<P[p].length){x.b=P[p].slice(pos[p],pos[p]+3);x.p=p;x.i=0;x.nx=(x.nx+j+1)%x.own.length;x.left=dur(x.b[0]);L(w,t,`${x.k} взял из партиции ${p}: ${x.b.join(', ')}`);if(c.ack==='before'){pos[p]+=x.b.length;L(w,t,`${x.k}: закладка передвинута заранее`)}}}if(!x.b)continue}
+  if(--x.left>0)continue;const n=x.b[x.i];
+  if(n===3&&!w.crashed&&(c.f==='after'||c.f==='mid')){w.crashed=true;if(c.f==='after')pay(w,t,n,x.k);x.down=t+2;const rest=x.b.slice(c.f==='after'?x.i+1:x.i);L(w,t,`${x.k} упал`+(c.ack==='before'?(rest.length?`. Закладка уже дальше: ${rest.join(', ')} не прочитает никто`:''):`. Закладка на прежнем месте, порция ${x.b.join(', ')} придёт снова`),1);if(c.ack==='before')rest.forEach(m=>w.lost[m]='потеряно');x.b=null;continue}
+  if(n===3&&c.f==='bad'){w.tries++;if(c.ack==='before'){w.lost[3]='потеряно';L(w,t,`${x.k}: событие 3 не обработать, а закладка уже дальше`,1)}
+   else if(c.dl&&w.tries>=3){w.dlq.push(3);L(w,t,`${x.k}: третья неудача, событие 3 записал в топик недоставленных`)}
+   else{if(w.tries<=3)L(w,t,`${x.k}: событие 3 не обработать, пробую снова`,1);else if(w.tries===4)L(w,t,`${x.k}: и так без конца, партиция ${x.p} стоит`,1);x.left=1;continue}}
+  else pay(w,t,n,x.k);
+  if(++x.i<x.b.length)x.left=dur(x.b[x.i]);else{if(c.ack==='after'){pos[x.p]+=x.b.length;L(w,t,`${x.k}: порция готова, закладка передвинута`)}x.b=null}}
+ for(let n=1;n<=N;n++)if(!w.fx.includes(n)&&!w.dlq.includes(n)&&!w.lost[n])w.lost[n]='застряло';return w}
+function rabbit(c){const w=mk(c);let q=[1,2,3,4,5,6],live=null;const C=[...Array(c.n)].map((_,i)=>({k:'Потребитель '+(i+1),down:0,m:0}));const back=(n)=>{q.push(n);q.sort((a,b)=>a-b)};
+ for(let t=1;t<=END;t++){if(!(live&&t>live.down))live=C.find(x=>t>x.down);for(const x of C){if(t<=x.down)continue;
+  if(!x.m){if(!q.length||(c.sac&&(x!==live||C.some(y=>y.m))))continue;x.m=q.shift();x.left=dur(x.m);if(!(x.m===3&&w.tries>2))L(w,t,`${x.k} получил событие ${x.m}`+(c.ack==='before'?', брокер его уже вычеркнул':''))}
+  if(--x.left>0)continue;const n=x.m;x.m=0;
+  if(n===3&&!w.crashed&&(c.f==='after'||c.f==='mid')){w.crashed=true;if(c.f==='after')pay(w,t,n,x.k);x.down=t+2;if(c.ack==='before'){if(c.f==='mid'){w.lost[3]='потеряно';L(w,t,`${x.k} упал. Событие 3 вычеркнуто, вернуть нечего`,1)}else L(w,t,`${x.k} упал, но дело сделано`)}else{back(3);L(w,t,`${x.k} упал. Событие 3 вернулось в очередь`,1)}continue}
+  if(n===3&&c.f==='bad'){w.tries++;if(c.ack==='before'){w.lost[3]='потеряно';L(w,t,`${x.k}: событие 3 не обработать, а брокер его уже вычеркнул`,1)}
+   else if(c.dl&&w.tries>=3){w.dlq.push(3);L(w,t,'Третья неудача: брокер переложил событие 3 в очередь недоставленных')}
+   else if(w.tries>20){w.lost[3]='потеряно';L(w,t,'Предел 20 попыток, очереди недоставленных нет: событие 3 выброшено',1)}
+   else{back(3);if(w.tries<=2)L(w,t,`${x.k}: событие 3 не обработать, вернул в очередь`,1);else if(w.tries===3)L(w,t,'Событие 3 ходит по кругу',1)}continue}
+  pay(w,t,n,x.k)}}
+ for(let n=1;n<=N;n++)if(!w.fx.includes(n)&&!w.dlq.includes(n)&&!w.lost[n])w.lost[n]='застряло';return w}
+const OUT={ok:'Всё ровно по разу',dup:'Кому-то спишут дважды',lost:'Что-то потеряется',stuck:'Поток встанет',dlq:'Одно уйдёт в недоставленные'};
+function look(w){const cnt=n=>w.fx.filter(x=>x===n).length,dup=[1,2,3,4,5,6].filter(n=>cnt(n)>1),lost=Object.keys(w.lost).filter(n=>w.lost[n]==='потеряно'),st=Object.keys(w.lost).filter(n=>w.lost[n]==='застряло');
+ const bad=[71,82].filter(a=>{const s=[...new Set(w.fx.filter(n=>acc(n)===a))];return s.some((n,i)=>i&&n<s[i-1])});
+ return{cnt,dup,lost,st,bad,sum:w.fx.length*10,k:st.length?'stuck':lost.length?'lost':dup.length?'dup':w.dlq.length?'dlq':'ok'}}
+function show(w,r,c,p,l){$(c).innerHTML=[1,2,3,4,5,6].map(n=>{const k=r.cnt(n),s=w.dlq.includes(n)?['x','недостав- ленное']:w.lost[n]?['x',w.lost[n]]:k>1?['d','× '+k]:['y',w.skip.includes(n)?'× 1, повтор отброшен':'× 1'];return`<div class="${s[0]}"><b>${n}</b>счёт ${acc(n)}<br>${s[1]}</div>`}).join('');
+ $(p).textContent=`Списано ${r.sum} ₽ из 60. `+OUT2(r)+(r.bad.length?` Порядок нарушен: счёт ${r.bad.join(' и ')}.`:' Порядок по счетам сохранён.');
+ $(l).innerHTML=w.log.map(x=>`<li class="${x[2]?'x':''}"><span>${x[0]}</span><div>${x[1]}</div></li>`).join('')}
+const OUT2=r=>[r.dup.length?`Задвоено: ${r.dup.join(', ')}.`:'',r.lost.length?`Потеряно: ${r.lost.join(', ')}.`:'',r.st.length?`Застряло: ${r.st.join(', ')}.`:''].filter(Boolean).join(' ')||(r.k==='dlq'?'Событие 3 ждёт человека.':'Потерь и дублей нет.');
+const TASK=[['more','Сделайте так, чтобы один и тот же сбой задвоил в Kafka больше событий, чем в RabbitMQ.'],['lose','Потеряйте событие в обоих брокерах, не испортив его.'],['safe','Уроните потребителя после списания и всё равно получите ровно 60 ₽ в обоих.'],['ord','Сохраните порядок по счетам в обоих при трёх потребителях и без сбоев.'],['one','Нарушьте порядок в Kafka с одним потребителем и без сбоев.'],['bad','Испорченное событие не должно остановить остальные пять ни в одном брокере и не должно пропасть.'],['hist','Узнайте, кто отдаст новому сервису историю.']];
+let done={},last=null;const hit=k=>{done[k]=1},tasks=()=>{$('kT').innerHTML=TASK.map(([k,t])=>`<li class="${done[k]?'d':''}"><b>${done[k]?'✓':'○'}</b> ${t}</li>`).join('')};
+const cfg=()=>({n:+$('kC').value,key:$('kK').value,sac:$('kS').value==='1',ack:$('kA').value,dd:$('kD').value==='1',dl:$('kQ').value==='1',f:$('kF').value});
+const clear=()=>{last=null;for(const i of['cK','cR2'])$(i).innerHTML=[1,2,3,4,5,6].map(n=>`<div><b>${n}</b>счёт ${acc(n)}</div>`).join('');for(const i of['rK','rR','lK','lR','kM'])$(i).textContent=''};
+$('kG').onclick=()=>{const pk=$('pK').value,pr=$('pR').value;if(!pk||!pr){$('kM').textContent='Сначала сделайте оба прогноза.';return}
+ const c=cfg(),a=kafka(c),b=rabbit(c),x=look(a),y=look(b);last=c;show(a,x,'cK','rK','lK');show(b,y,'cR2','rR','lR');
+ const g=(+(pk===x.k))+(+(pr===y.k));$('kM').textContent=g===2?'Оба прогноза верны.':`Верных прогнозов: ${g} из 2. Kafka: ${OUT[x.k].toLowerCase()}. RabbitMQ: ${OUT[y.k].toLowerCase()}.`;
+ if(x.dup.length>y.dup.length&&y.dup.length)hit('more');if(x.lost.length&&y.lost.length&&c.f==='mid')hit('lose');if(c.f==='after'&&x.sum===60&&y.sum===60&&!x.lost.length&&!y.lost.length)hit('safe');if(c.f==='no'&&c.n===3&&!x.bad.length&&!y.bad.length)hit('ord');if(c.f==='no'&&c.n===1&&x.bad.length)hit('one');if(c.f==='bad'&&x.k==='dlq'&&y.k==='dlq')hit('bad');tasks()};
+$('kN').onclick=()=>{if(!last){$('kM').textContent='Сначала отправьте события, иначе истории ещё нет.';return}$('kM').textContent='Kafka: новая группа начала с нуля и прочитала все шесть событий, даже те, что уже обработаны. RabbitMQ: новая очередь пуста, прошлое не вернуть. Нужна история — берут поток (stream) или выгрузку из базы.';hit('hist');tasks()};
+['kC','kK','kS','kA','kD','kQ','kF'].forEach(i=>$(i).onchange=clear);['pK','pR'].forEach(i=>$(i).innerHTML='<option value="">Ваш прогноз…</option>'+Object.entries(OUT).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+$('kZ').onclick=()=>{['kC','kK','kS','kA','kD','kQ','kF','pK','pR'].forEach(i=>$(i).selectedIndex=0);done={};clear();tasks()};clear();tasks()}</script>
+</section>
