@@ -1,0 +1,57 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, задачники, книги и курсы, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Читаю таблицу</h4><p>Что означает одна строка? Где ключ? Что значит пусто?</p></div>
+<div class="card"><h4>Соединяю</h4><p>Сколько строк справа на одну слева? Терять нельзя — LEFT JOIN, условие в ON.</p></div>
+<div class="card"><h4>Считаю</h4><p>Сначала сложить, потом соединять. COUNT(x), а не COUNT(*), после LEFT JOIN. Доли — через 1.0.</p></div>
+<div class="card"><h4>Работаю с NULL</h4><p>IS NULL вместо знака равенства. NOT EXISTS вместо NOT IN. COALESCE — только если известно, что значит пусто.</p></div>
+<div class="card"><h4>Беру период</h4><p>&gt;= начало и &lt; следующее начало. Чей часовой пояс?</p></div>
+<div class="card"><h4>Беру последнюю</h4><p>ROW_NUMBER() OVER (PARTITION BY … ORDER BY … DESC), снаружи rn = 1.</p></div>
+<div class="card"><h4>Меняю данные</h4><p>SELECT с тем же WHERE → BEGIN → UPDATE → число строк → проверка → COMMIT.</p></div>
+<div class="card"><h4>Проектирую</h4><p>Один факт в одном месте. Множественное число — отдельная таблица. «Как было» — версии с датами. «Не дважды» — UNIQUE.</p></div>
+<div class="card"><h4>Списываю деньги</h4><p>Одна команда: UPDATE … SET b = b - 70 WHERE id = 71 AND b &gt;= 70. Ноль строк — отказ.</p></div>
+<div class="card"><h4>Ищу причину медленного</h4><p>Ожидалось и нашлось · прочитано и оставлено · не ждёт ли блокировку.</p></div>
+<div class="card"><h4>Меняю таблицу</h4><p>Добавить → писать в оба → перенести → читать новое → удалить. Предел ожидания — всегда.</p></div>
+<div class="card"><h4>Не сошлось</h4><p>Число строк → одна строка, где расходится → посчитать руками → границы и NULL → определение.</p></div></div>
+<h3>Порядок записи и порядок выполнения</h3>
+<table class="stack"><tr><th>Пишем</th><th>Выполняется</th><th>Что там можно</th></tr>
+<tr><td><code>SELECT</code></td><td>пятым</td><td>Столбцы группировки, агрегаты, окна, псевдонимы</td></tr>
+<tr><td><code>FROM</code>, <code>JOIN … ON</code></td><td>первым</td><td>Таблицы и условия пар</td></tr>
+<tr><td><code>WHERE</code></td><td>вторым</td><td>Условия на строки. Без агрегатов и псевдонимов</td></tr>
+<tr><td><code>GROUP BY</code></td><td>третьим</td><td>Что считать одной группой</td></tr>
+<tr><td><code>HAVING</code></td><td>четвёртым</td><td>Условия на группы</td></tr>
+<tr><td><code>ORDER BY</code></td><td>шестым</td><td>Псевдонимы уже видны</td></tr>
+<tr><td><code>LIMIT</code>, <code>TOP</code></td><td>последним</td><td>Только вместе с ORDER BY</td></tr></table>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> «Интерактивный тренажёр по SQL» на Stepik. Запросам учатся руками, и сотня задач даст больше, чем любая книга. Затем поставьте себе настоящую базу по брошюре «Первое знакомство».</p>
+<h3>Задачники</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/course/63054/promo" target="_blank" rel="noopener">Интерактивный тренажёр по SQL</a><br><small>Stepik · на русском · бесплатно · не менее 24 часов</small></td><td>173 задачи от первого SELECT до отчётов. Лучшее продолжение нашего тренажёра. Диалект — MySQL, отличия небольшие</td><td><a href="#select">SELECT</a>, <a href="#train">Тренажёр</a></td></tr>
+<tr><td><a href="https://sql-ex.ru" target="_blank" rel="noopener">SQL-EX: упражнения по SQL</a><br><small>sql-ex.ru · на русском · бесплатно</small></td><td>Сотни задач разной сложности, есть тесты именно по T-SQL. Оформление старое, задачи отличные</td><td><a href="#train">Тренажёр</a>, <a href="#dialect">Две базы рядом</a></td></tr>
+<tr><td><a href="https://sql-academy.org/ru/guide" target="_blank" rel="noopener">SQL Academy</a><br><small>sql-academy.org · на русском · часть платно</small></td><td>Учебник и тренажёр вместе, задачи можно решать на PostgreSQL</td><td><a href="#joins">JOIN</a>, <a href="#group">GROUP BY</a></td></tr>
+</table>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://postgrespro.ru/education/books/introbook" target="_blank" rel="noopener">PostgreSQL. Первое знакомство</a><br><small>Павел Лузанов, Егор Рогов, Игорь Лёвшин, Postgres Professional · на русском · бесплатно</small></td><td>Тонкая книга: поставить базу и сделать первые шаги на своём компьютере</td><td><a href="#tables">Таблицы и ключи</a>, <a href="#select">SELECT</a></td></tr>
+<tr><td><a href="https://habr.com/en/companies/postgrespro/articles/892186" target="_blank" rel="noopener">PostgreSQL 17 изнутри</a><br><small>Егор Рогов, 2025 · на русском · электронная версия бесплатно, ссылка на обзор</small></td><td>Как всё устроено на самом деле: версии строк, индексы, планы, блокировки. Для тех, кому части 4 мало</td><td><a href="#index">Индексы</a>, <a href="#plan">Планы</a>, <a href="#tx">Транзакции</a>, <a href="#locks">Блокировки</a></td></tr>
+<tr><td><a href="https://www.oreilly.com/library/view/-/9798888650011/" target="_blank" rel="noopener">SQL Antipatterns, Volume 1</a><br><small>Билл Карвин, Pragmatic Bookshelf, 2022 · на английском · платно</small></td><td>Два десятка ошибок проектирования: списки через запятую, «свойство — значение» и другие. Читается легко</td><td><a href="#model">Сущности и связи</a>, <a href="#normal">Нормализация</a>, <a href="#constr">Правила базы</a></td></tr>
+<tr><td><a href="https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html" target="_blank" rel="noopener">Designing Data-Intensive Applications, 2nd Edition</a><br><small>Мартин Клеппман, Крис Риккомини, O’Reilly, 2026 · на английском · платно</small></td><td>Зачем бывают разные базы и чего каждая стоит. Главы о транзакциях и хранилищах</td><td><a href="#tx">Транзакции</a>, <a href="#mart">Витрины</a></td></tr>
+</table>
+<h3>Сайты и статьи</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Use The Index, Luke</a><br><small>Маркус Винанд · на английском · бесплатно</small></td><td>Полная книга об индексах с примерами сразу для PostgreSQL и SQL Server</td><td><a href="#index">Индексы</a>, <a href="#plan">Планы</a></td></tr>
+<tr><td><a href="https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/" target="_blank" rel="noopener">Zero-downtime Postgres migrations — the hard parts</a><br><small>GoCardless · на английском · бесплатно</small></td><td>Разбор тех самых пятнадцати секунд: почему мгновенная команда остановила платежи</td><td><a href="#migr">Миграции</a>, <a href="#locks">Блокировки</a></td></tr>
+<tr><td><a href="https://signalvnoise.com/svn3/update-on-basecamp-3-being-stuck-in-read-only-as-of-nov-8-922am-cst/" target="_blank" rel="noopener">Update on Basecamp 3 being stuck in read-only</a><br><small>37signals, 2018 · на английском · бесплатно</small></td><td>Как кончились номера в таблице и как об этом честно рассказали клиентам</td><td><a href="#constr">Правила базы</a>, <a href="#migr">Миграции</a></td></tr>
+</table>
+<h3>Курсы и видео</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/training/paths/get-started-querying-with-transact-sql" target="_blank" rel="noopener">Get Started Querying with Transact-SQL</a><br><small>Microsoft Learn · на английском, часть страниц переведена · бесплатно</small></td><td>Официальное введение в T-SQL с упражнениями</td><td><a href="#select">SELECT</a>, <a href="#joins">JOIN</a>, <a href="#dialect">Две базы рядом</a></td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/training/paths/write-advanced-transact-sql-queries" target="_blank" rel="noopener">Write advanced Transact-SQL queries</a><br><small>Microsoft Learn · на английском · бесплатно</small></td><td>Продолжение: представления, оконные функции, преобразование данных</td><td><a href="#window">Оконные функции</a>, <a href="#subq">Подзапросы</a></td></tr>
+<tr><td><a href="https://pasqualepillitteri.it/ru/news/5899/kurs-baz-dannyh-cmu-besplatno-youtube-15-445" target="_blank" rel="noopener">CMU 15-445: Intro to Database Systems</a><br><small>Университет Карнеги — Меллона · видео на английском, ссылка на описание по-русски · бесплатно</small></td><td>26 университетских лекций о том, как пишут сами базы. Для самых любопытных</td><td><a href="#index">Индексы</a>, <a href="#plan">Планы</a>, <a href="#tx">Транзакции</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>

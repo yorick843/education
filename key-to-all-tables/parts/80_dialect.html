@@ -1,0 +1,52 @@
+<section class="mod wide" id="dialect" data-title="PostgreSQL и MS SQL рядом" data-group="Часть 6. Расследования и решения" data-desc="Сводная таблица различий, порядок переезда и что проверить в первую очередь">
+<h2>PostgreSQL и MS SQL рядом</h2>
+<p class="lead">Девять десятых запросов одинаковы. Оставшаяся десятая ломается не с ошибкой, а с другим результатом, и это хуже.</p>
+<p>Диалект MS SQL называется T-SQL. Ниже он стоит в правом столбце.</p>
+<h3>Опасные различия: ответ молча другой</h3>
+<table class="stack"><tr><th>Что</th><th>PostgreSQL</th><th>MS SQL Server</th></tr>
+<tr><td><code>name = 'анна'</code></td><td>Не найдёт «Анна»</td><td>Обычно найдёт</td></tr>
+<tr><td><code>ORDER BY city</code> с пустыми</td><td>Пустые в конце</td><td>Пустые в начале</td></tr>
+<tr><td><code>AVG</code> по целым</td><td>Дробное</td><td>Целое, дробь отброшена</td></tr>
+<tr><td><code>'a' || NULL</code> и <code>CONCAT('a', NULL)</code></td><td>NULL и «a»</td><td>То же с версии 2025. Привычное <code>'a' + NULL</code> тоже даёт NULL</td></tr>
+<tr><td><code>'a' = 'a '</code> с пробелом в конце</td><td>Для text — не равны</td><td>Равны</td></tr>
+<tr><td>UNIQUE и пустые значения</td><td>Пустых сколько угодно</td><td>Только одно</td></tr>
+<tr><td>Чтение строки, которую меняет сосед</td><td>Прежнее значение сразу</td><td>Ожидание, если не включён READ_COMMITTED_SNAPSHOT</td></tr></table>
+<h3>Безопасные различия: будет ошибка</h3>
+<table class="stack"><tr><th>Задача</th><th>PostgreSQL</th><th>MS SQL Server</th></tr>
+<tr><td>Первые десять строк</td><td><code>LIMIT 10</code></td><td><code>TOP 10</code></td></tr>
+<tr><td>Сейчас</td><td><code>now()</code></td><td><code>SYSDATETIMEOFFSET()</code>, <code>GETDATE()</code></td></tr>
+<tr><td>Прибавить месяц</td><td><code>d + interval '1 month'</code></td><td><code>DATEADD(month, 1, d)</code></td></tr>
+<tr><td>Дней между датами</td><td><code>b - a</code></td><td><code>DATEDIFF(day, a, b)</code></td></tr>
+<tr><td>Начало месяца</td><td><code>date_trunc('month', d)</code></td><td><code>DATETRUNC(month, d)</code>, с версии 2022</td></tr>
+<tr><td>Дату в текст</td><td><code>to_char(d, 'DD.MM.YYYY')</code></td><td><code>FORMAT(d, 'dd.MM.yyyy')</code></td></tr>
+<tr><td>Привести тип</td><td><code>x::numeric</code> или <code>CAST</code></td><td><code>CAST</code>, а без ошибок — <code>TRY_CAST</code></td></tr>
+<tr><td>Список через запятую</td><td><code>string_agg(name, ', ')</code></td><td><code>STRING_AGG(name, ', ')</code>, с версии 2017</td></tr>
+<tr><td>Подзапрос для каждой строки</td><td><code>CROSS JOIN LATERAL</code></td><td><code>CROSS APPLY</code></td></tr>
+<tr><td>Длина строки</td><td><code>length(s)</code></td><td><code>LEN(s)</code>, пробелы в конце не считает</td></tr>
+<tr><td>Временная таблица</td><td><code>CREATE TEMP TABLE t</code></td><td><code>CREATE TABLE #t</code></td></tr></table>
+<h3>Коварный DATEDIFF</h3>
+<p>MS SQL считает не прошедшее время, а число пересечённых границ. От 23:59 31 декабря до 00:01 1 января прошло две минуты. <code>DATEDIFF(year, …)</code> ответит: один год. Возраст клиента так не считают.</p>
+<h3>Как писать, чтобы работало везде</h3>
+<ul><li><code>COALESCE</code> вместо ISNULL.</li><li><code>CASE WHEN</code> вместо FILTER и IIF.</li><li><code>CAST(x AS …)</code> вместо двойного двоеточия.</li><li><code>CONCAT</code> вместо плюса и двойной черты.</li><li><code>OFFSET … FETCH</code> вместо LIMIT и TOP.</li><li>Даты — полуинтервалом и в виде <code>'2026-11-30'</code>.</li></ul>
+<p>Но не ценой ясности: если команда живёт на одной базе, пользуйтесь её возможностями.</p>
+<h3>Переезд с одной базы на другую</h3>
+<div class="fig"><div class="cap">Что проверять при переезде и в каком порядке</div><pre class="mermaid">
+flowchart TD
+A["Список: таблицы, процедуры, отчёты,<br/>соседи, которые ходят в базу напрямую"] --> B["Типы: деньги, даты с поясом,<br/>русский текст"]
+B --> C["Правила сравнения: регистр,<br/>пробелы, пустые в уникальных полях"]
+C --> D["Хранимые процедуры:<br/>переписать или унести в код"]
+D --> E["Блокировки и уровни изоляции:<br/>нагрузочная проверка"]
+E --> F["Параллельная работа и сверка<br/>итогов по дням"]
+F --> G["Переключение"]
+class A,B,C,D,E,F step
+class G fin
+</pre><p class="how">Как читать: сверху вниз. Чаще всего недооценивают четвёртый шаг, потому что процедуры никто не считал, и третий, потому что он не даёт ошибок.</p></div>
+<div class="note"><b>Для постановки на переезд</b>Возьмите первую таблицу этого модуля и превратите каждую строку в проверку: пример данных, ожидаемый ответ в старой базе, ожидаемый в новой, решение бизнеса.</div>
+<h3>Какую выбрать</h3>
+<table class="stack"><tr><th>Скорее PostgreSQL</th><th>Скорее MS SQL Server</th></tr>
+<tr><td>Нужна свобода от лицензий и поставщика</td><td>Компания живёт на продуктах Microsoft и уже платит за лицензии</td></tr>
+<tr><td>Нужны расширения: география, поиск по похожести, свои типы</td><td>Нужны отчётность, планировщик и загрузка данных в одной коробке</td></tr>
+<tr><td>Своя команда администраторов или готовое облако</td><td>Администраторы много лет работают именно с ней</td></tr></table>
+<p>По возможностям обе справятся почти с любой задачей аналитика. Чаще решает не функция, а то, кто будет чинить базу в три часа ночи.</p>
+<div class="quiz" data-q="dialect"></div>
+</section>

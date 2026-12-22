@@ -1,0 +1,75 @@
+<section class="mod" id="change" data-title="Изменить данные и не пожалеть" data-group="Часть 2. Запросы" data-desc="INSERT, UPDATE, DELETE, запись «добавь или обнови» и порядок, который спасает от аварий">
+<h2>Изменить данные и не пожалеть</h2>
+<p class="lead">SELECT можно запускать сколько угодно. Три другие команды меняют мир, и кнопки «отменить» у них нет.</p>
+<p>Аналитик редко меняет данные сам. Зато часто пишет или проверяет скрипт исправления: поменять статус у зависших заявок, закрыть лишние счета. Здесь важнее не синтаксис, а порядок действий.</p>
+<h3>Три команды</h3>
+<style>#change .card .ex{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<div class="cards"><div class="card"><h4>INSERT</h4><p>Добавить строки.</p><div class="ex">INSERT INTO fees (id, order_id, kind, amount) VALUES (12, 508, 'брокер', 1.79);</div></div>
+<div class="card"><h4>UPDATE</h4><p>Изменить столбцы в найденных строках.</p><div class="ex">UPDATE orders SET status = 'cancelled' WHERE id = 508;</div></div>
+<div class="card"><h4>DELETE</h4><p>Удалить найденные строки.</p><div class="ex">DELETE FROM fees WHERE id = 12;</div></div></div>
+<div class="warn"><b>Осторожно: команда без WHERE</b><code>UPDATE orders SET status = 'cancelled'</code> отменит все заявки. База не переспросит: для неё это законная просьба. Программы вроде DBeaver иногда предупреждают, но надеяться на это нельзя.</div>
+<h3>Порядок, который спасает</h3>
+<div class="fig"><div class="cap">Как исправить данные и остаться спокойным</div><pre class="mermaid">
+flowchart TD
+A["Написать SELECT с тем же WHERE"] --> B{"Строк столько,<br/>сколько ждали?"}
+B -->|"нет"| A
+B -->|"да"| C["BEGIN: открыть транзакцию"]
+C --> D["UPDATE или DELETE с этим WHERE"]
+D --> E{"Затронуто столько же строк?"}
+E -->|"нет"| F["ROLLBACK: всё вернуть"]
+E -->|"да"| G["Ещё раз SELECT: посмотреть глазами"]
+G --> H["COMMIT: закрепить"]
+F --> A
+class A,C,D,G step
+class B,E q
+class H fin
+class F bad
+</pre><p class="how">Как читать: сверху вниз. Главное — две проверки числа строк. Пока не сказано COMMIT, любую ошибку исправит одно слово ROLLBACK.</p></div>
+<p>Попробуйте на учебной базе. Каждый запуск начинается с нетронутых данных, поэтому сломать ничего нельзя.</p>
+<div class="sqlrun" data-try="замените ROLLBACK на COMMIT">BEGIN;
+UPDATE orders SET status = 'cancelled'
+WHERE status = 'new' AND created_on &lt; '2026-11-18';
+SELECT id, status FROM orders WHERE id IN (508, 511);
+ROLLBACK;
+SELECT id, status FROM orders WHERE id IN (508, 511);</div>
+<div class="warn"><b>Осторожно: забытая транзакция</b>Пока транзакция открыта, изменённые строки заперты, и чужие запросы ждут. Начали, проверили, закрыли — за минуту. Уйти на обед между BEGIN и COMMIT значит остановить работу соседям.</div>
+<h3>Обновить по другой таблице</h3>
+<p>Закрыть новые заявки по закрытым счетам: условие лежит не в той таблице, которую меняем.</p>
+<div class="duo"><div><b>PostgreSQL</b><pre data-db="pg">UPDATE orders o
+SET status = 'cancelled'
+FROM accounts a
+WHERE a.id = o.account_id
+  AND a.closed_on IS NOT NULL
+  AND o.status = 'new';</pre></div><div><b>MS SQL</b><pre data-db="ms">UPDATE o
+SET o.status = 'cancelled'
+FROM orders o
+JOIN accounts a ON a.id = o.account_id
+WHERE a.closed_on IS NOT NULL
+  AND o.status = 'new';</pre></div></div>
+<h3>«Добавь, а если есть — обнови»</h3>
+<p>Котировка приходит каждую секунду. Первая должна создать строку, остальные — обновлять её. Проверить «есть ли» отдельным запросом нельзя: между проверкой и записью успеет вклиниться сосед.</p>
+<div class="duo"><div><b>PostgreSQL</b><pre data-db="pg-">INSERT INTO quotes (ticker, price)
+VALUES ('LUMA', 261.40)
+ON CONFLICT (ticker)
+DO UPDATE SET price = EXCLUDED.price;</pre></div><div><b>MS SQL</b><pre data-db="ms">MERGE quotes WITH (HOLDLOCK) AS q
+USING (VALUES ('LUMA', 261.40))
+  AS s (ticker, price)
+ON q.ticker = s.ticker
+WHEN MATCHED THEN UPDATE SET price = s.price
+WHEN NOT MATCHED THEN
+  INSERT (ticker, price)
+  VALUES (s.ticker, s.price);</pre></div></div>
+<p>Команда MERGE есть и в PostgreSQL, начиная с версии 15. Но там она не защищает от соседа, вставившего ту же строку, а ON CONFLICT защищает. В MS SQL защиту даёт приписка HOLDLOCK, без неё два одновременных MERGE могут столкнуться.</p>
+<h3>Узнать, что изменилось</h3>
+<div class="duo"><div><b>PostgreSQL</b><pre data-db="pg">UPDATE orders SET status = 'cancelled'
+WHERE status = 'new'
+RETURNING id, status;</pre></div><div><b>MS SQL</b><pre data-db="ms">UPDATE orders SET status = 'cancelled'
+OUTPUT deleted.id, deleted.status AS old_status,
+       inserted.status AS new_status
+WHERE status = 'new';</pre></div></div>
+<p>Список изменённых строк сохраняют рядом со скриптом. По нему всегда можно ответить, что именно было исправлено, и при нужде вернуть назад. Прежние значения PostgreSQL умеет отдавать с версии 18.</p>
+<h3>Что должно быть в скрипте исправления</h3>
+<ol class="steps"><li><div><b>Причина и номер обращения.</b> Через год никто не вспомнит, зачем.</div></li><li><div><b>Запрос-проверка до.</b> Сколько строк ждём и какие.</div></li><li><div><b>Само изменение в транзакции.</b> С точным WHERE, лучше по списку номеров.</div></li><li><div><b>Запрос-проверка после.</b></div></li><li><div><b>Как вернуть.</b> Обратный скрипт или сохранённая копия строк.</div></li></ol>
+<div class="note"><b>Заметка</b>Если одно и то же исправление делают каждый месяц, это уже не исправление, а недописанная функция системы. Ставьте задачу.</div>
+<div class="quiz" data-q="change"></div>
+</section>

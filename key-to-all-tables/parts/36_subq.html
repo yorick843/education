@@ -1,0 +1,62 @@
+<section class="mod" id="subq" data-title="Подзапросы и WITH" data-group="Часть 2. Запросы" data-desc="Запрос внутри запроса, EXISTS вместо NOT IN, разбиение сложного на шаги, UNION">
+<h2>Подзапросы и WITH</h2>
+<p class="lead">Результат запроса — тоже таблица. Значит, из неё можно сделать следующий запрос.</p>
+<h3>Одно число внутри условия</h3>
+<p>Какие заявки крупнее средней? Среднее сначала надо посчитать.</p>
+<div class="sqlrun">SELECT id, ticker, qty * price AS amount
+FROM orders
+WHERE qty * price > (SELECT AVG(qty * price) FROM orders)
+ORDER BY amount DESC;</div>
+<h3>Есть ли хоть один: EXISTS</h3>
+<p>Кто из клиентов хоть раз торговал? Имена нужны по одному разу, сколько бы заявок ни было. <code>EXISTS</code> отвечает да или нет и ничего не размножает.</p>
+<div class="sqlrun" data-try="замените EXISTS на NOT EXISTS">SELECT c.id, c.full_name
+FROM clients c
+WHERE EXISTS (
+  SELECT 1
+  FROM accounts a
+  JOIN orders o ON o.account_id = a.id
+  WHERE a.client_id = c.id AND o.status = 'done'
+);</div>
+<p>Обратите внимание на <code>a.client_id = c.id</code>: внутренний запрос смотрит на строку внешнего. Поэтому по смыслу он выполняется для каждого клиента заново.</p>
+<div class="note"><b>NOT EXISTS вместо NOT IN</b>Клиенты, которые никого не привели, — та самая задача, где NOT IN вернул пустоту. С NOT EXISTS пустые значения ничего не ломают.</div>
+<div class="sqlrun">SELECT c.id, c.full_name
+FROM clients c
+WHERE NOT EXISTS (SELECT 1 FROM clients x WHERE x.referrer_id = c.id);</div>
+<h3>WITH: дать шагам имена</h3>
+<p>Подзапрос в подзапросе читают изнутри наружу, и на третьем уровне теряются. <code>WITH</code> записывает те же шаги сверху вниз и даёт каждому имя. Такие шаги называют общими табличными выражениями, <b>CTE</b>.</p>
+<p>Задача: для каждого клиента — оборот по сделкам и доля в общем обороте.</p>
+<div class="sqlrun" data-try="добавьте перед последним SELECT просмотр шага: SELECT * FROM by_client">WITH by_client AS (
+  SELECT a.client_id, SUM(t.qty * t.price) AS turnover
+  FROM trades t
+  JOIN orders o ON o.id = t.order_id
+  JOIN accounts a ON a.id = o.account_id
+  GROUP BY a.client_id
+), total AS (
+  SELECT SUM(turnover) AS all_turnover FROM by_client
+)
+SELECT c.full_name, b.turnover,
+       ROUND(100.0 * b.turnover / total.all_turnover, 1) AS share_pct
+FROM by_client b
+JOIN clients c ON c.id = b.client_id
+CROSS JOIN total
+ORDER BY b.turnover DESC;</div>
+<div class="ana"><b>Аналогия</b>Рецепт. «Сделайте тесто. Сделайте начинку. Соберите пирог» читается легче, чем одно предложение на полстраницы. WITH — это «сделайте тесто».<small>Где хромает: тесто делают один раз. База вправе не готовить шаг отдельно, а растворить его в общем запросе. Поэтому WITH — про понятность, а не про скорость.</small></div>
+<h3>Лестница: WITH RECURSIVE</h3>
+<p>Анна привела Бориса, Борис — Дину. Вся цепочка от Анны — это запрос, который обращается к собственному результату, пока есть что добавить.</p>
+<div class="sqlrun">WITH RECURSIVE chain AS (
+  SELECT id, full_name, 0 AS level FROM clients WHERE id = 1
+  UNION ALL
+  SELECT c.id, c.full_name, chain.level + 1
+  FROM clients c JOIN chain ON c.referrer_id = chain.id
+)
+SELECT * FROM chain;</div>
+<p>В MS SQL слова RECURSIVE нет, пишут просто <code>WITH chain AS</code>. Там же стоит предохранитель: больше ста шагов запрос не сделает, если не разрешить явно.</p>
+<h3>Сложить два списка: UNION</h3>
+<p><code>UNION ALL</code> ставит один результат под другим. <code>UNION</code> без ALL ещё и убирает одинаковые строки, а это работа и иногда потеря: две настоящие одинаковые комиссии станут одной.</p>
+<div class="sqlrun" data-try="уберите ALL и посчитайте строки">SELECT ticker FROM orders WHERE account_id = 71
+UNION ALL
+SELECT ticker FROM orders WHERE account_id = 73;</div>
+<p>Есть и вычитание: <code>EXCEPT</code> вернёт строки, которые есть в первом результате и отсутствуют во втором. Для сверки двух выгрузок лучше инструмента нет. Работает в обеих базах.</p>
+<div class="warn"><b>Осторожно</b>Длинный WITH на триста строк никто не проверит. Если шагов больше шести, спросите, не должен ли это быть отдельный отчёт или готовая витрина.</div>
+<div class="quiz" data-q="subq"></div>
+</section>

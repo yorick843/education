@@ -1,0 +1,72 @@
+<section class="mod" id="group" data-title="GROUP BY: сложить и посчитать" data-group="Часть 2. Запросы" data-desc="Итоги по группам, отбор групп через HAVING и двойной счёт после соединений">
+<h2>GROUP BY: сложить и посчитать</h2>
+<p class="lead">Почти любой отчёт — это «сколько чего по каждому кому-то». Для этого и нужна группировка.</p>
+<p>Вопрос: сколько заявок по каждой бумаге и на какую сумму?</p>
+<div class="sqlrun" data-try="сгруппируйте по status вместо ticker">SELECT ticker, COUNT(*) AS orders_cnt, SUM(qty * price) AS amount
+FROM orders
+GROUP BY ticker
+ORDER BY amount DESC;</div>
+<p>База разложила заявки по стопкам, по одной на бумагу, и для каждой стопки посчитала итог. Было двенадцать строк, стало четыре.</p>
+<div class="ana"><b>Аналогия</b>Чеки из кошелька раскладывают по стопкам: продукты, бензин, кафе. Потом пишут на каждой общую сумму. Отдельного чека в итоге уже не видно.<small>Где хромает: из стопки чек можно достать обратно. После GROUP BY одиночные строки исчезли. Если нужны и строки, и итог рядом, берут оконные функции.</small></div>
+<h3>Главное правило</h3>
+<p>В SELECT можно писать только то, по чему сгруппировали, и агрегаты. Иначе база не знает, какое из многих значений показать. Проверьте:</p>
+<div class="sqlrun" data-try="уберите account_id или добавьте его в GROUP BY">SELECT ticker, account_id, SUM(qty) AS qty
+FROM orders
+GROUP BY ticker;</div>
+<table class="stack"><tr><th>Агрегат</th><th>Что считает</th><th>Подвох</th></tr>
+<tr><td><code>COUNT(*)</code></td><td>Строки</td><td>После LEFT JOIN пустая пара тоже строка: получится 1 вместо 0</td></tr>
+<tr><td><code>COUNT(x)</code></td><td>Непустые значения</td><td>Для LEFT JOIN нужен именно он</td></tr>
+<tr><td><code>COUNT(DISTINCT x)</code></td><td>Разные значения</td><td>Медленнее обычного на больших таблицах</td></tr>
+<tr><td><code>SUM(x)</code></td><td>Сумму</td><td>Для пустого набора NULL, а не ноль</td></tr>
+<tr><td><code>AVG(x)</code></td><td>Среднее по непустым</td><td>В MS SQL среднее целых — целое: <code>AVG(qty)</code> отбросит дробь</td></tr>
+<tr><td><code>MIN(x)</code>, <code>MAX(x)</code></td><td>Крайние значения</td><td>Даёт значение, но не строку, из которой оно взято</td></tr></table>
+<h3>WHERE и HAVING</h3>
+<p><code>WHERE</code> отбирает строки до того, как их сложили в группы. <code>HAVING</code> отбирает уже готовые группы.</p>
+<div class="sqlrun" data-try="поменяйте 1 на 0">SELECT account_id, COUNT(*) AS done_cnt
+FROM orders
+WHERE status = 'done'
+GROUP BY account_id
+HAVING COUNT(*) > 1;</div>
+<h3>Ноль тоже ответ</h3>
+<p>Сколько счетов у каждого клиента? Егор обязан быть в отчёте с нулём.</p>
+<div class="sqlrun" data-try="замените COUNT(a.id) на COUNT(*) и посмотрите на Егора">SELECT c.id, c.full_name, COUNT(a.id) AS accounts_cnt
+FROM clients c
+LEFT JOIN accounts a ON a.client_id = c.id
+GROUP BY c.id, c.full_name
+ORDER BY c.id;</div>
+<h3>Двойной счёт: главная ошибка отчётов</h3>
+<p>Просят отчёт: по каждой заявке количество по сделкам и сумма комиссий. Кажется, достаточно соединить три таблицы.</p>
+<div class="sqlrun">SELECT o.id, SUM(t.qty) AS traded, SUM(f.amount) AS fee
+FROM orders o
+JOIN trades t ON t.order_id = o.id
+JOIN fees f ON f.order_id = o.id
+WHERE o.id IN (501, 502, 510)
+GROUP BY o.id;</div>
+<p>Заявка 501 была на 100 бумаг и 15 рублей комиссии. Отчёт показывает 200 и 30. У неё две сделки и две комиссии. База составила все пары: две на две — четыре строки, и каждую величину посчитала дважды.</p>
+<div class="fig"><div class="cap">Почему из двух сделок и двух комиссий вышло четыре строки</div><div class="scroll"><svg viewBox="0 0 760 250" style="min-width:560px" role="img" aria-label="Две сделки и две комиссии дают четыре пары">
+<g font-size="16" fill="var(--ink)"><text x="20" y="24" font-weight="600">Сделки заявки 501</text><text x="300" y="24" font-weight="600">Её комиссии</text><text x="530" y="24" font-weight="600">После JOIN</text></g>
+<g fill="var(--soft)" stroke="var(--acc)" stroke-width="2"><rect x="20" y="70" width="150" height="42" rx="8"/><rect x="20" y="150" width="150" height="42" rx="8"/><rect x="300" y="70" width="150" height="42" rx="8"/><rect x="300" y="150" width="150" height="42" rx="8"/></g>
+<g stroke="var(--acc)" stroke-width="2.5"><path d="M170 91H300M170 91L300 171M170 171L300 91M170 171H300"/></g>
+<g font-size="16" fill="var(--ink)" text-anchor="middle"><text x="95" y="97">60 шт.</text><text x="95" y="177">40 шт.</text><text x="375" y="97">12,50 ₽</text><text x="375" y="177">2,50 ₽</text></g>
+<g fill="var(--bg)" stroke="var(--line)" stroke-width="2"><rect x="530" y="40" width="210" height="36" rx="6"/><rect x="530" y="82" width="210" height="36" rx="6"/><rect x="530" y="124" width="210" height="36" rx="6"/><rect x="530" y="166" width="210" height="36" rx="6"/></g>
+<g font-size="15.5" fill="var(--ink)"><text x="545" y="64">60 шт. и 12,50 ₽</text><text x="545" y="106">60 шт. и 2,50 ₽</text><text x="545" y="148">40 шт. и 12,50 ₽</text><text x="545" y="190">40 шт. и 2,50 ₽</text><text x="530" y="234" font-weight="600" fill="var(--bad)">итого 200 шт. и 30 ₽</text></g></svg></div>
+<p class="how">Как читать: каждая линия между сделкой и комиссией — одна строка результата. Линий четыре, поэтому каждое число вошло в сумму два раза.</p></div>
+<p>Лекарство простое: <b>сначала сложить, потом соединять</b>. Каждую таблицу сворачивают до одной строки на заявку, и размножать становится нечего.</p>
+<div class="sqlrun">SELECT o.id, t.traded, f.fee
+FROM orders o
+JOIN (SELECT order_id, SUM(qty) AS traded FROM trades GROUP BY order_id) t ON t.order_id = o.id
+JOIN (SELECT order_id, SUM(amount) AS fee FROM fees GROUP BY order_id) f ON f.order_id = o.id
+WHERE o.id IN (501, 502, 510);</div>
+<div class="warn"><b>Осторожно: DISTINCT не лечит</b>Увидев дубли, хочется написать <code>SUM(DISTINCT f.amount)</code>. Цифра похожа на правду, пока две комиссии не совпадут по размеру. Тогда одна пропадёт. Ищите, какое соединение размножило строки.</div>
+<h3>Группировка по времени</h3>
+<div class="duo"><div><b>PostgreSQL</b><pre data-db="pg">SELECT date_trunc('month', traded_at) AS month,
+       SUM(qty * price) AS turnover
+FROM trades
+GROUP BY date_trunc('month', traded_at);</pre></div><div><b>MS SQL</b><pre data-db="ms">SELECT DATETRUNC(month, traded_at) AS month,
+       SUM(qty * price) AS turnover
+FROM trades
+GROUP BY DATETRUNC(month, traded_at);</pre></div></div>
+<p>DATETRUNC появилась в MS SQL 2022. В более старых версиях месяц собирают так: <code>DATEFROMPARTS(YEAR(d), MONTH(d), 1)</code>.</p>
+<div class="note"><b>Посчитать с условием</b>Два числа за один проход: <code>SUM(CASE WHEN side = 'buy' THEN qty ELSE 0 END)</code>. Работает в обеих базах. В PostgreSQL есть и короткая форма: <code>SUM(qty) FILTER (WHERE side = 'buy')</code>.</div>
+<div class="quiz" data-q="group"></div>
+</section>

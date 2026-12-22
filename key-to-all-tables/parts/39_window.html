@@ -1,0 +1,51 @@
+<section class="mod" id="window" data-title="Оконные функции" data-group="Часть 2. Запросы" data-desc="Последняя заявка по каждому счёту, нарастающий итог, сравнение с предыдущей строкой">
+<h2>Оконные функции</h2>
+<p class="lead">GROUP BY складывает строки, и они исчезают. Окно считает итог по группе, но оставляет каждую строку на месте.</p>
+<p>Нужны все заявки счёта и рядом — общая сумма по счёту, чтобы видеть долю каждой.</p>
+<div class="sqlrun" data-try="уберите PARTITION BY account_id и оставьте пустые скобки">SELECT id, account_id, qty * price AS amount,
+       SUM(qty * price) OVER (PARTITION BY account_id) AS account_total
+FROM orders
+WHERE status = 'done'
+ORDER BY account_id, id;</div>
+<p>Слово <code>OVER</code> превращает обычную функцию в оконную. <code>PARTITION BY</code> говорит, какие строки считать соседями. Пустые скобки — соседи все.</p>
+<div class="ana"><b>Аналогия</b>Ведомость на стене. Каждый видит свою строку, а рядом — итог отдела и своё место в нём. Никого из списка не вычеркнули.<small>Где хромает: на стене порядок один для всех. В запросе у каждого окна свой порядок и свои соседи.</small></div>
+<h3>Задача, которую решают каждый день</h3>
+<p>«Последняя заявка по каждому счёту». <code>MAX(created_on)</code> даст дату, но не саму заявку. Решение: пронумеровать заявки внутри счёта от новых к старым и взять первые номера.</p>
+<div class="sqlrun" data-try="покажите две последние: rn &lt;= 2">WITH ranked AS (
+  SELECT id, account_id, ticker, created_on,
+         ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY created_on DESC, id DESC) AS rn
+  FROM orders
+)
+SELECT account_id, id, ticker, created_on
+FROM ranked
+WHERE rn = 1
+ORDER BY account_id;</div>
+<p>Зачем шаг с WITH? Окна считаются после WHERE, поэтому <code>rn</code> внутри того же запроса ещё не существует. А <code>id DESC</code> в сортировке нужен на случай двух заявок за один день: без него победит случайная.</p>
+<div class="note"><b>Тем же приёмом чистят дубли</b>Нумеруют строки внутри одинаковых значений и оставляют номер 1. Остальные — кандидаты на удаление.</div>
+<h3>Три нумерации</h3>
+<table class="stack"><tr><th>Функция</th><th>Суммы 500, 300, 300, 100</th><th>Когда</th></tr>
+<tr><td><code>ROW_NUMBER()</code></td><td>1, 2, 3, 4</td><td>Нужна ровно одна строка</td></tr>
+<tr><td><code>RANK()</code></td><td>1, 2, 2, 4</td><td>Места как в спорте</td></tr>
+<tr><td><code>DENSE_RANK()</code></td><td>1, 2, 2, 3</td><td>«Три самые большие суммы», даже если их повторили</td></tr></table>
+<h3>Нарастающий итог</h3>
+<p>Добавьте в окно <code>ORDER BY</code>, и итог станет накапливаться: от первой строки до текущей.</p>
+<div class="sqlrun">SELECT traded_at, qty * price AS amount,
+       SUM(qty * price) OVER (ORDER BY traded_at, id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM trades
+ORDER BY traded_at, id;</div>
+<div class="warn"><b>Осторожно: ROWS или RANGE</b>Если строку с ROWS не писать, база возьмёт RANGE и сложит сразу все строки с одинаковым временем. Итог перепрыгнет через несколько строк. В банковской выписке это заметят. Пишите ROWS явно.</div>
+<h3>Сравнить с предыдущей</h3>
+<p><code>LAG</code> берёт значение из предыдущей строки, <code>LEAD</code> — из следующей. Так считают изменение к прошлому дню и время между событиями.</p>
+<div class="sqlrun" data-try="посчитайте разницу: price - LAG(price) OVER (…)">SELECT id, ticker, created_on, price,
+       LAG(price) OVER (PARTITION BY ticker ORDER BY created_on, id) AS prev_price
+FROM orders
+ORDER BY ticker, created_on;</div>
+<h3>В двух базах</h3>
+<p>Всё показанное работает одинаково в PostgreSQL и MS SQL. У PostgreSQL для «первой строки в группе» есть и короткая запись, которой нет нигде больше:</p>
+<pre data-db="pg">SELECT DISTINCT ON (account_id) account_id, id, created_on
+FROM orders
+ORDER BY account_id, created_on DESC, id DESC;</pre>
+<div class="deep"><b>Глубже</b>Пропускать пустые значения в LAG и LAST_VALUE позволяет приписка IGNORE NULLS. В MS SQL она есть с версии 2022, в PostgreSQL появилась в версии 19, осенью 2026 года.</div>
+<div class="quiz" data-q="window"></div>
+</section>

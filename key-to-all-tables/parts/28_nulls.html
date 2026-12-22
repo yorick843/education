@@ -1,0 +1,41 @@
+<section class="mod" id="nulls" data-title="NULL: когда неизвестно" data-group="Часть 2. Запросы" data-desc="Почему пустое значение не равно самому себе и как из-за него пропадают строки">
+<h2>NULL: когда неизвестно</h2>
+<p class="lead">NULL — это не ноль и не пустая строка. Это «мы не знаем».</p>
+<p>Маркетинг просит всех клиентов не из Москвы. В базе шесть человек, двое из Москвы. Должно получиться четверо.</p>
+<div class="sqlrun" data-try="допишите в конец: OR city IS NULL">SELECT id, full_name, city
+FROM clients
+WHERE city &lt;&gt; 'Москва';</div>
+<p>Получилось трое. Пропал Егор Титов: его город неизвестен. База рассуждает строго. Живёт ли он не в Москве? Неизвестно. А WHERE пропускает только те строки, про которые точно <b>да</b>.</p>
+<h3>Три ответа вместо двух</h3>
+<p>В SQL у сравнения не два исхода, а три: истина, ложь и <b>неизвестно</b>. Любое сравнение с NULL даёт «неизвестно», даже <code>NULL = NULL</code>.</p>
+<div class="ana"><b>Аналогия</b>Два запечатанных конверта. Одинаковые ли внутри суммы? Ответить «да» нельзя, «нет» — тоже. Именно так база смотрит на два NULL.<small>Где хромает: конверт можно открыть. За NULL ничего не спрятано, значение просто никто не записал. И при группировке база ведёт себя иначе: все NULL складывает в одну группу.</small></div>
+<table class="stack"><tr><th>Выражение</th><th>Результат</th><th>Как правильно</th></tr>
+<tr><td><code>city = NULL</code></td><td>Неизвестно, строк не будет никогда</td><td><code>city IS NULL</code></td></tr>
+<tr><td><code>city &lt;&gt; NULL</code></td><td>Неизвестно, строк не будет никогда</td><td><code>city IS NOT NULL</code></td></tr>
+<tr><td><code>100 + NULL</code></td><td>NULL</td><td><code>100 + COALESCE(bonus, 0)</code></td></tr>
+<tr><td><code>NULL AND FALSE</code></td><td>Ложь: второе уже решило исход</td><td>—</td></tr>
+<tr><td><code>NULL OR TRUE</code></td><td>Истина: второе уже решило исход</td><td>—</td></tr></table>
+<h3>COALESCE: чем заменить</h3>
+<p>Функция <code>COALESCE(a, b, c)</code> возвращает первое значение, которое не NULL. В MS SQL есть похожая <code>ISNULL(a, b)</code>, но COALESCE понимают обе базы.</p>
+<div class="sqlrun">SELECT full_name, COALESCE(city, 'не указан') AS city
+FROM clients;</div>
+<div class="warn"><b>Осторожно</b>Замена на ноль — это решение, а не оформление. «Комиссия неизвестна» и «комиссия ноль» — разные вещи для бухгалтерии. Прежде чем писать COALESCE(fee, 0), спросите, что значит пустое поле.</div>
+<h3>NULL при подсчёте</h3>
+<div class="sqlrun" data-try="посчитайте COUNT(DISTINCT city)">SELECT COUNT(*) AS all_rows, COUNT(email) AS with_email, COUNT(city) AS with_city
+FROM clients;</div>
+<p><code>COUNT(*)</code> считает строки, <code>COUNT(email)</code> — только непустые почты. SUM, AVG, MIN и MAX пустые тоже пропускают. Среднее из значений 10, 20 и NULL равно 15, а не 10. А сумма пустого набора — не ноль, а NULL.</p>
+<h3>Самая дорогая ловушка: NOT IN</h3>
+<p>Вопрос: кто из клиентов никого не привёл? Кажется, достаточно взять тех, чьего номера нет среди <code>referrer_id</code>.</p>
+<div class="sqlrun" data-try="допишите внутрь скобок: WHERE referrer_id IS NOT NULL">SELECT id, full_name
+FROM clients
+WHERE id NOT IN (SELECT referrer_id FROM clients);</div>
+<p>Ни одной строки, и никакой ошибки. В списке есть NULL, и на вопрос «точно ли 4 не совпадает ни с кем?» база честно отвечает: неизвестно. Надёжный способ — <code>NOT EXISTS</code>, он в модуле о подзапросах.</p>
+<div class="fun"><b>Номер NULL и чужие штрафы</b>Специалист по безопасности из Калифорнии в 2016 году шутки ради заказал номерной знак NULL. Он надеялся запутать систему штрафов, и это удалось. Когда он оплатил один свой штраф, его адрес связали со всеми квитанциями, где номер забыли указать. В какой-то момент за ним числилось 12 049 долларов чужих штрафов.<small>Источник: журнал Wired, август 2019 года, история Джозефа Тартаро.</small></div>
+<h3>В двух базах</h3>
+<table class="stack"><tr><th>Что</th><th>PostgreSQL</th><th>MS SQL Server</th></tr>
+<tr><td>Где NULL при ORDER BY по возрастанию</td><td>В конце. Меняется словами <code>NULLS FIRST</code></td><td>В начале</td></tr>
+<tr><td>Сколько NULL пустит UNIQUE</td><td>Сколько угодно, с версии 15 можно запретить</td><td>Только один</td></tr>
+<tr><td>Сравнить, считая NULL равными</td><td><code>a IS NOT DISTINCT FROM b</code></td><td>То же самое, но только с версии 2022</td></tr></table>
+<div class="note"><b>В постановке</b>У каждого необязательного поля опишите, что значит «пусто»: не спросили, клиент отказался или неприменимо. Если это разные случаи, одного NULL мало, нужен отдельный признак.</div>
+<div class="quiz" data-q="nulls"></div>
+</section>

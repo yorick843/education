@@ -1,0 +1,62 @@
+<section class="mod" id="select" data-title="SELECT: выбрать нужное" data-group="Часть 2. Запросы" data-desc="Столбцы, условия, сортировка, первые строки и порядок, в котором всё это выполняется">
+<h2>SELECT: выбрать нужное</h2>
+<p class="lead">Любой запрос отвечает на три вопроса: какие столбцы, из какой таблицы, какие строки.</p>
+<p>Поддержка просит: «Покажите исполненные покупки дороже двухсот рублей за штуку, сначала крупные».</p>
+<div class="sqlrun" data-try="поменяйте &gt; на &lt;= или buy на sell">SELECT id, ticker, qty, price
+FROM orders
+WHERE status = 'done' AND side = 'buy' AND price > 200
+ORDER BY qty DESC;</div>
+<p>Запрос читается почти как фраза: <b>выбери</b> эти столбцы <b>из</b> заявок, <b>где</b> статус «исполнена», <b>упорядочи</b> по количеству по убыванию.</p>
+<h3>Условия</h3>
+<table class="stack"><tr><th>Что нужно</th><th>Как написать</th><th>На что смотреть</th></tr>
+<tr><td>Равно, не равно</td><td><code>status = 'done'</code>, <code>status &lt;&gt; 'new'</code></td><td>Текст и даты — в одинарных кавычках, числа — без</td></tr>
+<tr><td>Одно из списка</td><td><code>status IN ('new', 'done')</code></td><td>Короче, чем цепочка OR</td></tr>
+<tr><td>Промежуток</td><td><code>price BETWEEN 200 AND 300</code></td><td>Обе границы входят</td></tr>
+<tr><td>Похоже на</td><td><code>full_name LIKE 'Анна%'</code></td><td><code>%</code> — сколько угодно символов, <code>_</code> — ровно один</td></tr>
+<tr><td>И, или, не</td><td><code>AND</code>, <code>OR</code>, <code>NOT</code></td><td>AND сильнее OR, поэтому ставьте скобки</td></tr></table>
+<p>О скобках стоит помнить всегда. Условие <code>side = 'buy' AND ticker = 'LUMA' OR ticker = 'BERG'</code> выберет покупки Лумы и <b>все</b> заявки по Бергу, в том числе продажи.</p>
+<div class="sqlrun" data-try="добавьте скобки вокруг двух условий на бумагу и сравните число строк">SELECT id, side, ticker, status
+FROM orders
+WHERE side = 'buy' AND ticker = 'LUMA' OR ticker = 'BERG';</div>
+<h3>Посчитать и назвать</h3>
+<p>В SELECT можно не только перечислять, но и вычислять. Новому столбцу дают имя через <code>AS</code>, его называют псевдонимом.</p>
+<div class="sqlrun">SELECT id, ticker, qty * price AS amount
+FROM orders
+WHERE status = 'done'
+ORDER BY amount DESC;</div>
+<div class="warn"><b>Осторожно: целые делятся нацело</b><code>5 / 2</code> в PostgreSQL и MS SQL равно 2, а не 2,5. Доля <code>done / total</code> из двух целых почти всегда даст ноль. Сделайте одно из чисел дробным: <code>done * 1.0 / total</code>.</div>
+<h3>Первые несколько строк</h3>
+<div class="duo"><div><b>PostgreSQL</b><pre data-db="pg">SELECT id, price
+FROM orders
+ORDER BY price DESC
+LIMIT 3;</pre></div><div><b>MS SQL</b><pre data-db="ms">SELECT TOP 3 id, price
+FROM orders
+ORDER BY price DESC;</pre></div></div>
+<p>В обеих базах работает и запись из стандарта: <code>ORDER BY price DESC OFFSET 0 ROWS FETCH NEXT 3 ROWS ONLY</code>. Окошко с запросом понимает все три записи.</p>
+<div class="warn"><b>Осторожно: без ORDER BY порядка нет</b>База отдаёт строки так, как ей удобнее. Сегодня они случайно пришли по номеру, завтра добавят индекс, и порядок сменится. «Последняя заявка» без ORDER BY — случайная заявка.</div>
+<h3>Порядок записи и порядок выполнения</h3>
+<p>SELECT пишут первым, а выполняется он почти в конце. Отсюда половина непонятных ошибок у новичков.</p>
+<div class="fig"><div class="cap">В каком порядке база выполняет запрос</div><pre class="mermaid">
+flowchart TD
+A["FROM и JOIN: взять таблицы и соединить"] --> B["WHERE: отобрать строки"]
+B --> C["GROUP BY: сложить строки в группы"]
+C --> D["HAVING: отобрать группы"]
+D --> E["SELECT: посчитать столбцы и дать им имена"]
+E --> F["DISTINCT: убрать повторы"]
+F --> G["ORDER BY: упорядочить"]
+G --> H["LIMIT, TOP: оставить первые"]
+class A,B,C,D,E,F,G,H step
+</pre><p class="how">Как читать: сверху вниз, каждый шаг видит только то, что сделали до него. WHERE стоит раньше SELECT, поэтому ещё не знает имени amount. ORDER BY стоит позже и имя уже знает.</p></div>
+<p>Это порядок по смыслу. Физически база вправе делать иначе, если результат тот же. Проверьте на ошибке:</p>
+<div class="sqlrun" data-try="замените amount в WHERE на qty * price">SELECT id, qty * price AS amount
+FROM orders
+WHERE amount > 10000;</div>
+<h3>Буквы и языки</h3>
+<table class="stack"><tr><th>Что</th><th>PostgreSQL</th><th>MS SQL Server</th></tr>
+<tr><td><code>'Анна' = 'анна'</code></td><td>Нет: регистр важен</td><td>Обычно да: зависит от правил сравнения базы (collation)</td></tr>
+<tr><td>Поиск без учёта регистра</td><td><code>ILIKE '%анна%'</code></td><td><code>LIKE N'%анна%'</code></td></tr>
+<tr><td>Русский текст в запросе</td><td><code>'Казань'</code></td><td><code>N'Казань'</code>: без N буквы могут превратиться в вопросительные знаки</td></tr>
+<tr><td>Склеить строки</td><td><code>a || b</code> или <code>CONCAT(a, b)</code></td><td><code>a + b</code> или <code>CONCAT(a, b)</code>, с версии 2025 ещё и <code>a || b</code></td></tr></table>
+<div class="note"><b>Заметка</b>Из-за разного отношения к регистру один и тот же поиск клиента находит разное число людей в двух базах. Если данные переезжают из MS SQL в PostgreSQL, внесите это в постановку отдельной строкой.</div>
+<div class="quiz" data-q="select"></div>
+</section>

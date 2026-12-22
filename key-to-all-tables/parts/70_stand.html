@@ -1,0 +1,84 @@
+<section class="mod wide" id="stand" data-title="Стенд блокировок" data-group="Часть 4. Под капотом" data-desc="Два сеанса, один счёт и четыре поведения базы: потеряйте деньги и спасите их" data-min="40-55" data-noterms>
+<style>.lt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}html.narrow .lt{gap:8px}html.narrow .lh{grid-template-columns:minmax(0,1fr);gap:0}.lb{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}.lb h4{margin:0 0 8px}.lb select{font:15.5px var(--txt);width:100%;min-height:44px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.ls{list-style:none;padding:0;margin:0 0 10px}.ls li{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:14px;overflow-wrap:anywhere}.ls code{display:block;background:none;border:0;padding:0;font-size:13px}.ls .cur{border-left-color:var(--acc);background:var(--soft)}.ls .ok{border-left-color:var(--ok)}.ls .no{border-left-color:var(--warn)}.ls .wait{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--bg))}.ls .bad{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.ls .skip{opacity:.55}.ls span{display:block}.lw{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px}.lw b{font-size:20px}.lj{list-style:none;padding:0;margin:0;font-size:14.5px;max-height:230px;overflow:auto}.lj li{border-bottom:1px solid var(--line);padding:3px 0}.lj .bad{color:var(--bad)}.lj .wait{color:var(--warn)}.mis{list-style:none;padding:0;margin:0;font-size:15px}.mis li{padding:4px 0}.mis b{color:var(--mut)}.mis .d b{color:var(--ok)}.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>
+<h2>Стенд блокировок</h2>
+<p class="lead">Два сеанса работают с одними счетами. Вы решаете, кто делает следующий шаг, — и смотрите, что происходит с деньгами.</p>
+<div class="note"><b>Как устроен стенд</b>На счёте 71 лежит 100 ₽, на счёте 73 — 50 ₽. Нажимайте кнопки сеансов в любом порядке. Если сеанс ждёт, его кнопка гаснет: сначала надо закончить другому. Поведение PostgreSQL мы сверили с настоящей базой версии 16 на сотнях порядков шагов. Поведение MS SQL построено по документации, на живом сервере его не проверяли.</div>
+<div class="widget"><div class="lt lh"><div class="lb"><h4><label for="lM">Как ведёт себя база</label></h4><select id="lM"></select></div><div class="lb"><h4><label for="lC">Что делают сеансы</label></h4><select id="lC"></select></div></div><p id="lD"></p>
+<div class="lb"><div class="lw" id="lW" aria-live="polite"></div></div>
+<div class="lt"><div class="lb"><h4>Сеанс А</h4><ul class="ls" id="lA"></ul><button type="button" class="pri" id="gA">Шаг А</button></div><div class="lb"><h4>Сеанс Б</h4><ul class="ls" id="lB"></ul><button type="button" class="pri" id="gB">Шаг Б</button></div></div>
+<p id="lV" style="font-weight:600;font-size:17px" aria-live="polite"></p><div class="bt" style="margin:0 0 14px"><button type="button" id="lZ">Сначала</button></div>
+<div class="lb"><h4>Что происходило</h4><ul class="lj" id="lL" tabindex="0" aria-label="Журнал"></ul></div>
+<div class="lb"><h4>Задания</h4><ul class="mis" id="lT"></ul></div></div>
+<h3>Что унести со стенда</h3>
+<ul><li><b>«Прочитал, проверил, записал» теряет деньги в обеих базах</b> с настройками по умолчанию. Никакой ошибки при этом нет.</li>
+<li><b>Одна команда с условием</b> решает задачу везде и не требует думать об уровнях.</li>
+<li><b>Читатель ждёт только в MS SQL</b> без READ_COMMITTED_SNAPSHOT. В остальных режимах он видит прежнее значение.</li>
+<li><b>Прежнее значение тоже бывает опасно:</b> отчёт из двух запросов сложит «до» и «после». Нужен один запрос или один снимок на транзакцию.</li>
+<li><b>Отказ — не авария.</b> Взаимную блокировку и конфликт обновления программа обязана уметь повторить.</li></ul>
+<script>{
+/*LOCKENGINE*//* упрощённая модель блокировок строк: четыре поведения, два сеанса, две строки */
+const LK=(()=>{
+const MODE={pgrc:'PostgreSQL, READ COMMITTED',pgrr:'PostgreSQL, REPEATABLE READ',msrc:'MS SQL, READ COMMITTED',msrcsi:'MS SQL, READ_COMMITTED_SNAPSHOT включён'};
+const b={o:'begin'},c={o:'commit'};
+const rd=(r,k,l)=>({o:'read',r,k,l}),ch=(k,n)=>({o:'check',k,n}),set=(r,k,n)=>({o:'set',r,k,n}),add=(r,n,g)=>({o:'add',r,n,g});
+const SC=[
+{t:'Прочитал, проверил, записал',d:'Обе программы списывают по 70 ₽: читают остаток, сравнивают у себя и записывают разность.',A:[b,rd(71,'x'),ch('x',70),set(71,'x',70),c],B:[b,rd(71,'x'),ch('x',70),set(71,'x',70),c],pay:70},
+{t:'Одна команда с условием',d:'То же списание по 70 ₽, но проверка и вычитание — внутри одного UPDATE.',A:[b,add(71,-70,1),c],B:[b,add(71,-70,1),c],pay:70},
+{t:'Прочитал и запер',d:'Чтение сразу занимает строку: FOR UPDATE в PostgreSQL, UPDLOCK в MS SQL.',A:[b,rd(71,'x',1),ch('x',70),set(71,'x',70),c],B:[b,rd(71,'x',1),ch('x',70),set(71,'x',70),c],pay:70},
+{t:'Отчёт во время перевода',d:'Сеанс А переводит 30 ₽ со счёта 71 на счёт 73. Сеанс Б складывает оба остатка. Верный ответ всегда 150 ₽.',A:[b,add(71,-30),add(73,30),c],B:[b,rd(71,'x'),rd(73,'y'),c],rep:1},
+{t:'Встречные переводы',d:'А переводит 10 ₽ с 71 на 73. Б в то же время переводит 20 ₽ с 73 на 71.',A:[b,add(71,-10),add(73,10),c],B:[b,add(73,-20),add(71,20),c]},
+{t:'Встречные, но по порядку',d:'Те же переводы, но оба сначала меняют счёт с меньшим номером.',A:[b,add(71,-10),add(73,10),c],B:[b,add(71,20),add(73,-20),c]}];
+const sql=(s,m,v)=>{const pg=m.startsWith('pg');switch(s.o){case'begin':return pg?(m==='pgrr'?'BEGIN ISOLATION LEVEL REPEATABLE READ;':'BEGIN;'):'BEGIN TRAN;';case'commit':return'COMMIT;';
+ case'read':return s.l?(pg?`SELECT balance FROM wallet WHERE id = ${s.r} FOR UPDATE;`:`SELECT balance FROM wallet WITH (UPDLOCK) WHERE id = ${s.r};`):`SELECT balance FROM wallet WHERE id = ${s.r};`;
+ case'check':return`-- программа: хватает ли ${s.n}?`;case'set':return`UPDATE wallet SET balance = ${v&&v[s.k]!=null?v[s.k]-s.n:'остаток − '+s.n} WHERE id = ${s.r};`;
+ case'add':return`UPDATE wallet SET balance = balance ${s.n<0?'-':'+'} ${Math.abs(s.n)} WHERE id = ${s.r}${s.g?` AND balance >= ${-s.n}`:''};`}};
+const make=(sc,m)=>{const pg=m.startsWith('pg'),W={m,sc,now:0,rows:{71:[{t:0,v:100}],73:[{t:0,v:50}]},lock:{},ev:{},log:[],S:{}};
+ for(const k of'AB')W.S[k]={k,pc:0,v:{},w:{},snap:null,wait:null,st:'run',paid:0,steps:sc[k],res:[]};
+ const O=s=>W.S[s.k==='A'?'B':'A'],last=r=>W.rows[r].at(-1),at=(r,t)=>[...W.rows[r]].reverse().find(x=>x.t<=t);
+ const say=(s,t,z)=>W.log.push([s.k,t,z||'']);
+ const free=(s)=>{for(const r in W.lock)if(W.lock[r].by===s.k)delete W.lock[r];s.wait=null};
+ const fail=(s,t,e)=>{s.w={};free(s);s.st='fail';W.ev[e]=1;s.res[s.pc]=['bad',t];say(s,t,'bad')};
+ const wake=()=>{const o=Object.values(W.S).find(x=>x.wait&&!W.lock[x.wait]);if(o){o.wait=null;o.waited=1;W.woke=o.k;doit(o)}};
+ const hold=(s,r,kind)=>{const l=W.lock[r];if(l&&l.by!==s.k){s.wait=r;const o=O(s);if(o.wait&&W.lock[o.wait]?.by===s.k){const n=x=>Object.keys(x.w).length,victim=!pg&&n(o)<n(s)?o:s;W.ev.dead=1;s.res[s.pc]=['wait','ждёт'];fail(victim,pg?'deadlock detected: круг ожиданий, транзакция отменена':'Ошибка 1205: выбран жертвой взаимной блокировки, транзакция отменена','dead');wake();return false}
+   W.ev.wait=1;if(kind==='plain')W.ev.readwait=1;s.res[s.pc]=['wait','ждёт, пока сосед закончит'];say(s,`ждёт: строка ${r} занята сеансом ${l.by==='A'?'А':'Б'}`,'wait');return false}return true};
+ const doit=s=>{const q=s.steps[s.pc],o=O(s),done=(t,z)=>{s.res[s.pc]=[z||'ok',t];say(s,t,z==='no'?'wait':'');s.pc++;s.waited=0;if(s.pc>=s.steps.length)s.st='done'};
+  if(q.o==='begin')return done('транзакция открыта');
+  if(q.o==='commit'){W.now++;for(const r in s.w)W.rows[r].push({t:W.now,v:s.w[r]});if(Object.keys(s.w).length&&O(s).v.x!=null&&O(s).st==='run')W.ev.mid=1;s.paid=s.want||0;s.w={};done('закреплено');free(s);wake();return}
+  if(q.o==='check'){const ok=s.v[q.k]>=q.n;if(ok){s.want=q.n;return done(`${s.v[q.k]} ≥ ${q.n}, хватает`)}s.refuse=1;done(`${s.v[q.k]} < ${q.n}, отказать клиенту`,'no');s.res[s.pc]=['skip','пропущено'];s.pc++;return}
+  if(m==='pgrr'&&s.snap===null)s.snap=W.now;
+  const vis=r=>r in s.w?s.w[r]:(m==='pgrr'?at(r,s.snap).v:last(r).v),foreign=r=>r in o.w;
+  if(q.o==='read'){if(q.l){if(!hold(s,q.r,'lock'))return;if(m==='pgrr'&&last(q.r).t>s.snap)return serial(s);if(!W.lock[q.r])W.lock[q.r]={by:s.k,x:0};s.v[q.k]=q.r in s.w?s.w[q.r]:last(q.r).v}
+   else{if(m==='msrc'&&foreign(q.r)&&!hold(s,q.r,'plain'))return;if(foreign(q.r))W.ev.oldread=1;s.v[q.k]=vis(q.r)}return done(`прочитано ${s.v[q.k]} ₽`+(q.l?', строка занята':''))}
+  if(q.o==='add'||q.o==='set'){if(pg&&q.g&&vis(q.r)<-q.n){s.refuse=1;return done('0 строк: денег не хватает, отказать','no')}
+   if(!hold(s,q.r,'write'))return;if(m==='pgrr'&&!(q.r in s.w)&&last(q.r).t>s.snap)return serial(s);
+   const cur=q.r in s.w?s.w[q.r]:last(q.r).v;if(q.o==='add'&&q.g&&cur<-q.n){s.refuse=1;return done('0 строк: денег не хватает, отказать','no')}
+   const n=q.o==='add'?cur+q.n:s.v[q.k]-q.n;W.lock[q.r]={by:s.k,x:1};s.w[q.r]=n;if(q.g)s.want=-q.n;return done(`1 строка, новый остаток ${n} ₽ (не закреплён)`)}};
+ const serial=s=>fail(s,'could not serialize access due to concurrent update: строку уже изменили, повторите транзакцию','serial');
+ W.can=k=>{const s=W.S[k];return s.st==='run'&&!s.wait};W.step=k=>{W.woke=null;if(W.can(k))doit(W.S[k])};W.over=()=>Object.values(W.S).every(s=>s.st!=='run');
+ W.bal=()=>({71:last(71).v,73:last(73).v});
+ return W};
+return{MODE,SC,make,sql}})();
+/*LOCKENGINE>*/
+const $=i=>document.getElementById(i),N={A:'А',B:'Б'};let w,done={};
+const M=[['Потеряйте деньги: выдайте 140 ₽ со счёта, где лежит 100 ₽.',x=>x.sc.pay&&x.over()&&x.S.A.paid+x.S.B.paid===140],
+['Спасите деньги одной командой: второй сеанс подождёт и получит отказ «0 строк».',x=>LK.SC.indexOf(x.sc)===1&&x.over()&&x.ev.wait&&(x.S.A.refuse||x.S.B.refuse)],
+['Заставьте читателя ждать того, кто пишет.',x=>x.ev.readwait],
+['Пусть читатель прочитает строку, занятую соседом, и не ждёт.',x=>x.ev.oldread],
+['Получите неверный отчёт: 180 ₽ вместо 150 ₽.',x=>x.sc.rep&&x.S.B.st==='done'&&x.S.B.v.x+x.S.B.v.y===180],
+['Пусть перевод закрепится между двумя чтениями отчёта, а сумма всё равно будет 150 ₽.',x=>x.sc.rep&&x.S.B.st==='done'&&x.S.B.v.x+x.S.B.v.y===150&&x.mid],
+['Устройте взаимную блокировку.',x=>x.ev.dead],
+['Получите ошибку конфликта обновления в REPEATABLE READ.',x=>x.ev.serial]];
+$('lM').innerHTML=Object.entries(LK.MODE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('lC').innerHTML=LK.SC.map((s,i)=>`<option value="${i}">${s.t}</option>`).join('');
+const verdict=()=>{if(!w.over())return'';const b=w.bal(),A=w.S.A,B=w.S.B,o=[];if(w.sc.pay){const p=A.paid+B.paid;o.push(p===140?`Выдано 140 ₽, а было 100 ₽. На счёте ${b[71]} ₽, и база не нашла в этом ничего странного.`:`Выдано ${p} ₽, на счёте ${b[71]} ₽. Всё сходится.`)}
+ else if(w.sc.rep){if(B.st==='done'){const s=B.v.x+B.v.y;o.push(s===150?'Отчёт показал 150 ₽. Верно.':`Отчёт показал ${s} ₽, хотя денег всего 150 ₽: счета прочитаны в разные моменты.`)}}else o.push(`Итог: счёт 71 — ${b[71]} ₽, счёт 73 — ${b[73]} ₽, вместе ${b[71]+b[73]} ₽.`+(A.st==='done'&&B.st==='done'?' Оба перевода прошли.':''));
+ for(const s of[A,B])if(s.st==='fail')o.push(`Сеанс ${N[s.k]} отменён, его надо повторить.`);return o.join(' ')};
+const side=(s,el)=>{el.innerHTML=s.steps.map((q,i)=>{const r=s.res[i],cur=i===s.pc&&s.st==='run';return`<li class="${r?r[0]:''}${cur&&!r?'cur':''}"><code>${SQL(q,s,i)}</code>${r?`<span>${r[1]}</span>`:''}</li>`}).join('')};
+const esc=t=>t.replace(/</g,'&lt;'),SQL=(q,s,i)=>esc(LK.sql(q,w.m,s.v));
+const draw=()=>{side(w.S.A,$('lA'));side(w.S.B,$('lB'));for(const k of'AB'){$('g'+k).disabled=!w.can(k);$('g'+k).textContent=w.S[k].st==='done'?'Закончил':w.S[k].st==='fail'?'Отменён':w.S[k].wait?'Ждёт…':'Шаг '+N[k]}
+ const b=w.bal(),lk=r=>w.lock[r]?`, занята сеансом ${N[w.lock[r].by]}`:'';$('lW').innerHTML=`<span>Счёт 71: <b>${b[71]} ₽</b>${lk(71)}</span><span>Счёт 73: <b>${b[73]} ₽</b>${lk(73)}</span><span style="color:var(--mut)">показано закреплённое</span>`;
+ $('lL').innerHTML=w.log.length?w.log.map(l=>`<li class="${l[2]==='dead'?'bad':l[2]}"><b>${N[l[0]]}:</b> ${esc(l[1])}</li>`).join(''):'<li>Пока ничего. Начните с любого сеанса.</li>';$('lL').scrollTop=1e6;$('lV').textContent=verdict();
+ M.forEach((m,i)=>{if(m[1](w))done[i]=1});$('lT').innerHTML=M.map((m,i)=>`<li class="${done[i]?'d':''}"><b>${done[i]?'✓':'○'}</b> ${m[0]}</li>`).join('')};
+const reset=()=>{const m=$('lM').value,i=+$('lC').value;w=LK.make(LK.SC[i],m);$('lD').textContent=LK.SC[i].d;draw()};
+const step=k=>{const c=w.S.A.pc,had=w.S.B.v.x!=null&&w.S.B.v.y==null;w.step(k);if(k==='A'&&w.S.A.st==='done'&&c<w.S.A.steps.length&&had)w.mid=1;draw()};
+$('gA').onclick=()=>step('A');$('gB').onclick=()=>step('B');$('lZ').onclick=reset;$('lM').onchange=reset;$('lC').onchange=reset;reset()}</script>
+</section>
