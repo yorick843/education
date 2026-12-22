@@ -1,0 +1,66 @@
+<section class="mod wide" id="hq" data-title="Штаб аварии" data-group="Часть 5. Пока горит" data-desc="10:00, заявки падают, вы главный. Время идёт с каждым решением" data-min="20-35" data-noterms>
+<style>.hq .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}.hq .st div{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:14px;color:var(--mut)}.hq .st b{display:block;font-size:23px;color:var(--ink)}.hq .st .b b{color:var(--bad)}.hq .st .g b{color:var(--ok)}.hq .gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}html.narrow .hq .gr{grid-template-columns:minmax(0,1fr)}.hq .ac{display:grid;gap:7px}.hq .ac button{text-align:left;min-height:44px;line-height:1.3;font-size:15px}.hq .ac small{display:block;color:var(--mut);font-size:14px}.hq .ch{border:1px solid var(--line);border-radius:10px;padding:4px 14px;max-height:560px;overflow:auto}.hq .ch p{border-bottom:1px solid var(--line);margin:0;padding:9px 0;font-size:15px;line-height:1.42}.hq .ch p:last-child{border:0}.hq .ch b{color:var(--acc)}.hq .br{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.hq .br i{display:block;height:100%;background:var(--acc)}</style>
+<h2>Штаб аварии</h2>
+<p class="lead">Вторник, 10:00. Поддержка пишет: «Заявки не проходят, уже шестой звонок». Неудач 8&nbsp;%, и доля растёт. Дежурный руководитель сегодня — вы.</p>
+<p>Каждое решение занимает время, и всё это время заявки продолжают падать. Выбирайте порядок сами. В конце — счёт из ста и разбор по пяти статьям.</p>
+<div class="widget hq" id="hqW"></div>
+<script>{/*@hq_engine.js*/
+/* Штаб аварии: 9:45 выпустили новую проверку в «Заявках», у клиентов с двумя счетами заявки падают. Старт в 10:00.
+   s: m — минут прошло, флаги; доля неудач растёт с 8 до 40 %. 50 заявок в минуту */
+const HQ=(()=>{
+const S0={m:0,fail:0,lead:0,chg:0,log:0,save:0,fix:0,fixAt:null,ver:0,cnt:0,msg:0,first:null,last:null,boss:0,late:0,rst:0,end:0,L:[]};
+const share=m=>Math.min(40,8+Math.floor(m/5)*4);
+const A={
+lead:{t:'Назначить ведущего',d:'Один человек решает, остальные делают и докладывают',m:1,on:s=>!s.lead},
+chg:{t:'Спросить: что меняли сегодня?',d:'Выпуски, настройки, рассылки',m:3,on:s=>!s.chg},
+log:{t:'Искать в журнале',d:'Кто падает и чем они похожи',m:10,on:s=>!s.log},
+boss:{t:'Сообщить руководству',d:'Две строки: что, кого, когда вернёмся с новостями',m:2,on:s=>!s.boss},
+msg:{t:'Написать клиентам',d:'Что не работает, что с деньгами, когда скажем ещё',m:3,on:s=>!s.fix||!s.msg||s.last<s.fixAt},
+save:{t:'Сохранить следы',d:'Выгрузить журнал и состояние, пока не стёрлись',m:2,on:s=>!s.save&&!s.rst},
+rst:{t:'Перезапустить всё',d:'Обычно помогает',m:8,on:s=>!s.rst&&!s.fix},
+back:{t:'Откатить выпуск 9:45',d:'Вернуть прежнюю версию «Заявок»',m:6,on:s=>s.chg&&!s.fix},
+flag:{t:'Выключить новую проверку',d:'Флагом, без выпуска',m:2,on:s=>s.log&&!s.fix},
+patch:{t:'Починить на месте и выпустить',d:'Разработчик уверен: «там одна строчка»',m:25,on:s=>s.log&&!s.fix},
+cnt:{t:'Посчитать задетых',d:'Запрос в базу: кто, сколько, какие заявки повисли',m:5,on:s=>!s.cnt},
+ver:{t:'Проверить, что починилось',d:'Доля неудач и пробная заявка клиента с двумя счетами',m:3,on:s=>s.fix&&!s.ver},
+end:{t:'Объявить: авария закончена',d:'Отпустить людей, назначить разбор',m:1,on:s=>s.fix}};
+const E={
+lead:s=>['Ведёт Марина. В чате стало тихо: один вопрос — один ответ.'],
+chg:s=>['В 9:45 вышла новая версия «Заявок» с проверкой лимитов. В 9:30 маркетинг поменял баннер. Первые неудачи — 9:47.'],
+log:s=>[s.rst?'После перезапуска часть записей стёрлась, искали дольше. Падают клиенты, у которых два счёта: новая проверка не знает, какой взять.':'Падают клиенты, у которых два счёта: новая проверка не знает, какой взять. Её можно выключить флагом.'],
+boss:s=>['Директор ответил: «Понял, жду в 10:30». И не звонит.'],
+msg:s=>[s.fix?'«Заявки снова принимаются. Повисшие мы проверим сами и напишем каждому». Поддержка выдохнула.':s.first==null?'«Часть заявок не проходит, деньги на месте. Чиним, напишем снова через полчаса». Звонков стало вдвое меньше.':'«Ещё чиним, следующая новость через полчаса».'],
+save:s=>['Журнал и список повисших заявок отложены. Для разбора хватит.'],
+rst:s=>['Перезапустили. Ничего не изменилось, а записи последних минут пропали. На время перезапуска не проходила ни одна заявка.'],
+back:s=>['Прежняя версия вернулась. Доля неудач падает.'],
+flag:s=>['Проверку выключили. Неудачи прекратились сразу.'],
+patch:s=>['Строчек оказалось две. Выпустили, работает. Двадцать пять минут клиенты ждали.'],
+cnt:s=>['Задеты клиенты с двумя счетами. 37 заявок повисли в статусе «новая», их надо снять руками.'],
+ver:s=>[s.cnt?'Неудач ноль, пробная заявка прошла. 37 повисших сняли, клиентам написали.':'Неудач ноль, пробная заявка прошла. Зато нашлись 37 повисших заявок: их пришлось искать сейчас.'],
+end:s=>['Чат закрыт, разбор назначен на завтра, 11:00.']};
+const step=(s0,k)=>{const s={...s0,L:[...s0.L]};let m=A[k].m;if(!s.lead&&k!=='lead'&&k!=='end')m+=3;if(k==='log'&&s.rst)m+=4;
+const from=s.m;for(let i=0;i<m;i++){if(!s.fix){s.fail+=(k==='rst'?100:share(s.m))/100*50}s.m++;if(!s.boss&&k!=='boss'&&s.m>=20&&s.m%10===0&&!s.end){s.late++}}
+let calls=0;if(!s.boss&&k!=='boss')for(let i=from+1;i<=from+m;i++)if(i>=20&&i%10===0)calls++;
+const say=E[k](s0);s.L.push([from,A[k].t,say[0]]);
+if(calls){s.m+=2*calls;if(!s.fix)s.fail+=2*calls*share(s.m)/100*50;s.L.push([from+m,'Звонит директор','«Что происходит? Почему я узнаю от клиентов?» Две минуты рассказа вместо дела.'])}
+if(k==='msg'){if(s.first==null)s.first=s.m;s.last=s.m;s.msg++;}else if(k==='rst')s.rst=1;else if(['back','flag','patch'].includes(k)){s.fix=k;s.fixAt=s.m}else if(k==='end')s.end=1;else s[k]=1;
+return s};
+const score=s=>{const P=[];let sum=0;const add=(n,v,max,t)=>{sum+=v;P.push([n,v,max,t])};const T=s.fixAt||s.m,f=Math.round(s.fail);
+add('Клиенты',Math.max(0,Math.min(40,Math.round(40-(f-60)/9))),40,`${f} неудачных заявок, починили за ${T} мин`);
+const fst=s.first==null?99:s.first;let tr=fst<=15?14:fst<=25?8:fst<99?4:0;if(s.last!=null&&s.last>=T)tr+=6;add('Доверие',tr,20,(s.first==null?'Клиентам не написали ни разу':`Первое сообщение через ${s.first} мин`)+(s.last!=null&&s.last>=T?', и последнее после починки':s.first==null?'':', а что починили, не сказали'));
+add('Порядок',(s.lead?6:0)+(s.boss&&!s.late?4:s.boss?2:0),10,s.lead?(s.boss?'Есть ведущий, руководство в курсе':'Ведущий есть, руководство узнало само'):'Ведущего не было: всё шло дольше');
+add('Проверка',(s.ver?10:0)+(s.cnt||s.ver?5:0),15,s.ver?'Убедились, что починилось, и нашли повисшие заявки':'Объявили конец на глаз. 37 заявок так и висят');
+add('Следы',(s.save?9:s.rst?0:4)+(s.log?6:0),15,s.log?(s.save?'Причина известна, доказательства сохранены':'Причина известна, часть записей к утру сотрётся'):'Причина неизвестна: разбору не на что опереться');
+return{sum,P}};
+return{S0,A,step,score,share}})();
+/*@end*/
+const W=document.getElementById('hqW');let s,best=0;const clk=m=>{const t=600+m;return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const draw=()=>{const f=Math.round(s.fail),now=s.fix?0:HQ.share(s.m);let o=`<div class="st"><div>Время<b>${clk(s.m)}</b></div><div class="${now?'b':'g'}">Неудач сейчас<b>${now} %</b></div><div>Не прошло заявок<b>${f}</b></div><div>Клиентам сказали<b>${s.last==null?'нет':clk(s.last)}</b></div></div>`;
+if(s.end){const r=HQ.score(s);best=Math.max(best,r.sum);o+=`<h3 style="margin:4px 0 8px" tabindex="-1" id="hqE">Итог: ${r.sum} из 100${best>r.sum?`. Лучший ваш счёт: ${best}`:''}</h3>`+r.P.map(p=>`<div style="margin:0 0 11px"><p style="margin:0 0 4px"><b>${p[0]}: ${p[1]} из ${p[2]}.</b> ${p[3]}.</p><div class="br"><i style="width:${p[1]/p[2]*100}%"></i></div></div>`).join('')+`<p>${r.sum>=90?'Так работают люди, у которых это не первая авария. Сыграйте ещё раз как можно хуже: поучительно.':r.sum>=65?'Крепко. Посмотрите, на какой статье потеряли больше всего, и попробуйте другой порядок.':'Живы, и то хорошо. Почти всегда теряют на одном: искали причину вместо того, чтобы спросить, что меняли.'}</p><h3>Как это было</h3>`}
+o+=`<div class="gr" ${s.end?'style="grid-template-columns:minmax(0,1fr)"':''}>${s.end?'':`<div class="ac">${Object.entries(HQ.A).filter(([k,a])=>a.on(s)).map(([k,a])=>`<button type="button" data-k="${k}">${a.t}<small>${a.d}. ${a.m} мин</small></button>`).join('')}</div>`}<div class="ch" aria-live="polite">${s.L.length?(s.end?s.L:[...s.L].reverse()).map(l=>`<p><b>${clk(l[0])}, ${/[?!]$/.test(l[1])?l[1]:l[1]+'.'}</b> ${l[2]}</p>`).join(''):'<p>В общем чате 14 человек, и все пишут сразу. Пока никто не договорился, кто решает, любое дело идёт на три минуты дольше.</p>'}</div></div><p style="margin:14px 0 0"><button type="button" data-z>Начать заново</button></p>`;
+W.innerHTML=o;W.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{s=HQ.step(s,b.dataset.k);draw();const n=document.getElementById('hqE')||W.querySelector('[data-k]');n&&n.focus({preventScroll:true})});W.querySelector('[data-z]').onclick=()=>{s=HQ.S0;draw()}};s=HQ.S0;draw()}</script>
+<h3>Что зашито в правила</h3>
+<ul><li><b>Минута на ведущего окупается сразу.</b> Без него каждое дело длиннее на три.</li><li><b>«Что меняли?» — три минуты, а «Искать в журнале» — десять.</b> Для отката хватает первого.</li><li><b>Перезапуск не помогает</b> и стирает следы. В жизни он иногда помогает, оттого и опасен.</li><li><b>Починить — не конец.</b> Повисшие 37 заявок никто не увидит, пока не проверит.</li></ul>
+<p>Полный счёт возможен, и путей к нему несколько. Проверено перебором почти двух миллионов партий: из них на 90 и выше выходит примерно одна из двухсот.</p>
+<div class="note"><b>Сыграйте вслух</b>Соберите группу на двадцать минут, пусть один читает варианты, а остальные спорят. Потом замените заявки на свою систему и сыграйте на бумаге. Дешевле учений не бывает.</div>
+</section>

@@ -1,0 +1,57 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, статьи и разборы настоящих аварий, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Пришла жалоба</h4><p>Что увидел · когда и по каким часам · где и какая версия · один или много.</p></div>
+<div class="card"><h4>Название задачи</h4><p>Что не так + при каком условии + с какого времени.</p></div>
+<div class="card"><h4>Уверенность</h4><p>Видел · проверил и не нашёл · думаю. На разных строках.</p></div>
+<div class="card"><h4>Ущерб</h4><p>Людей, дел, денег, минут. «Не меньше…, точнее к …».</p></div>
+<div class="card"><h4>Kibana, OpenSearch</h4><p>Время → набор → <code>client_id: 2417</code>. Фраза в кавычках. Скобки при or.</p></div>
+<div class="card"><h4>Loki</h4><p><code>{метка="…"}</code> → <code>|= "слово"</code> → <code>| json</code> → поле.</p></div>
+<div class="card"><h4>Не находит</h4><p>Время · регистр · имя поля · окончание слова · срок хранения.</p></div>
+<div class="card"><h4>Ищу</h4><p>От известного → один случай целиком → сравнить со здоровым → первая ошибка.</p></div>
+<div class="card"><h4>Трасса</h4><p>Самая глубокая из длинных. Дыра, частокол, ровные три секунды.</p></div>
+<div class="card"><h4>Догадка</h4><p>Не меньше двух. Чем её опровергнуть? Дешёвое первым.</p></div>
+<div class="card"><h4>Четыре ящика</h4><p>Толчок остановить, условия убрать, следствия прибрать, лишнее вычеркнуть.</p></div>
+<div class="card"><h4>Горит</h4><p>Ведущий → что меняли? → следы → откат или флаг → проверить хвост.</p></div>
+<div class="card"><h4>Клиентам</h4><p>Что не работает · что с деньгами · что делать · когда скажем ещё.</p></div>
+<div class="card"><h4>Разбор</h4><p>«Что ты видел?», а не «почему ты?». Имён нет, меры есть.</p></div>
+<div class="card"><h4>Мера</h4><p>Можно показать · один хозяин · число · какое условие убирает.</p></div>
+<div class="card"><h4>Следы в постановке</h4><p>Кто спросит? Что ему ответить? По номеру за две минуты.</p></div></div>
+<div class="more" data-checked="2026-12-23">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> найдите в своём журнале собственную заявку. Потом прочтите статью Контура: полчаса, а пользы на год.</p>
+<h3>Книги на русском</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><b>Бетси Бейер и соавторы. Site Reliability Engineering</b><br><small>Издана на русском · платно</small></td><td>Как в Google дежурят, тушат и разбирают. Читайте главы о ведении аварии и о разборах</td><td><a href="#roles">Роли</a>, <a href="#post">Разбор</a></td></tr>
+<tr><td><b>Джин Ким, Кевин Бер, Джордж Спаффорд. Проект «Феникс»</b><br><small>Издана на русском · платно</small></td><td>Роман. Герой всё время тушит пожары и понемногу понимает, откуда они берутся</td><td><a href="#again">Повторы</a>, <a href="#lead">Руководителю</a></td></tr>
+<tr><td><b>Скотт Беркун. Искусство управления IT-проектами</b><br><small>Издана на русском · платно</small></td><td>Глава о том, что делать, когда всё пошло не так: спокойно и по-человечески</td><td><a href="#roles">Роли</a>, <a href="#lead">Руководителю</a></td></tr>
+</table>
+<h3>Статьи на русском</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/articles/458924/" target="_blank" rel="noopener">Постмортемы в Контуре</a><br><small>Хабр, Алексей Кирпичников, 2019 · бесплатно</small></td><td>Тысяча с лишним инцидентов, шаблон, причины в процентах</td><td><a href="#post">Разбор</a>, <a href="#report">Отчёт</a>, <a href="#rel">Выпуск</a></td></tr>
+<tr><td><a href="https://habr.com/ru/articles/562758/" target="_blank" rel="noopener">Разборы без поиска виноватых</a><br><small>Хабр · бесплатно</small></td><td>Зачем нужны и как не превратить их в суд</td><td><a href="#post">Разбор</a></td></tr>
+<tr><td><a href="https://habr.com/ru/companies/dododev/articles/554612/" target="_blank" rel="noopener">Мастер над инцидентами</a><br><small>Хабр, Dodo Engineering · бесплатно</small></td><td>Как роль ведущего прижилась в живой компании</td><td><a href="#roles">Роли</a></td></tr>
+<tr><td><a href="https://habr.com/ru/articles/844772/" target="_blank" rel="noopener">Работа с логами для тестировщика</a><br><small>Хабр, ЛАНИТ · бесплатно</small></td><td>То же, что часть 2, глазами тестировщика из финтеха</td><td><a href="#logs">Строка журнала</a>, <a href="#kib">Kibana</a></td></tr>
+<tr><td><a href="https://habr.com/ru/articles/758586/" target="_blank" rel="noopener">Kibana для начинающих</a><br><small>Хабр, Надежда Дудник · бесплатно</small></td><td>По шагам и с картинками, куда нажимать</td><td><a href="#kib">Kibana</a></td></tr>
+<tr><td><a href="https://habr.com/ru/companies/yandex360/articles/793534/" target="_blank" rel="noopener">Сила логов в Яндекс 360</a><br><small>Хабр, Яндекс 360 · бесплатно</small></td><td>Четыре минуты о том, зачем хранить терабайты записей</td><td><a href="#req">Следы</a></td></tr>
+</table>
+<h3>Разборы настоящих аварий</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">Cloudflare, 18 ноября 2025 года</a><br><small>На английском · бесплатно</small></td><td>Образцовый отчёт: и ложный след показан, и лента по минутам</td><td><a href="#hyp">Догадка</a>, <a href="#report">Отчёт</a></td></tr>
+<tr><td><a href="https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW" target="_blank" rel="noopener">Google Cloud, 12 июня 2025 года</a><br><small>На английском · бесплатно</small></td><td>Толчок, условия и меры в одном коротком тексте</td><td><a href="#rel">Выпуск</a>, <a href="#cause">Причина</a></td></tr>
+<tr><td><a href="https://www.atlassian.com/blog/how-we-build/post-incident-review-april-2022-outage" target="_blank" rel="noopener">Atlassian, апрель 2022 года</a><br><small>На английском · бесплатно</small></td><td>Длинно, но честно: и о том, как молчали</td><td><a href="#say">Клиентам</a>, <a href="#report">Отчёт</a></td></tr>
+<tr><td><a href="https://www.etsy.com/codeascraft/blameless-postmortems" target="_blank" rel="noopener">Blameless PostMortems and a Just Culture</a><br><small>Джон Оллспо, Etsy, 2012 · на английском · бесплатно</small></td><td>Статья, с которой многие начали разбирать без виноватых</td><td><a href="#post">Разбор</a></td></tr>
+<tr><td><a href="https://extfiles.etsy.com/DebriefingFacilitationGuide.pdf" target="_blank" rel="noopener">Как вести разбор: руководство Etsy</a><br><small>Etsy, 2016 · на английском · бесплатно</small></td><td>Для тех, кто ведёт: какие вопросы задавать</td><td><a href="#post">Разбор</a></td></tr>
+</table>
+<h3>Справочники</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.elastic.co/docs/reference/query-languages/kql" target="_blank" rel="noopener">KQL</a><br><small>Elastic · на английском · бесплатно</small></td><td>Все правила языка на одной странице</td><td><a href="#kib">Kibana</a></td></tr>
+<tr><td><a href="https://docs.opensearch.org/latest/dashboards/dql/" target="_blank" rel="noopener">DQL</a><br><small>OpenSearch · на английском · бесплатно</small></td><td>То же для OpenSearch Dashboards</td><td><a href="#kib">Kibana</a></td></tr>
+<tr><td><a href="https://grafana.com/docs/loki/latest/query/" target="_blank" rel="noopener">LogQL</a><br><small>Grafana Labs · на английском · бесплатно</small></td><td>И раздел с готовыми примерами</td><td><a href="#loki">Loki</a></td></tr>
+<tr><td><a href="https://www.w3.org/TR/trace-context/" target="_blank" rel="noopener">W3C Trace Context</a><br><small>W3C · на английском · бесплатно</small></td><td>Как передают номер трассы. Хватит первого экрана</td><td><a href="#trace">Трассировка</a>, <a href="#req">Следы</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 23 декабря 2026 года, открывались не все. Названия некоторых статей переданы по смыслу. Книги названы без ссылок: ищите по названию и автору.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>
