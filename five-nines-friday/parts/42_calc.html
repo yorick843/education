@@ -1,0 +1,47 @@
+<section class="mod wide" id="calc" data-title="Калькулятор мощности и доступности" data-group="Часть 2. Скорость и нагрузка" data-desc="Подставьте свои числа: сколько нужно серверов и сколько минут простоя скрыто в процентах" data-min="25-35" data-noterms>
+<style>.kc{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}.kc h3{margin:0 0 10px}.kc .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.kc label{display:flex;flex-direction:column;justify-content:space-between;font-size:14.5px;line-height:1.35}.kc input,.kc select{font:16px var(--txt);width:100%;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px;box-sizing:border-box}.kc .ou{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 0}.kc .ou div{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35}.kc .ou b{display:block;font-size:23px;color:var(--acc2);line-height:1.25}.kc .ou .z b{color:var(--bad)}.kc .ve{margin:14px 0 0;font-size:16px;background:var(--soft);border-radius:8px;padding:10px 13px}.kc .bar{height:12px;border-radius:6px;background:var(--panel);margin-top:12px;overflow:hidden}.kc .bar i{display:block;height:100%;background:var(--acc)}</style>
+<h2>Калькулятор мощности и доступности</h2>
+<p class="lead">Два калькулятора для разговора с заказчиком и архитектором. Начальные числа — из «Тихой гавани», подставьте свои.</p>
+<div class="widget"><div class="kc"><h3>Сколько нужно серверов</h3><div class="in">
+<label>Клиентов в самую тяжёлую минуту<input id="k_cl" type="number" min="1" value="6000"></label>
+<label>Запросов от каждого за эту минуту<input id="k_rq" type="number" min="0.1" step="0.5" value="2"></label>
+<label>Неровность внутри минуты, во сколько раз<input id="k_un" type="number" min="1" step="0.1" value="1.5"></label>
+<label>Время ответа, секунд<input id="k_rt" type="number" min="0.01" step="0.1" value="0.5"></label>
+<label>Предел одного сервера, запросов в секунду<input id="k_max" type="number" min="1" value="100"></label>
+<label>Разумная загрузка, % от предела<input id="k_ld" type="number" min="1" max="100" value="60"></label>
+<label>Запасных серверов<input id="k_sp" type="number" min="0" value="1"></label></div>
+<div class="ou" id="kO" aria-live="polite"></div><p class="ve" id="kV"></p></div>
+<div class="kc"><h3>Сколько простоя в процентах</h3><div class="in">
+<label>Доступность, %<input id="a_a" type="number" min="0" max="100" step="0.01" value="99.9"></label>
+<label>Когда сервис нужен<select id="a_m"><option value="24,30,365">Круглосуточно</option><option value="9,21,250">Торги: 9 ч, 21 день</option><option value="12,30,365">С 8 до 20 ежедневно</option></select></label>
+<label>Сколько соседей обязательны для ответа<input id="a_n" type="number" min="0" max="50" value="4"></label>
+<label>Доступность каждого соседа, %<input id="a_s" type="number" min="0" max="100" step="0.01" value="99.9"></label></div>
+<div class="ou" id="aO" aria-live="polite"></div><div class="bar" aria-hidden="true"><i id="aB"></i></div><p class="ve" id="aV"></p></div></div>
+<script>{/* расчёты калькуляторов: без страницы, чтобы их можно было проверить отдельно */
+const CALC=(()=>{
+const down=(a,h,d,y)=>{const f=1-a/100;return{day:f*h*60,month:f*h*60*d,year:f*h*60*y}}; /* минут простоя; h — часов в день, d и y — дней в месяце и в году */
+const chain=(a,n)=>100*Math.pow(a/100,n); /* n обязательных соседей с доступностью a, % */
+const twin=a=>100*(1-Math.pow(1-a/100,2));
+const need=c=>{const avg=c.cl*c.rq/60,peak=avg*c.un,inside=peak*c.rt,use=c.max*c.ld/100,n=Math.max(1,Math.ceil(peak/use-1e-9)),tot=n+c.sp,left=Math.max(tot-1,0);return{avg,peak,inside,n,tot,load:100*peak/(tot*c.max),one:left?100*peak/(left*c.max):Infinity}};
+const span=m=>{let s=Math.round(m*60);if(s>=600)s=Math.round(s/60)*60;if(s<1)return'меньше секунды';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),k=Math.floor(s%3600/60),c=s%60;return d?`${d} д ${h} ч`:h?`${h} ч ${k} мин`:k?`${k} мин`+(c&&k<10?` ${c} с`:''):`${c} с`};
+return{down,chain,twin,need,span}})();
+
+const $=i=>document.getElementById(i),nf=(x,d=0)=>x.toLocaleString('ru-RU',{maximumFractionDigits:d}),V=i=>+String($(i).value).replace(',','.');
+const box=(a,b,z)=>`<div class="${z?'z':''}"><b>${a}</b>${b}</div>`;
+const cap=()=>{const c={cl:V('k_cl'),rq:V('k_rq'),un:V('k_un'),rt:V('k_rt'),max:V('k_max'),ld:V('k_ld'),sp:Math.floor(V('k_sp'))};
+if(!(c.cl>0&&c.rq>0&&c.un>=1&&c.rt>0&&c.max>0&&c.ld>0&&c.ld<=100&&c.sp>=0)){$('kO').innerHTML='';$('kV').textContent='Проверьте числа: все должны быть больше нуля, неровность — не меньше 1, загрузка — не больше 100 %.';return}
+const r=CALC.need(c),inf=!isFinite(r.one);$('kO').innerHTML=box(nf(r.avg,1),'запросов в секунду в среднем за минуту')+box(nf(r.peak,1),'запросов в секунду на пике')+box(nf(r.inside,1),'запросов в работе одновременно')+box(nf(r.tot),'серверов всего')+box(nf(r.load)+' %','загрузка каждого на пике',r.load>80)+box(inf?'нет':nf(r.one)+' %','загрузка, если один сломался',inf||r.one>80);
+$('kV').textContent=inf?'Сервер один: его поломка останавливает всё.':r.one>100?`Если один сервер сломается на пике, остальные не справятся. Добавьте запасной.`:r.one>80?`При поломке одного остальные будут загружены на ${nf(r.one)} %. Работать будет, но медленно: вспомните кривую из модуля о мощности.`:`Поломку одного сервера на пике переживём: остальные загрузятся на ${nf(r.one)} %.`};
+const av=()=>{const a=V('a_a'),s=V('a_s'),n=Math.floor(V('a_n')),[h,d,yr]=$('a_m').value.split(',').map(Number);
+if(!(a>=0&&a<=100&&s>=0&&s<=100&&n>=0)||$('a_a').value===''||$('a_s').value===''){$('aO').innerHTML='';$('aB').style.width=0;$('aV').textContent='Проценты — от 0 до 100, число соседей — от нуля.';return}
+const x=CALC.down(a,h,d,yr),t=a/100*CALC.chain(s,n),y=CALC.down(t,h,d,yr);$('aO').innerHTML=box(CALC.span(x.month),'своего простоя в месяц')+box(CALC.span(x.year),'своего простоя в год')+box(nf(t,3)+' %','доступность вместе с соседями',t<a-.2)+box(CALC.span(y.month),'простоя в месяц вместе с соседями',t<a-.2)+box((a<100&&CALC.twin(a)>99.99995?'почти 100':nf(CALC.twin(a),4))+' %','если вас двое и вы падаете независимо');
+const fr=180/Math.max(x.year,1e-9);$('aB').style.width=Math.min(100,100*fr)+'%';
+$('aV').textContent=a===100?'Сто процентов — это обещание не падать никогда. Таких систем нет.':fr>1?`Одна трёхчасовая авария больше всего годового запаса в ${fr.toFixed(1).replace('.',',')} раза.`:`Одна трёхчасовая авария съест ${nf(100*fr)} % годового запаса.`};
+['cl','rq','un','rt','max','ld','sp'].forEach(i=>$('k_'+i).oninput=cap);['a','n','s'].forEach(i=>$('a_'+i).oninput=av);$('a_m').onchange=av;cap();av()}</script>
+<h3>Четыре опыта</h3>
+<ol class="steps"><li><div><b>Сосед затормозил.</b> Поставьте время ответа 5 секунд. Серверов по этому расчёту столько же, а запросов в работе в десять раз больше. На что им хватит памяти и соединений?</div></li>
+<li><div><b>Сэкономим на запасном.</b> Поставьте ноль запасных и посмотрите на последнюю плитку.</div></li>
+<li><div><b>Пять девяток.</b> Введите 99,999 и прочитайте вывод внизу.</div></li>
+<li><div><b>Обещание на чужом.</b> Вы обещаете 99,9, и четверо соседей тоже. Сколько получилось вместе?</div></li></ol>
+<div class="warn"><b>Осторожно: это прикидка</b>Калькулятор не знает вашей базы, сети и кода. Он нужен, чтобы заметить ошибку в десять раз, а не чтобы покупать по нему серверы. Окончательный ответ даёт нагрузочный тест.</div>
+</section>

@@ -1,0 +1,80 @@
+<section class="mod wide" id="sim" data-title="Симулятор аварии" data-group="Часть 3. Надёжность" data-desc="Сосед тормозит тридцать секунд. Включайте приёмы защиты и смотрите, что достанется клиентам" data-min="40-50" data-noterms>
+<style>.av{border:1px solid var(--line);border-radius:12px;padding:15px;margin:0 0 14px;min-width:0}.av h3{margin:0 0 9px;font-size:20px}.av .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.av label{display:flex;flex-direction:column;justify-content:space-between;font-size:14.5px;line-height:1.35}.av select{font:15px var(--txt);width:100%;min-height:44px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}.av .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.av .ou{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.av .ou div{background:var(--panel);border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.3}.av .ou b{display:block;font-size:22px;color:var(--acc2)}.av .ou .z b{color:var(--bad)}.av .ou .k b{color:var(--ok)}.av svg{width:100%;height:auto;display:block}.av .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0 0}.av .lg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}.av .wy{margin:10px 0 0;background:var(--soft);border-radius:8px;padding:10px 13px;font-size:15.5px}.av ul{list-style:none;padding:0;margin:0;font-size:15.5px}.av li{padding:5px 0}.av li b{color:var(--mut)}.av li.d b{color:var(--ok)}.av table{font-size:14px;margin:0}</style>
+<h2>Симулятор аварии</h2>
+<p class="lead">Каждую секунду приходят сто заявок и сто просмотров портфеля. С 10-й по 40-ю секунду «Проверка риска» почти засыпает. Настройте защиту и посмотрите, кто пострадает.</p>
+<div class="note"><b>Как устроен симулятор</b>В сервисе сто потоков на всех. Заявка держит поток, пока ждёт соседа. Портфель занимает поток на мгновение и к соседу не обращается. С отсеками 60 потоков достаются заявкам, 40 — портфелю. «Принять в очередь» значит ответить клиенту «Проверяем, сообщим». Обычно сосед успевает 130 проверок в секунду, во время аварии — 10. Брошенные вопросы он не забывает и продолжает на них отвечать. Клиент ждёт 8 секунд и уходит. Предохранитель размыкается, если из последних 40 обращений неудачна половина, и через 5 секунд пробует один раз. Проценты считаются за первые 90 секунд. Модель упрощена, числа условные, но считаются честно, шаг за шагом.</div>
+<div class="widget"><div class="av"><h3>Защита</h3><div class="in">
+<label>Сколько ждём соседа<select id="vT"><option value="0">Без ограничения</option><option value="3">3 секунды</option><option value="1">1 секунду</option></select></label>
+<label>Повторы, до трёх попыток<select id="vR"><option value="0">Нет</option><option value="1">Сразу же</option><option value="2">С паузой и разбросом</option></select></label>
+<label>Предохранитель<select id="vB"><option value="0">Нет</option><option value="1">Есть</option></select></label>
+<label>Если сосед не ответил<select id="vF"><option value="0">Показать ошибку</option><option value="1">Принять в очередь</option></select></label>
+<label>Потоки<select id="vI"><option value="0">Общие, 100 на всех</option><option value="1">Отсеки: 60 и 40</option></select></label></div>
+<div class="bt"><button type="button" class="pri" id="vG">Начать аварию</button><button type="button" id="vZ">Сбросить всё</button></div></div>
+<div class="av" id="vP" hidden><h3>Что было с клиентами</h3><div class="ou" id="vO" aria-live="polite"></div><div class="scroll" style="margin-top:14px"><svg id="vS" viewBox="0 0 760 330" style="min-width:600px" role="img" aria-label="Посекундный ход аварии"></svg></div>
+<p class="lg"><span><i style="background:var(--acc)"></i>исполнено сразу</span><span><i style="background:var(--warn)"></i>принято в очередь</span><span><i style="background:var(--bad)"></i>ошибка или не дождался</span></p><p style="font-size:14px;color:var(--mut);margin:6px 0 0">Столбик стоит в той секунде, когда клиент получил ответ или ушёл. Пустое место — все ещё ждут.</p><p class="wy" id="vE"></p></div>
+<div class="av"><h3>Задания</h3><ul id="vM"></ul></div>
+<div class="av" id="vHb" hidden><h3>Ваши попытки</h3><div class="scroll"><table id="vH" style="min-width:560px"></table></div></div></div>
+<h3>Что унести из симулятора</h3>
+<ul><li><b>Один медленный сосед роняет то, что к нему не относится.</b> Портфель страдает только потому, что потоки общие.</li>
+<li><b>Таймаут в одиночку спасает портфель, но не заявки.</b> И то если он короткий. Потоки свободны, но сосед завален брошенными вопросами и не может подняться, и заявкам выходит даже хуже, чем совсем без таймаута.</li>
+<li><b>Повторы сразу же — это нападение на соседа.</b> И на себя: потоки заняты ещё дольше.</li>
+<li><b>Предохранитель нужен обоим.</b> Мы не ждём зря, а сосед получает передышку.</li>
+<li><b>Запасной ответ — единственное, что видит клиент.</b> И единственное, что не может решить разработчик.</li>
+<li><b>Одно число обманывает.</b> «99 % получили ответ» может означать «почти все стоят в очереди».</li></ul>
+<script>{/* упрощённая модель: сервис заявок и портфель делят потоки, сосед «Проверка риска» замедляется с 10-й по 40-ю секунду */
+const SIM=(()=>{
+const DT=.1,END=100,F0=10,F1=40,RATE=100,PRATE=100,THR=100,LIMIT=8,NCAP=130,NBAD=10,NQ=6000;
+const run=c=>{ /* c: to — таймаут, сек (0 — нет); rt — 0 нет, 1 сразу, 2 с паузой; br — предохранитель; fb — 0 ошибка, 1 принять в очередь; iso — отдельные потоки */
+ let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const pool=c.iso?{o:60,p:40}:{s:THR},use={o:0,p:0,s:0},wq={o:[],p:[],s:[]},nq=[];let nh=0,frac=0,busy=[];const S=[];const sec=()=>({ok:0,late:0,acc:0,err:0,pok:0,perr:0,load:0,q:0,op:0});
+ const key=k=>c.iso?k:'s';let br={st:0,till:0,win:[]};let cur=sec();
+ const fin=(r,res,t)=>{if(r.done)return;r.done=1;use[key(r.k)]--;settle(r,res,t)};
+ const settle=(r,res,t)=>{const w=t-r.t0;if(r.k==='p'){w<=LIMIT&&res==='ok'?cur.pok++:cur.perr++;return}if(r.gone)return;if(res==='ok')w<=LIMIT?cur.ok++:cur.err++;else if(c.fb&&w<=LIMIT)cur.acc++;else cur.err++};
+ const rec=(ok,t)=>{if(!c.br)return;if(br.st===2){br.st=ok?0:1;br.till=t+5;br.win=[];br.probe=0;return}br.win.push(ok);if(br.win.length>40)br.win.shift();if(br.st===0&&br.win.length>=20&&br.win.filter(x=>!x).length/br.win.length>=.5){br.st=1;br.till=t+5}};
+ const call=(r,t)=>{if(c.br){if(br.st===1&&t>=br.till){br.st=2;br.probe=0}if(br.st===1||br.st===2&&br.probe){return fin(r,'fail',t)}if(br.st===2)br.probe=1}
+  r.n++;cur.load++;const q={r,n:r.n};if(nq.length-nh>=NQ)return miss(r,t);nq.push(q);r.dl=c.to?t+c.to:Infinity};
+ const miss=(r,t)=>{rec(false,t);const max=c.rt?3:1;if(r.n>=max||br.st===1&&c.br)return fin(r,'fail',t);if(c.rt===1)return call(r,t);r.wake=t+(r.n===1?1:2)*(.5+rnd());r.dl=Infinity;r.n+=0;r.pause=1};
+ const live=new Set();
+ for(let i=0;i<END/DT;i++){const t=i*DT,bad=t>=F0&&t<F1;
+  for(let j=0;j<RATE*DT;j++)wq[key('o')].push({k:'o',t0:t,n:0});for(let j=0;j<PRATE*DT;j++)wq[key('p')].push({k:'p',t0:t,n:0});
+  /* портфель занимает поток на 50 мс */
+  busy=busy.filter(r=>r.end>t?true:(fin(r,'ok',t),false));
+  /* сосед: отвечает и тем, кто уже ушёл */
+  frac+=(bad?NBAD:NCAP)*DT;while(frac>=1&&nh<nq.length){frac--;const q=nq[nh++];if(!q.r.done&&q.n===q.r.n&&!q.r.pause){rec(true,t);live.delete(q.r);fin(q.r,'ok',t)}}if(nh>=nq.length)frac=Math.min(frac,1);
+  for(const r of live){if(r.done){live.delete(r);continue}if(r.pause){if(t>=r.wake-1e-6){r.pause=0;call(r,t)}}else if(t>=r.dl-1e-6)miss(r,t);if(!r.done&&!r.gone&&t-r.t0>LIMIT){r.gone=1;cur.err++}}
+  for(const k in pool){const q=wq[k];while(q.length&&t-q[0].t0>LIMIT){const r=q.shift();r.k==='p'?cur.perr++:cur.err++}while(use[k]<pool[k]&&q.length){const r=q.shift();use[k]++;if(r.k==='p'){r.end=t+.05;busy.push(r)}else{live.add(r);call(r,t)}}}
+  if(i%10===9){cur.q=nq.length-nh;cur.op=c.br&&br.st?1:0;S.push(cur);cur=sec()}}
+ const pct=(a,b)=>b?100*a/b:100,sum=(k,a,b)=>S.slice(a,b).reduce((x,s)=>x+s[k],0);
+ const all=sum('ok',0,90)+sum('acc',0,90)+sum('err',0,90),good=sum('ok',0,90)+sum('acc',0,90);
+ let back=null;for(let s=F1;s<90;s++)if([0,1,2,3,4].every(d=>{const x=S[Math.min(s+d,END-1)];return x.err+x.perr<=2&&x.ok>=90})){back=s-F1;break}
+ return{S,good:pct(good,all),ok:pct(sum('ok',0,90),all),acc:pct(sum('acc',0,90),all),port:pct(sum('pok',0,90),sum('pok',0,90)+sum('perr',0,90)),peak:Math.max(...S.map(s=>s.load)),back,err:sum('err',0,90)}};
+return{run,F0,F1,END}})();
+
+const $=i=>document.getElementById(i),f=x=>x.toFixed(1).replace('.',',')+' %';let H=[],D={};
+const M=[['m1','Запустите аварию без всякой защиты. Что стало с портфелем?',(c,r)=>!c.to&&!c.br&&!c.iso&&!c.fb],
+['m2','Спасите портфель (не меньше 99 %), включив ровно один приём.',(c,r)=>r.port>=99&&[c.to,c.rt,c.br,c.fb,c.iso].filter(Boolean).length===1],
+['m3','Устройте бурю: добейтесь, чтобы портфель открывался реже чем в 20 % случаев.',(c,r)=>r.port<20],
+['m4','Найдите обман: понятный ответ получили больше 95 %, а исполнено сразу меньше 15 %.',(c,r)=>r.good>95&&r.ok<15],
+['m5','Победа: понятный ответ и портфель не меньше 99 %, в норму вернулись за 5 секунд или быстрее.',(c,r)=>r.good>=99&&r.port>=99&&r.back!==null&&r.back<=5]];
+const mis=()=>{$('vM').innerHTML=M.map(m=>`<li class="${D[m[0]]?'d':''}"><b>${D[m[0]]?'✓ Готово.':'○'}</b> ${m[1]}</li>`).join('')};
+const why=(c,r)=>{const o=[];
+if(!c.to)o.push('Ожидание без ограничения: сто потоков заняты заявками, которые ждут соседа.'+(c.br?' Предохранитель не сработал ни разу: без таймаута никто не сказал ему, что ответа нет.':'')+(c.fb?' Запасной ответ не пригодился: чтобы его дать, надо сначала перестать ждать.':''));
+else{if(c.br)o.push('Предохранитель заметил неудачи и перестал звонить соседу. Потоки свободны, сосед отдыхает.'+(c.rt?' Повторы почти не вредят: разомкнутый предохранитель их не пускает.':''));
+else{if(c.rt===1)o.push('Повторы без паузы держат поток втрое дольше и засыпают соседа вопросами, на которые уже никто не ждёт ответа.');else if(c.rt===2)o.push('Пауза между повторами даёт соседу шанс, но вопросы всё равно копятся.');
+if(r.back===null)o.push('Авария кончилась на 40-й секунде, а сервис так и не поднялся: сосед отвечает на брошенные вопросы, пока новые стареют в очереди.');else if(!c.rt)o.push('Таймаут освобождает потоки, но мы продолжаем заваливать соседа.')}
+o.push(c.fb?r.acc>1?'Клиенту говорят «Приняли, проверяем». Заявки из очереди ещё предстоит обработать — кому и за сколько?'+(r.S[98].err>50?' К концу желающих больше, чем успевают отпускать потоки, и клиенты снова не дожидаются.':''):'Запасной ответ почти не пригодился: клиенты уходили раньше, чем до него доходило дело.':'Клиент видит ошибку: запасного ответа нет.')}
+if(c.iso)o.push('Отсеки сберегли портфель: заявки не могут занять чужие потоки.');else if(r.port<99)o.push('Портфель пострадал за компанию: потоки общие.');return o.join(' ')};
+const draw=r=>{const X=s=>80+s*6.65,S=r.S;let h=`<rect x="${X(10)}" y="14" width="${30*6.65}" height="286" fill="var(--panel)"/><text x="${X(25)}" y="11" text-anchor="middle" font-size="13" fill="var(--mut)">сосед тормозит</text>`;
+const lane=(t,y)=>`<text x="74" y="${y}" text-anchor="end" font-size="13" fill="var(--ink)">${t}</text>`;
+S.forEach((s,i)=>{let y=120;const bar=(v,m,k,c)=>{const q=Math.min(v,m)*k;if(q>.05){y-=q;h+=`<rect x="${X(i)}" y="${y.toFixed(1)}" width="5.900" height="${q.toFixed(1)}" fill="var(${c})"/>`}};const T=Math.max(100,s.ok+s.acc+s.err),k=96/T;bar(s.ok,1e9,k,'--acc');bar(s.acc,1e9,k,'--warn');bar(s.err,1e9,k,'--bad');y=205;const P=Math.max(100,s.pok+s.perr),q=60/P;bar(s.pok,1e9,q,'--acc');bar(s.perr,1e9,q,'--bad');y=292;const z=Math.min(s.load,150)*.42;if(z)h+=`<rect x="${X(i)}" y="${(292-z).toFixed(1)}" width="5.900" height="${z.toFixed(1)}" fill="var(--mut)"/>`;if(s.op)h+=`<rect x="${X(i)}" y="296" width="6.900" height="6" fill="var(--ok)"/>`});
+h+=lane('Заявки',75)+lane('Портфель',178)+lane('Звонки',258)+lane('соседу',274);if(S.some(s=>s.op))h+=`<text x="${X(1)}" y="303" font-size="12" fill="var(--ok)">разомкнут:</text>`;
+[0,10,40,70,99].forEach(s=>h+=`<text x="${X(s)}" y="322" font-size="13" fill="var(--mut)" text-anchor="middle">${s===99?100:s} с</text>`);$('vS').innerHTML=h};
+const N={to:['—','3 с','1 с'],rt:['—','сразу','с паузой']};
+const go=()=>{const c={to:+$('vT').value,rt:+$('vR').value,br:+$('vB').value,fb:+$('vF').value,iso:+$('vI').value},r=SIM.run(c);$('vP').hidden=$('vHb').hidden=false;
+const b=(v,t,k)=>`<div class="${k||''}"><b>${v}</b>${t}</div>`,g=(x,a=99,m=90)=>x>=a?'k':x<m?'z':'';
+$('vO').innerHTML=b(f(r.good),'заявок с понятным ответом',g(r.good))+b(f(r.ok),'исполнено сразу')+b(f(r.acc),'ждут в очереди')+b(f(r.port),'портфелей открылось',g(r.port))+b(r.peak,'звонков соседу в секунду, пик')+b(r.back===null?'не вернулись':r.back?r.back+' с':'сразу','до нормы после аварии',r.back===null?'z':r.back<=5?'k':'');
+draw(r);$('vE').textContent=why(c,r);M.forEach(m=>{if(m[2](c,r))D[m[0]]=1});mis();
+H.unshift(`<tr><td>${c.to?c.to+' с':'—'}</td><td>${N.rt[c.rt]}</td><td>${c.br?'да':'—'}</td><td>${c.fb?'да':'—'}</td><td>${c.iso?'да':'—'}</td><td>${f(r.good)}</td><td>${f(r.port)}</td><td>${r.back===null?'нет':r.back+' с'}</td></tr>`);H=H.slice(0,8);
+$('vH').innerHTML='<tr><th>Таймаут</th><th>Повторы</th><th>Предохр.</th><th>Очередь</th><th>Отсеки</th><th>Ответ</th><th>Портфель</th><th>Норма</th></tr>'+H.join('')};
+$('vG').onclick=go;$('vZ').onclick=()=>{['vT','vR','vB','vF','vI'].forEach(i=>$(i).value='0');H=[];D={};$('vP').hidden=$('vHb').hidden=true;mis()};mis()}</script>
+</section>

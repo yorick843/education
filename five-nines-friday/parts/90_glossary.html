@@ -1,0 +1,53 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, статьи, книги и разборы аварий, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Пишу требование</h4><p>Что меряем · порог и доля · при каких условиях · где и за какой срок · чем докажем.</p></div>
+<div class="card"><h4>Говорю о скорости</h4><p>p95 вместо среднего. Секундомер — там, где человек. В самую тяжёлую минуту.</p></div>
+<div class="card"><h4>Считаю нагрузку</h4><p>Клиенты в пиковую минуту × запросы ÷ 60 × 1,5. Не делить на сутки.</p></div>
+<div class="card"><h4>Считаю серверы</h4><p>Пик ÷ 60 % от предела одного + один запасной.</p></div>
+<div class="card"><h4>Помню девятки</h4><p>99,9 — 43 минуты в месяц. 99,99 — 4 минуты. Соседи перемножаются.</p></div>
+<div class="card"><h4>Договариваюсь</h4><p>SLI — что меряем. SLO — к чему стремимся. SLA — что обещали. Бюджет решает, выпускать ли.</p></div>
+<div class="card"><h4>Описываю соседа</h4><p>Сколько ждём · повторяем ли · что видит клиент · что в журнале · как узнаем, что ожил.</p></div>
+<div class="card"><h4>Думаю о потере</h4><p>RPO — сколько данных потеряем. RTO — за сколько поднимемся. Копию проверяют учениями.</p></div>
+<div class="card"><h4>Выпускаю</h4><p>Как поймём, что хорошо · как вернёмся · что нельзя вернуть · кто на месте.</p></div>
+<div class="card"><h4>Ставлю тревогу</h4><p>Клиенту плохо? Можно что-то сделать? Не терпит до утра? Три «да» — будим.</p></div>
+<div class="card"><h4>Думаю о людях</h4><p>Клавиатура, шрифт 200 %, не только цвет. Сумма с валютой, время в UTC.</p></div>
+<div class="card"><h4>Принимаю</h4><p>Измерить · сломать нарочно · посмотреть на людей · проверить глазами · наблюдать месяц.</p></div></div>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> разбор аварии GitLab. Прочитайте его и выпишите, каких требований не хватило: выйдет не меньше пяти. Затем статья о таймаутах из библиотеки Amazon.</p>
+<h3>Статьи на русском</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/articles/1015866" target="_blank" rel="noopener">Нефункциональные требования: статья на Хабре</a><br><small>Хабр · на русском · бесплатно</small></td><td>Как НФТ описывают коллеги-аналитики. Полезно сравнить с шаблоном из курса</td><td><a href="#measure">Формула требования</a>, <a href="#spec">Собрать и принять</a></td></tr>
+<tr><td><a href="https://habr.com/post/435662" target="_blank" rel="noopener">SLI, SLO: разбор на Хабре</a><br><small>Хабр · на русском · бесплатно</small></td><td>Показатели и цели на примерах сервисов</td><td><a href="#slo">SLO и бюджет</a></td></tr>
+<tr><td><a href="https://habr.com/ru/post/715762" target="_blank" rel="noopener">Бюджет ошибок: разбор на Хабре</a><br><small>Хабр · на русском · бесплатно</small></td><td>Как бюджет ошибок живёт в команде</td><td><a href="#slo">SLO и бюджет</a>, <a href="#alerts">Тревоги и разбор</a></td></tr>
+<tr><td><a href="https://aws.amazon.com/ru/builders-library/timeouts-retries-and-backoff-with-jitter/" target="_blank" rel="noopener">Таймауты, повторы и задержки со случайным разбросом</a><br><small>Amazon Builders’ Library · на русском · бесплатно</small></td><td>Почему повторы добивают соседа и как делать их безопасно. Пишут те, кто на этом обжёгся</td><td><a href="#failure">Отказ соседа</a></td></tr>
+</table>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://sre.google/books/" target="_blank" rel="noopener">Site Reliability Engineering и The Site Reliability Workbook</a><br><small>Google · на английском · бесплатно на сайте</small></td><td>Откуда взялись бюджет ошибок и четыре сигнала. Читать можно отдельными главами</td><td><a href="#slo">SLO и бюджет</a>, <a href="#observe">Метрики и журналы</a>, <a href="#alerts">Тревоги и разбор</a></td></tr>
+<tr><td><a href="https://habr.com/post/420139" target="_blank" rel="noopener">Site Reliability Engineering. Надёжность и безотказность как в Google</a><br><small>Издательство «Питер» · на русском · платно, ссылка на обзор</small></td><td>Первое издание той же книги по-русски</td><td><a href="#slo">SLO и бюджет</a>, <a href="#alerts">Тревоги и разбор</a>, <a href="#release">Релизы</a></td></tr>
+<tr><td><a href="https://www.oreilly.com/library/view/site-reliability-engineering/9798341607675/" target="_blank" rel="noopener">Site Reliability Engineering, 2nd Edition</a><br><small>O’Reilly, 2026 · на английском · платно</small></td><td>Обновлённое издание. Берите его, если читаете по-английски</td><td><a href="#slo">SLO и бюджет</a>, <a href="#observe">Метрики и журналы</a></td></tr>
+<tr><td><b>Release It! 2nd Edition</b><br><small>Майкл Найгард, Pragmatic Bookshelf, 2018 · на английском · платно</small></td><td>Лучшая книга о том, как системы падают в жизни. С неё началась широкая известность предохранителей и отсеков</td><td><a href="#failure">Отказ соседа</a>, <a href="#release">Релизы</a></td></tr>
+</table>
+<h3>Стандарты и справочники</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://quality.arc42.org/articles/iso-25010-update-2023" target="_blank" rel="noopener">ISO 25010: что изменилось в 2023 году</a><br><small>arc42 · на английском · бесплатно</small></td><td>Карта качеств с примерами требований, проще самого стандарта</td><td><a href="#map">Карта качеств</a></td></tr>
+<tr><td><a href="https://web.dev/articles/defining-core-web-vitals-thresholds" target="_blank" rel="noopener">Как выбраны пороги Core Web Vitals</a><br><small>web.dev, Google · на английском · бесплатно</small></td><td>Редкий случай: авторы объясняют, откуда взялись числа</td><td><a href="#latency">Время ответа</a>, <a href="#measure">Формула требования</a></td></tr>
+<tr><td><a href="https://www.w3.org/WAI/" target="_blank" rel="noopener">Инициатива веб-доступности W3C</a><br><small>W3C · на английском, часть переведена · бесплатно</small></td><td>Правила WCAG, примеры и списки для проверки</td><td><a href="#a11y">Доступность для людей</a></td></tr>
+</table>
+<h3>Разборы аварий</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener">Postmortem of database outage of January 31</a><br><small>GitLab, 2017 · на английском · бесплатно</small></td><td>Образец честного разбора: лента событий, причины, что исправят</td><td><a href="#recover">Восстановление</a>, <a href="#alerts">Тревоги и разбор</a></td></tr>
+<tr><td><a href="https://www.sec.gov/news/press-release/2013-222" target="_blank" rel="noopener">SEC Charges Knight Capital</a><br><small>Комиссия по ценным бумагам США, 2013 · на английском · бесплатно</small></td><td>Чего не хватило, по мнению регулятора. Две страницы</td><td><a href="#release">Релизы</a></td></tr>
+<tr><td><a href="https://www.fca.org.uk/news/press-releases/tsb-fined-48m-operational-resilience-failings" target="_blank" rel="noopener">TSB fined for operational resilience failings</a><br><small>FCA, 2022 · на английском · бесплатно</small></td><td>За что именно штрафуют при неудачном переезде</td><td><a href="#lead">Руководителю</a>, <a href="#regul">Регулятор</a></td></tr>
+</table>
+<h3>Курсы</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/310612" target="_blank" rel="noopener">Полный цикл работы с требованиями</a><br><small>Stepik · на русском</small></td><td>Место требований к качеству в общей работе аналитика</td><td><a href="#spec">Собрать и принять</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>
