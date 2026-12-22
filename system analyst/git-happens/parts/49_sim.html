@@ -1,0 +1,49 @@
+<section class="mod wide" id="sim" data-title="Дерево коммитов" data-group="Часть 2. Когда всё сложнее" data-desc="Дерево коммитов в браузере, сервер, коллега и 11 миссий" data-min="80-120">
+<style>
+.simw{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:14px}
+@media(max-width:1000px){.simw{grid-template-columns:1fr}}html.ew1000 .simw{grid-template-columns:1fr}
+.gbox{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--bg);height:400px;position:relative}
+.gbox svg{display:block}
+.gbox .lanes{position:absolute;left:0;top:0}
+.term{background:var(--code);color:var(--codeink);border-radius:14px;margin-top:12px;font:13.5px/1.5 var(--mono)}
+.term .out{height:210px;overflow-y:auto;padding:12px 14px;white-space:pre-wrap}
+.term .out .cmd{color:#ff8a63}.term .out .err{color:#ff8a80}.term .out .okk{color:#8fd6a3}.term .out .dim{color:#9b8f88}
+.term form{display:flex;border-top:1px solid #3a2e29;align-items:center}
+.term form span{padding:0 4px 0 14px;color:#ff8a63}
+.term input{flex:1;background:transparent;border:0;color:var(--codeink);font:16px var(--mono);padding:12px 8px;outline:none}
+.term form button{margin:6px;background:#2b221e;color:#f5e9e2;border-color:#4a3c35}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{font:13px var(--mono);min-height:34px;padding:3px 10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tools label{font-size:14px;display:flex;gap:6px;align-items:center}
+.mis{border:1px solid var(--line);border-radius:14px;padding:14px}
+.mis h4{margin:0 0 8px}
+.mis ol{list-style:none;padding:0;margin:0}
+.mis li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px}
+.mis li::before{content:"○";color:var(--mut);font-size:18px;line-height:1.1}
+.mis li.ok::before{content:"●";color:var(--ok)}
+.mis li.cur{background:var(--soft);border-radius:8px;padding:8px 6px}
+.mis li details{border:0;padding:0;margin:4px 0 0}.mis li summary{font-weight:500;color:var(--acc2);font-size:13.5px}
+.mis li code{font-size:12.5px}
+.leg{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+</style>
+<h2>Тренажёр: дерево коммитов</h2>
+<p class="lead">Упрощённая модель git прямо в браузере. Вводите команды — дерево коммитов перерисовывается. Есть сервер (origin) и коллега, который пушит в main. Миссии справа ведут от первого коммита до спасения через reflog.</p>
+<div class="note"><b>Чем тренажёр отличается от настоящего git</b>Здесь нет файлов и конфликтов: каждый коммит — абстрактное изменение, а слияния всегда проходят чисто. Конфликты разбираем отдельно, в модуле <a href="#fixconf">«Реши конфликт»</a>. Зато ветки, HEAD, merge, rebase, reset, reflog, cherry-pick, revert, теги, fetch, pull и push ведут себя как настоящие. Команда <code>help</code> выведет список поддерживаемого.</div>
+<div class="simw">
+<div>
+<div class="tools">
+<button id="simColleague">Коллега пушит в main</button>
+<label><input type="checkbox" id="simOrph"> показывать недостижимые коммиты</label>
+<button id="simReset" style="margin-left:auto">Сбросить всё</button>
+</div>
+<div class="gbox" id="gbox"><svg id="gsvg" role="img" aria-label="Дерево коммитов тренажёра"></svg></div>
+<div class="leg"><span><i style="background:var(--acc)"></i>коммит</span><span><i style="background:transparent;border:2px dashed var(--mut)"></i>недостижимый (виден в reflog)</span><span><i style="background:#141110;border:2px solid var(--acc)"></i>HEAD</span><span>Пунктирная рамка у метки — ветка на сервере (origin/...)</span></div>
+<div class="chips" id="simChips"></div>
+<div class="term"><div class="out" id="simOut" aria-live="polite"></div>
+<form id="simForm" autocomplete="off"><span>$</span><input id="simIn" aria-label="Команда git" placeholder="git commit -m &quot;первый&quot;" spellcheck="false" autocapitalize="off"><button type="submit">Enter</button></form></div>
+</div>
+<aside class="mis"><h4>Миссии</h4><ol id="simMis"></ol></aside>
+</div>
+</section>

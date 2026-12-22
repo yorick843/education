@@ -1,0 +1,87 @@
+<section class="mod wide" id="cheat" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Команды на одной странице и словарь жаргона">
+<style>.cs{columns:2 340px;column-gap:24px}.cs>div{break-inside:avoid;margin-bottom:14px}.cs h4{margin:0 0 4px}.cs table{margin:0}.cs td:first-child{white-space:nowrap;font-family:var(--mono);font-size:13.5px;color:var(--acc2)}@media(max-width:600px){.cs{columns:1}.cs td:first-child{white-space:normal;overflow-wrap:anywhere}}</style>
+<h2>Шпаргалка</h2>
+<div class="cs">
+<div><h4>Настройка</h4><table>
+<tr><td>git config --global user.name "Имя"</td><td>Имя для коммитов</td></tr>
+<tr><td>git config --global user.email "..."</td><td>Почта для коммитов</td></tr>
+<tr><td>git config --global core.quotepath false</td><td>Русские имена файлов</td></tr>
+</table></div>
+<div><h4>Начать</h4><table>
+<tr><td>git clone адрес</td><td>Скачать репозиторий</td></tr>
+<tr><td>git init</td><td>Новый репозиторий в папке</td></tr>
+</table></div>
+<div><h4>Смотреть</h4><table>
+<tr><td>git status</td><td>Что происходит</td></tr>
+<tr><td>git log --oneline --graph --all</td><td>История с деревом</td></tr>
+<tr><td>git diff / --staged</td><td>Изменения вне индекса / в индексе</td></tr>
+<tr><td>git show коммит</td><td>Один коммит</td></tr>
+<tr><td>git blame файл</td><td>Кто менял строки</td></tr>
+</table></div>
+<div><h4>Сохранять</h4><table>
+<tr><td>git add файл / -p</td><td>В индекс / по кускам</td></tr>
+<tr><td>git commit -m "..."</td><td>Коммит</td></tr>
+<tr><td>git commit --amend</td><td>Переделать последний</td></tr>
+<tr><td>git stash / pop</td><td>Отложить / достать</td></tr>
+</table></div>
+<div><h4>Ветки</h4><table>
+<tr><td>git switch -c ветка</td><td>Создать и перейти</td></tr>
+<tr><td>git switch ветка</td><td>Перейти</td></tr>
+<tr><td>git merge ветка</td><td>Влить в текущую</td></tr>
+<tr><td>git rebase main</td><td>Перенести текущую поверх main</td></tr>
+<tr><td>git branch -d ветка</td><td>Удалить влитую</td></tr>
+</table></div>
+<div><h4>Сервер</h4><table>
+<tr><td>git fetch --prune</td><td>Забрать новости, ничего не трогая</td></tr>
+<tr><td>git pull [--rebase]</td><td>Забрать и объединить</td></tr>
+<tr><td>git push -u origin ветка</td><td>Первый push ветки</td></tr>
+<tr><td>git push --force-with-lease</td><td>После rebase личной ветки</td></tr>
+</table></div>
+<div><h4>Отменять</h4><table>
+<tr><td>git restore файл</td><td>Выбросить правки</td></tr>
+<tr><td>git restore --staged файл</td><td>Убрать из индекса</td></tr>
+<tr><td>git reset HEAD~1</td><td>Убрать коммит, правки оставить</td></tr>
+<tr><td>git revert коммит</td><td>Отменить новым коммитом</td></tr>
+<tr><td>git reflog</td><td>Найти потерянное</td></tr>
+<tr><td>git merge --abort</td><td>Отменить слияние с конфликтом</td></tr>
+</table></div>
+<div><h4>Версии</h4><table>
+<tr><td>git tag -a v1.0 -m "..."</td><td>Тег версии</td></tr>
+<tr><td>git push origin v1.0</td><td>Отправить тег</td></tr>
+<tr><td>git cherry-pick коммит</td><td>Скопировать коммит сюда</td></tr>
+</table></div>
+</div>
+
+<style>.more small{color:var(--mut)}.more td:first-child{width:36%}.more td:last-child{width:22%}@media(max-width:600px){.more td:first-child,.more td:last-child{width:auto}}</style>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> новичку — тренажёр Learn Git Branching, затем первые три главы Pro Git. Тем, кто уже работает с git, — доклад Скотта Чакона.</p>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://git-scm.com/book/ru/v2" target="_blank" rel="noopener">Pro Git</a><br><small>Скотт Чакон, Бен Страуб · на русском · бесплатно</small></td><td>Главная книга о git. Первые три главы закрывают работу аналитика, глава о внутреннем устройстве — для любопытных</td><td><a href="#model">Как git думает</a>, <a href="#basics">Базовые команды</a></td></tr>
+</table>
+<h3>Курсы и тренажёры</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://learngitbranching.js.org/?locale=ru_RU" target="_blank" rel="noopener">Learn Git Branching</a><br><small>на русском · бесплатно</small></td><td>Задачи с деревом коммитов, похоже на наш тренажёр, но уровней больше: ветки, rebase, удалённый сервер</td><td><a href="#sim">Тренажёр</a>, <a href="#adv">Отменить и переписать</a></td></tr>
+<tr><td><a href="https://githowto.com/ru" target="_blank" rel="noopener">GitHowTo</a><br><small>на русском · бесплатно</small></td><td>Пошаговый тур: делаете то же самое у себя в терминале</td><td><a href="#setup">Установка</a>, <a href="#basics">Базовые команды</a></td></tr>
+<tr><td><a href="https://www.atlassian.com/ru/git/tutorials/learn-git-with-bitbucket-cloud" target="_blank" rel="noopener">Изучите Git с помощью Bitbucket Cloud</a><br><small>Atlassian · на русском · около 30 минут</small></td><td>Первый репозиторий, коммит и ветка в самом Bitbucket</td><td><a href="#bitbucket">Bitbucket</a></td></tr>
+<tr><td><a href="https://skills.github.com" target="_blank" rel="noopener">GitHub Skills</a><br><small>GitHub · на английском · бесплатно</small></td><td>Короткие курсы внутри самого GitHub: первый pull request за час</td><td><a href="#github">GitHub</a>, <a href="#team">Командная работа</a></td></tr>
+<tr><td><a href="https://stepik.org/course/252829" target="_blank" rel="noopener">Основы Git и GitHub</a><br><small>Stepik · на русском · номинант Stepik Awards 2025 среди бесплатных</small></td><td>Если удобнее видеоуроки с заданиями и сертификатом</td><td><a href="#basics">Базовые команды</a></td></tr>
+</table>
+<h3>Видео и лекции</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://archive.fosdem.org/2024/schedule/event/fosdem-2024-3611-so-you-think-you-know-git/" target="_blank" rel="noopener">So You Think You Know Git</a><br><small>Скотт Чакон, FOSDEM 2024 · на английском · 50 минут</small></td><td>Малоизвестные возможности от соавтора Pro Git. Для тех, кому основ уже мало</td><td><a href="#adv">Отменить и переписать</a></td></tr>
+<tr><td><a href="https://missing.csail.mit.edu/2020/version-control/" target="_blank" rel="noopener">Version Control (Git)</a><br><small>MIT, курс The Missing Semester · на английском · конспект и видео</small></td><td>Объясняет git от устройства данных к командам — тем же путём, что и наш курс</td><td><a href="#model">Как git думает</a></td></tr>
+</table>
+<h3>Статьи и справочники</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.atlassian.com/ru/git/tutorials/advanced-overview" target="_blank" rel="noopener">Расширенные руководства по Git</a><br><small>Atlassian · на русском</small></td><td>Когда выбирать merge, а когда rebase; чем различаются reset, checkout и revert</td><td><a href="#advflows">Сложные последовательности</a>, <a href="#incidents">Разбор аварий</a></td></tr>
+<tr><td><a href="https://nvie.com/posts/a-successful-git-branching-model/" target="_blank" rel="noopener">A successful Git branching model</a><br><small>Винсент Дриссен, 2010 · на английском</small></td><td>Первоисточник Gitflow. Прочитайте и примечание 2020 года: автор сам не советует эту модель тем, кто выпускает изменения непрерывно</td><td><a href="#branching">Модели ветвления</a></td></tr>
+<tr><td><a href="https://trunkbaseddevelopment.com/" target="_blank" rel="noopener">Trunk Based Development</a><br><small>на английском</small></td><td>Полное описание противоположного подхода и сравнение с другими моделями</td><td><a href="#branching">Модели ветвления</a></td></tr>
+</table>
+<p><small>Проверено 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору. Иностранные материалы — на английском. Где указано «бесплатно», платить не нужно; у остальных цену смотрите на странице.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию" style="font:16px inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)">
+<table class="stack" id="gloss"><thead><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr></thead><tbody></tbody></table>
+</section>

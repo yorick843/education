@@ -1,0 +1,96 @@
+<section class="mod wide" id="bitbucket" data-title="Bitbucket" data-group="Часть 4. Платформы" data-desc="Cloud и Data Center, PR с задачами, merge checks, Jira">
+<h2>Bitbucket</h2>
+<p class="lead">Сервис компании Atlassian, рассчитанный на работу в связке с Jira и Confluence. Существует в двух вариантах — Cloud и Data Center, — и они заметно различаются. В российских компаниях чаще встречается Data Center внутри контура.</p>
+
+<h3>Два разных продукта</h3>
+<table class="stack">
+<tr><th></th><th>Bitbucket Cloud</th><th>Bitbucket Data Center</th></tr>
+<tr><td>Где</td><td>bitbucket.org</td><td>На серверах компании, например <code>bitbucket.company.ru</code></td></tr>
+<tr><td>Структура</td><td>Workspace → Project → Repository</td><td>Project → Repository; плюс личные репозитории <code>~username</code></td></tr>
+<tr><td>CI/CD</td><td>Встроенный Pipelines</td><td>Внешний: Jenkins, Bamboo, TeamCity; статусы видны в PR</td></tr>
+<tr><td>Интерфейс</td><td>Новее, обновляется постоянно</td><td>Зависит от версии, которую поставили администраторы</td></tr>
+</table>
+<div class="note"><b>Статус продуктов</b>Старый Bitbucket Server не поддерживается с февраля 2024 года. Для большинства своих Data Center-продуктов Atlassian объявила конец жизни 28 марта 2029 года, но Bitbucket Data Center в этот план не входит: клиентам предлагают гибридную лицензию на Data Center и Cloud. Продажи Data Center новым клиентам прекращены с 30 марта 2026 года. Atlassian не продаёт продукты в России с 2022 года, поэтому российские установки обычно работают на ранее купленных лицензиях и версиях без поддержки вендора.</div>
+
+<h3>Права доступа</h3>
+<div class="vs">
+<div class="card"><h4>Data Center</h4><p>Права задаются на уровне проекта и отдельно репозитория: <b>Read</b> (читать и клонировать), <b>Write</b> (пушить, сливать PR), <b>Admin</b> (настройки). Права выдают пользователям и группам — обычно группам из корпоративного каталога (LDAP/AD).</p></div>
+<div class="card"><h4>Cloud</h4><p>Участники workspace объединяются в группы; на проект и репозиторий выдаются права <b>Read</b>, <b>Write</b>, <b>Admin</b>, есть и <b>Create repo</b> на уровне проекта.</p></div>
+</div>
+
+<h3>Ежедневная работа</h3>
+<h4>Ветка из задачи Jira</h4>
+<p>В карточке задачи Jira в блоке Development есть кнопка Create branch. Bitbucket предложит имя с ключом задачи, например <code>feature/INV-1234-rounding</code>. Дальше <code>git fetch</code> и <code>git switch feature/INV-1234-rounding</code> у себя.</p>
+<h4>Pull request</h4>
+<ol class="steps">
+<li><div>После push откройте ссылку из терминала или Repository → Pull requests → Create pull request.</div></li>
+<li><div>Проверьте Source (ваша ветка) и Destination (куда вливать). Частая ошибка — PR в main вместо develop или release.</div></li>
+<li><div>Заголовок с ключом задачи, описание, ревьюеры. Обязательные ревьюеры (default reviewers) и владельцы кода из CODEOWNERS подставятся сами.</div></li>
+<li><div>Create. Ревьюеры получат уведомление, CI-сервер — сигнал на сборку.</div></li>
+</ol>
+<h4>Ревью: что есть только в Bitbucket</h4>
+<ul>
+<li><b>Задачи (tasks)</b> в PR: ревьюер превращает замечание в чекбокс, а правило слияния может требовать, чтобы все задачи были закрыты. Удобно для требований: «добавить граничный пример», «сверить с контрактом».</li>
+<li><b>Needs work</b> (Data Center) / <b>Request changes</b> (Cloud) — явный статус «нужны правки».</li>
+<li><b>Code Insights</b> (Data Center): отчёты сканеров качества и безопасности прямо в диффе PR.</li>
+<li><b>Suggestions</b> — предложенная правка строки, которую автор применяет кнопкой.</li>
+</ul>
+<h4>Условия слияния (merge checks)</h4>
+<p>Настраиваются в Repository settings (или на уровне проекта):</p>
+<table class="stack">
+<tr><th>Проверка</th><th>Что требует</th></tr>
+<tr><td>Minimum approvals</td><td>Не меньше N аппрувов</td></tr>
+<tr><td>Minimum successful builds</td><td>Зелёные сборки CI</td></tr>
+<tr><td>No incomplete tasks</td><td>Все задачи в PR закрыты</td></tr>
+<tr><td>No «needs work» status</td><td>Нет ревьюеров со статусом «нужны правки»</td></tr>
+<tr><td>Reset approvals on change</td><td>Новые коммиты сбрасывают аппрувы</td></tr>
+</table>
+<h4>Стратегии слияния</h4>
+<p>В Data Center администратор репозитория включает разрешённые стратегии: merge commit (<code>--no-ff</code>), fast-forward, fast-forward only, squash, squash fast-forward only, rebase and merge, rebase fast-forward only. В Cloud набор похожий: merge commit, squash, fast-forward и их варианты. Автор выбирает одну из разрешённых в окне Merge.</p>
+
+<h3>Защита веток</h3>
+<p>Data Center: Repository settings → Branch permissions. Cloud: Repository settings → Branch restrictions. Типовой набор для main:</p>
+<ul>
+<li><b>Prevent changes without a pull request</b> — только через PR;</li>
+<li><b>Prevent rewriting history</b> — запрет force push;</li>
+<li><b>Prevent deletion</b> — запрет удаления;</li>
+<li>исключения — для сервисной учётки CI или ведущего разработчика.</li>
+</ul>
+<p>Правило можно задать по шаблону (<code>release/*</code>) или по модели ветвления: в Data Center есть настройка Branching model, которая задаёт префиксы feature/bugfix/hotfix/release и ветку по умолчанию для новых PR.</p>
+
+<h3>Связь с Jira</h3>
+<ul>
+<li>Ключ задачи в имени ветки, коммите или заголовке PR — и Jira показывает ветки, коммиты, PR и статусы сборок в карточке задачи.</li>
+<li><b>Smart commits</b>: команды в сообщении коммита меняют задачу. Например, <code>INV-1234 #comment Описал округление #time 1h</code> добавит комментарий и спишет час. Работает, если администраторы включили интеграцию.</li>
+<li>Автоматизация Jira может переводить задачу в статус «На ревью», когда открыт PR, и в «Готово» — после слияния.</li>
+</ul>
+
+<h3>Доступ из git</h3>
+<table class="stack">
+<tr><th>Способ</th><th>Data Center</th><th>Cloud</th></tr>
+<tr><td>SSH</td><td>Профиль → SSH keys</td><td>Personal settings → SSH keys</td></tr>
+<tr><td>HTTPS</td><td>HTTP access token (Профиль → HTTP access tokens), можно ограничить правами read/write</td><td>API token (Personal settings → Atlassian account settings → Security). App passwords окончательно отключены летом 2026 года</td></tr>
+<tr><td>Для CI и скриптов</td><td>Access keys (SSH-ключи только на чтение или запись к репозиторию), токены проекта или репозитория</td><td>Access tokens репозитория, проекта или workspace</td></tr>
+</table>
+
+<h3>Pipelines (только Cloud)</h3>
+<pre><span class="c"># bitbucket-pipelines.yml — проверка Markdown в репозитории требований</span>
+image: node:24
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Lint docs
+          script:
+            - npx markdownlint-cli2 "docs/**/*.md"</pre>
+
+<h3>Полезное в интерфейсе</h3>
+<ul>
+<li>Сравнение веток и тегов: Repository → Compare (в Data Center — вкладка Compare).</li>
+<li>Blame и история файла — кнопки над содержимым файла.</li>
+<li>Правка файла в браузере: Edit → Commit — для мелких исправлений в документации без клонирования.</li>
+<li>Горячие клавиши: <code>?</code> показывает список.</li>
+<li>GUI-клиент SourceTree от той же Atlassian умеет авторизоваться в Bitbucket и показывать PR.</li>
+</ul>
+<div class="quiz" data-q="bitbucket"></div>
+</section>

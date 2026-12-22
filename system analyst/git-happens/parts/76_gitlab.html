@@ -1,0 +1,105 @@
+<section class="mod wide" id="gitlab" data-title="GitLab" data-group="Часть 4. Платформы" data-desc="Редакции, группы, роли, MR, защищённые ветки, CI/CD">
+<h2>GitLab</h2>
+<p class="lead">Платформа «всё в одном»: репозитории, merge request, мощный встроенный CI/CD, задачи, реестры пакетов и контейнеров. Есть облако gitlab.com и своя установка (self-managed). В России своя установка бесплатной редакции Community Edition — один из самых распространённых вариантов.</p>
+
+<h3>Редакции</h3>
+<table class="stack">
+<tr><th>Редакция</th><th>Что это</th><th>Чего не хватает</th></tr>
+<tr><td>Community Edition (CE)</td><td>Бесплатная, с открытым кодом, только своя установка</td><td>Нет многоуровневых правил аппрува, обязательных Code Owners, эпиков, ряда функций безопасности</td></tr>
+<tr><td>Premium</td><td>Платная: правила аппрувов, Code Owners, эпики, расширенный CI</td><td>Часть функций безопасности и соответствия требованиям</td></tr>
+<tr><td>Ultimate</td><td>Платная: всё, включая сканеры безопасности и управление уязвимостями</td><td>—</td></tr>
+</table>
+<p>Официально купить платную подписку GitLab для российской компании с 2022 года практически невозможно, поэтому внутри контура обычно стоит CE. Отсюда частый вопрос «почему у нас нет кнопки из документации»: в документации у каждой функции указан тариф (Free, Premium, Ultimate). Есть и управляемый вариант на российском облаке — Yandex Managed Service for GitLab.</p>
+
+<h3>Устройство: группы, подгруппы, проекты</h3>
+<div class="fig"><div class="cap">Группа, подгруппы, проекты</div><pre class="mermaid">
+flowchart TD
+  G["Группа: invest"] --> SG1["Подгруппа: analysis"]
+  G --> SG2["Подгруппа: backend"]
+  SG1 --> P1["Проект: brd-calculator"]
+  SG1 --> P2["Проект: api-specs"]
+  SG2 --> P3["Проект: rate-service"]
+  classDef g fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef sg fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef p fill:#f6f3f1,stroke:#bbb,color:#141110
+  class G g
+  class SG1,SG2 sg
+  class P1,P2,P3 p
+</pre><p class="how">Как читать: сверху вниз передаются права: дали на группу — получили во всех проектах ниже.</p></div>
+<p>Права, выданные на группу, наследуются подгруппами и проектами. Удобно повторить структуру организации: управление → группы → репозитории.</p>
+<h4>Роли</h4>
+<table class="stack">
+<tr><th>Роль</th><th>Может</th></tr>
+<tr><td>Guest</td><td>Видеть проект, создавать issues</td></tr>
+<tr><td>Planner</td><td>Управлять задачами и планированием без доступа к коду на запись</td></tr>
+<tr><td>Reporter</td><td>Читать код, клонировать, управлять issues</td></tr>
+<tr><td>Security Manager</td><td>Разбирать уязвимости и вести политики безопасности. Появилась в новых версиях, в вашей может не быть</td></tr>
+<tr><td>Developer</td><td>Пушить в незащищённые ветки, создавать MR, запускать пайплайны</td></tr>
+<tr><td>Maintainer</td><td>Сливать в защищённые ветки, настраивать проект, CI, защиту веток</td></tr>
+<tr><td>Owner</td><td>Всё, включая удаление и передачу проекта</td></tr>
+</table>
+
+<h3>Merge request</h3>
+<ul>
+<li>После push GitLab печатает ссылку «To create a merge request ...». Или: Code → Merge requests → New merge request.</li>
+<li><b>Draft</b> — черновик: слить нельзя, пока не снимете отметку.</li>
+<li><b>Reviewers</b> и <b>Assignee</b>: ревьюеры смотрят, ответственный доводит MR до слияния.</li>
+<li><b>Треды</b> (threads) в диффе: настройка «All threads must be resolved» не даст слить MR с открытыми обсуждениями.</li>
+<li><b>Suggestions</b> — предложенная правка, применяется кнопкой.</li>
+<li><b>Approve</b>: в CE одобрение не обязательно; правила вида «2 аппрува, один от архитектора» — на платных тарифах.</li>
+<li><b>Auto-merge</b> (ранее «Merge when pipeline succeeds»): сольётся сам, когда пайплайн станет зелёным.</li>
+<li>Опции при слиянии: Squash commits, Delete source branch.</li>
+<li>Метод слияния задаётся в настройках проекта: Merge commit, Merge commit with semi-linear history, Fast-forward merge.</li>
+<li>Слова <code>Closes #123</code> в описании закроют issue после слияния.</li>
+</ul>
+
+<h3>Защищённые ветки и теги</h3>
+<p>Settings → Repository → Protected branches. Для каждой ветки или шаблона (<code>release/*</code>) задаётся, кто может сливать (Allowed to merge) и кто может пушить (Allowed to push and merge): обычно «Maintainers» и «No one». Отдельно — разрешён ли force push. Защищённые теги (Protected tags) не дают создать или удалить тег версии кому попало.</p>
+
+<h3>GitLab CI/CD</h3>
+<p>Главная сила GitLab. Конвейер описывается в <code>.gitlab-ci.yml</code> в корне репозитория. Задачи (jobs) выполняют раннеры (runners) — машины, которые администраторы подключают к GitLab.</p>
+<div class="fig"><div class="cap">Конвейер GitLab</div><pre class="mermaid">
+flowchart LR
+  P["push / MR"] --> S1["stage: lint"] --> S2["stage: test"] --> S3["stage: build"] --> S4["stage: deploy<br/>(test-стенд)"] --> S5["stage: deploy<br/>(prod, вручную)"]
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  class P cmd
+  class S1,S2,S3,S4,S5 act
+</pre><p class="how">Как читать: слева направо, шаг за шагом. Последний ждёт человека: в рабочую систему сам не идёт.</p></div>
+<pre><span class="c"># .gitlab-ci.yml — проверка требований и спецификаций</span>
+stages: [lint]
+
+docs-lint:
+  stage: lint
+  image: node:24
+  script:
+    - npx markdownlint-cli2 "docs/**/*.md"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+openapi-validate:
+  stage: lint
+  image: node:24
+  script:
+    - npx @redocly/cli lint api/openapi.yaml</pre>
+<p>Статус пайплайна виден прямо в MR, логи задач — по клику. Build → Pipelines показывает историю запусков, Operate → Environments — что и куда выкачено.</p>
+
+<h3>Задачи и планирование</h3>
+<ul>
+<li><b>Issues</b> с метками (labels), вехами (milestones), весом и сроками.</li>
+<li><b>Boards</b> — канбан-доски по меткам.</li>
+<li><b>Epics</b> (Premium) — объединение задач на уровне группы.</li>
+<li><b>Wiki</b> проекта и группы, <b>Pages</b> — статический сайт из репозитория.</li>
+<li>Если в компании Jira, интеграция связывает ключи задач в коммитах и MR с карточками Jira.</li>
+</ul>
+
+<h3>Доступ и инструменты</h3>
+<ul>
+<li><b>SSH</b> — User settings → SSH Keys.</li>
+<li><b>HTTPS</b> — Personal access token со скоупами <code>read_repository</code> или <code>write_repository</code>. Для автоматизации — Project и Group access tokens, Deploy tokens и Deploy keys.</li>
+<li><b>Web IDE</b> — редактор в браузере: клавиша <code>.</code> на странице проекта.</li>
+<li><b>glab</b> — CLI для MR и задач: <code>glab mr create</code>, <code>glab mr checkout 42</code>.</li>
+<li>Push options позволяют создать MR прямо из терминала: <code>git push -o merge_request.create -o merge_request.target=main</code>.</li>
+</ul>
+<div class="quiz" data-q="gitlab"></div>
+</section>

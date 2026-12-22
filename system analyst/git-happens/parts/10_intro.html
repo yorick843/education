@@ -1,0 +1,77 @@
+<section class="mod wide" id="intro" data-title="Как устроен курс" data-group="Старт">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;background:var(--acc);color:#fff;border-radius:18px;overflow:hidden;min-height:380px}
+.hero .t{padding:34px 34px 28px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:800;margin:0 0 12px}
+.hero p{font-size:18px;max-width:46ch;margin:0 0 18px;color:#fff}
+.hero figure{margin:0;background:#141110;display:flex;flex-direction:column}
+.hero svg{width:100%;flex:1;min-height:0;display:block;background:#141110}
+.hero figcaption{align-self:flex-end;text-align:right;padding:0 26px 22px;color:#f3ece8;font-size:17px;font-style:italic;line-height:1.35}
+.hero figcaption span{display:block;font-style:normal;font-size:13px;color:#b8aca5;margin-top:2px}
+.hero .by{font-size:15px;line-height:1.4;margin:0 0 18px;padding-left:12px;border-left:3px solid #141110;color:#fff}.hero .by b{display:block;font-size:17px}
+.hero .go{align-self:flex-start;background:#141110;color:#fff;border:0;font-weight:600;padding:10px 20px}
+.hero .go{position:relative;overflow:hidden;isolation:isolate}
+.hero .go::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.08) 25%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 75%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:shine 4.2s cubic-bezier(.45,.05,.35,1) 1s infinite;pointer-events:none}
+@keyframes shine{0%{transform:translateX(-160%) skewX(-18deg)}40%,100%{transform:translateX(330%) skewX(-18deg)}}
+.hero .go:hover::after,.hero .go:focus-visible::after{animation-duration:1.4s}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{height:220px;flex:none}}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:10px 0 0}
+.mg{margin:22px 0}.mg h4{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-family:var(--hd);font-size:24px;margin:0 0 4px}.mg h4 span{font:500 14.5px "Golos Text",sans-serif;color:var(--mut)}
+.map a em{display:block;font-style:normal;font-weight:600;font-size:13.5px;color:var(--acc2);margin-top:6px}
+.map a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.map a:hover{border-color:var(--acc)}.map a b{display:block;font-family:var(--hd);font-size:22px;margin-bottom:2px}.map a span{font-size:14.5px;color:var(--mut)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.legend>div{font-size:14.5px}
+</style>
+<div class="hero">
+<div class="t">
+<h1>Git happens</h1>
+<p><b>git с нуля для аналитиков.</b> Курс для тех, кто никогда не открывал терминал, и для тех, кто хочет наконец понять, что происходит под капотом. С аналогиями, блок-схемами, тремя тренажёрами и разбором аварий.</p>
+<p class="by"><b>Автор: Игорь Козик</b>Руководитель управления бизнес и системного анализа, к.ф.-м.н.</p>
+<button class="go" onclick="location.hash='why'">Начать с идеологии →</button>
+</div>
+<figure><svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid meet" aria-label="Схематичное дерево коммитов git">
+<g fill="none" stroke-width="10" stroke-linecap="round">
+<path d="M-20 250 H620" stroke="#ff4a1c"/>
+<path d="M120 250 C170 250 170 130 220 130 H420 C470 130 470 250 520 250" stroke="#ffb199"/>
+<path d="M270 250 C320 250 320 330 370 330 H440" stroke="#7aa7ff"/>
+</g>
+<g stroke="#141110" stroke-width="5">
+<g fill="#ff4a1c"><circle cx="40" cy="250" r="17"/><circle cx="120" cy="250" r="17"/><circle cx="270" cy="250" r="17"/><circle cx="520" cy="250" r="22"/></g>
+<g fill="#ffb199"><circle cx="220" cy="130" r="17"/><circle cx="320" cy="130" r="17"/><circle cx="420" cy="130" r="17"/></g>
+<g fill="#7aa7ff"><circle cx="370" cy="330" r="17"/><circle cx="440" cy="330" r="17"/></g>
+</g>
+<g font-family="Golos Text,sans-serif" font-size="17" font-weight="600">
+<rect x="470" y="190" width="70" height="28" rx="14" fill="#ff4a1c"/><text x="505" y="209" fill="#fff" text-anchor="middle">main</text>
+<rect x="378" y="78" width="88" height="28" rx="14" fill="#ffb199"/><text x="422" y="97" fill="#141110" text-anchor="middle">feature</text>
+<rect x="400" y="355" width="84" height="28" rx="14" fill="#7aa7ff"/><text x="442" y="374" fill="#141110" text-anchor="middle">bugfix</text>
+<text x="545" y="292" fill="#fff" font-size="15">HEAD</text>
+</g>
+</svg>
+<figcaption>«Чики-брики и в дамки!»<span>— S.T.A.L.K.E.R.</span></figcaption></figure>
+</div>
+
+<h2 style="margin-top:34px">Карта курса</h2>
+<p class="lead">Части 1 и 2 — про сам git: он одинаков везде. Часть 3 — про работу вместе. Часть 4 разбирает сервисы, где хранят репозитории: Bitbucket, GitHub, GitLab и российские аналоги.</p>
+<p id="mapTotal" style="font-weight:600"></p>
+<div id="courseMap"></div>
+
+<div class="fun"><b>Почему «Git happens»</b>Название — переделка английской поговорки о том, что неприятности просто случаются. С git они действительно случаются у всех: конфликт, отклонённый push, коммит не в ту ветку. Хорошая новость курса в том, что почти всё закоммиченное можно вернуть, — этому посвящена вся часть 2.<small>Название придумал автор курса.</small></div>
+<h3>Кому что читать</h3>
+<table class="stack"><tr><th>Вы</th><th>Обязательно</th><th>Можно отложить</th></tr>
+<tr><td><b>Новичок</b></td><td>Часть 1 подряд, «Разбор аварий», «Командная работа», «Безопасное рабочее место»</td><td>«Версии, поиски и инструменты», «Модели ветвления»</td></tr>
+<tr><td><b>Уже работаете с git</b></td><td>«Как git думает», часть 2 целиком, тренажёр «Реши конфликт»</td><td>«Установка и настройка», «Базовые команды»</td></tr>
+<tr><td><b>Бизнес-аналитик</b></td><td>Часть 1, «Командная работа», «Git для аналитика», ваш сервис из части 4</td><td>«Отменить и переписать»: хватит модуля «Сложные последовательности»</td></tr>
+<tr><td><b>Руководитель группы</b></td><td>«Идеология и предпосылки», «Модели ветвления», «Командная работа», «Безопасное рабочее место»</td><td>Команды из части 2</td></tr></table>
+<div class="note"><b>Есть продолжение</b>Как перенести в git требования, согласовывать их и выпускать версиями — во втором курсе, «Git happens... Again». Этот курс к нему готовит.</div>
+<h3>Как читать</h3>
+<div class="legend">
+<div class="ana" style="margin:0"><div><b>Аналогия</b>Упрощение из жизни. Помечено, где аналогия перестаёт работать.</div></div>
+<div class="note" style="margin:0"><b>Заметка</b>Практический совет или уточнение.</div>
+<div class="deep" style="margin:0"><b>Глубже</b>Расширение для полного понимания. При первом чтении можно пропустить.</div>
+<div class="warn" style="margin:0"><b>Осторожно</b>Здесь теряют данные или ломают работу коллег.</div>
+</div>
+<p>Команды даны в первую очередь для командной строки, а для основных показано, где то же самое находится в VS Code и GUI-клиентах (SourceTree, GitHub Desktop, Fork). Командную строку стоит понять хотя бы на уровне чтения: все графические клиенты делают то же самое, просто кнопками, а все инструкции в интернете написаны командами.</p>
+<p>Термины даны парой: «ветка (branch)». Рядом указан рабочий жаргон: «запушить» = выполнить <code>git push</code>, «смержить» = выполнить слияние (merge), «заребейзить» = выполнить <code>git rebase</code>.</p>
+<p>Прогресс отмечается кнопкой внизу каждого модуля и хранится только в этом браузере. Между модулями можно переходить стрелками ← и → на клавиатуре. Время на карте — ориентировочное время изучения: прочитать, разобраться и проверить себя.</p>
+</section>

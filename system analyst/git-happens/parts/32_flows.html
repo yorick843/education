@@ -1,0 +1,194 @@
+<section class="mod wide" id="flows" data-title="Последовательности базовых команд" data-group="Часть 1. Основы" data-desc="Семь блок-схем ежедневной работы, форк и упражнение">
+<h2>Последовательности: в каком порядке что делать</h2>
+<p class="lead">Отдельные команды просты. Сложно понять, в каком порядке их применять. Ниже семь сценариев, которые покрывают ежедневную работу, — каждый в виде блок-схемы и готового набора команд.</p>
+<div class="fig" style="display:flex;flex-wrap:wrap;gap:14px;font-size:14.5px;align-items:center">
+<b style="margin:0">Легенда схем:</b>
+<span><span class="tag" style="background:#ff4a1c;color:#fff;border-color:#ff4a1c">git-команда</span></span>
+<span><span class="tag" style="background:#fff1ec;color:#141110;border-color:#ff4a1c">вопрос / развилка</span></span>
+<span><span class="tag" style="background:#f6f3f1;color:#141110">ваше действие</span></span>
+<span><span class="tag" style="background:#137a3e;color:#fff;border-color:#137a3e">результат</span></span>
+</div>
+<div class="note"><b>Правило номер один</b>Перед любым действием и после него — <code>git status</code>. Он покажет, на какой вы ветке, что изменено и что делать дальше: git часто прямо подсказывает следующую команду.</div>
+
+<h3>Сценарий 1. Начать работу с проектом</h3>
+<div class="fig"><div class="cap">С чего начать: проект есть или его ещё нет</div><pre class="mermaid">
+flowchart TD
+  S(["Нужно работать с проектом"]) --> Q1{"Репозиторий уже<br/>есть на сервере?"}
+  Q1 -- "Да" --> C1["git clone адрес"] --> C2["cd папка-проекта"] --> OK(["Готово: история и origin настроены"])
+  Q1 -- "Нет" --> A1["Создать пустой репо<br/>в веб-интерфейсе сервиса"] --> C3["git init -b main"] --> C4["git add .<br/>git commit -m 'Первый коммит'"] --> C5["git remote add origin адрес"] --> C6["git push -u origin main"] --> OK
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4,C5,C6 cmd
+  class Q1 q
+  class A1,S act
+  class OK fin
+</pre><p class="how">Как читать: сверху вниз. Вопрос один: лежит ли репозиторий на сервере. Чаще всего вы пойдёте по левой, короткой дороге.</p></div>
+<div class="note"><b>error: src refspec main does not match any</b>Так отвечает последний шаг, если ветка называется <code>master</code> или в ней ещё нет ни одного коммита. Посмотрите <code>git status</code>. Переименовать ветку: <code>git branch -m main</code>.</div>
+
+<h3>Сценарий 2. Ежедневный цикл работы над задачей</h3>
+<p>Основной сценарий. Для каждой задачи — своя ветка от свежего main.</p>
+<div class="fig"><div class="cap">Задача от первой правки до слияния</div><pre class="mermaid">
+flowchart TD
+  S(["Взял задачу INV-1234"]) --> C1["git switch main"] --> C2["git pull"] --> C3["git switch -c feature/INV-1234-rounding"]
+  C3 --> A1["Правлю файлы"] --> C4["git status<br/>git diff"] --> C5["git add файлы"] --> C6["git commit -m 'INV-1234: ...'"]
+  C6 --> Q1{"Задача закончена?"}
+  Q1 -- "Нет, продолжаю" --> A1
+  Q1 -- "Да" --> C7["git push -u origin feature/INV-1234-rounding"] --> A2["Создать pull request<br/>в веб-интерфейсе"] --> Q2{"Ревьюеры просят правки?"}
+  Q2 -- "Да" --> A1
+  Q2 -- "Нет, аппрув" --> OK(["Слияние в main на сервере"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4,C5,C6,C7 cmd
+  class Q1,Q2 q
+  class A1,A2,S act
+  class OK fin
+</pre><p class="how">Как читать: два круга. Верхний вы проходите сами: правка, проверка, коммит. Нижний начинается, когда ревьюер попросил изменить.</p></div>
+<pre>git switch main
+git pull
+git switch -c feature/INV-1234-rounding
+<span class="c"># ...правки...</span>
+git status
+git add docs/brd-calculator.md
+git commit -m "INV-1234: описать правило округления ставки"
+<span class="c"># ...ещё правки и коммиты...</span>
+git push -u origin feature/INV-1234-rounding
+<span class="c"># дальше — pull request в веб-интерфейсе</span></pre>
+<div class="note"><b>Правки после ревью</b>Делаются в той же ветке: новый коммит и <code>git push</code>. Pull request обновится сам — создавать новый не нужно.</div>
+
+<h3>Сценарий 3. Отправить изменения, когда сервер ушёл вперёд</h3>
+<p>Частая ситуация: вы делаете <code>git push</code>, а сервер отвечает «rejected». Это значит, что коллега уже отправил в эту ветку свои коммиты, и ваш push затёр бы их. Git не даёт этого сделать.</p>
+<div class="fig"><div class="cap">Сервер отказал: что дальше</div><pre class="mermaid">
+flowchart TD
+  S["git push"] --> Q1{"Принят?"}
+  Q1 -- "Да" --> OK(["Готово"])
+  Q1 -- "rejected: non-fast-forward" --> Q2{"Как объединять?"}
+  Q2 -- "слиянием" --> C1["git pull"]
+  Q2 -- "переносом поверх" --> C2["git pull --rebase"]
+  C1 --> Q3{"Конфликт?"}
+  C2 --> Q3
+  Q3 -- "Нет" --> S
+  Q3 -- "Да" --> A1["Разрешить конфликт<br/>(сценарий 4)"] --> S
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class S,C1,C2 cmd
+  class Q1,Q2,Q3 q
+  class A1 act
+  class OK fin
+</pre><p class="how">Как читать: начните с git push вверху. После любого пути вы возвращаетесь к нему же: отказ — не конец, а поворот.</p></div>
+<div class="warn"><b>Не отвечайте на rejected командой push --force</b>Принудительный push перезапишет ветку на сервере вашей версией, и коммиты коллеги исчезнут. Правильно — забрать их и объединить со своими.</div>
+<div class="vs">
+<div class="card"><h4>git pull (слияние)</h4><p>Появится коммит слияния «Merge branch 'main' of ...». Безопасно и честно отражает, как шла работа, но история становится «ёлкой».</p></div>
+<div class="card"><h4>git pull --rebase</h4><p>Ваши локальные коммиты переставляются поверх серверных — история линейная. Безопасно, пока эти коммиты ещё не были запушены.</p></div>
+</div>
+<p>Поведение по умолчанию задают так: <code>git config --global pull.rebase true</code> (переносить поверх) или <code>false</code> (сливать). Выбирайте, как принято в команде. Если не задать ничего, современный git при расхождении веток остановится с сообщением <code>fatal: Need to specify how to reconcile divergent branches</code> и попросит выбрать — разовый выбор делается флагом: <code>git pull --rebase</code> или <code>git pull --no-rebase</code>.</p>
+
+<h3>Сценарий 4. Разрешить конфликт слияния</h3>
+<div class="fig"><div class="cap">Конфликт по шагам</div><pre class="mermaid">
+flowchart TD
+  S["git merge / git pull"] --> M["CONFLICT в файле"] --> C1["git status<br/>какие файлы в конфликте"]
+  C1 --> A1["Открыть файл, найти<br/>маркеры конфликта"] --> A2["Оставить правильный текст,<br/>удалить маркеры"] --> C2["git add файл"]
+  C2 --> Q1{"Ещё есть файлы<br/>в конфликте?"}
+  Q1 -- "Да" --> A1
+  Q1 -- "Нет" --> C3["git commit<br/>(для rebase: git rebase --continue)"] --> OK(["Слияние завершено"])
+  M -.-> Q2{"Запутались?"}
+  Q2 -.-> C4["git merge --abort<br/>(для rebase: git rebase --abort)"] -.-> B(["Всё как до слияния"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class S,C1,C2,C3,C4 cmd
+  class Q1,Q2 q
+  class A1,A2,M act
+  class OK,B fin
+</pre><p class="how">Как читать: сплошные стрелки — решаем, пунктир — выход, если запутались. Выход есть на каждом шаге.</p></div>
+<div class="note"><b>Кнопка «отмена»</b><code>git merge --abort</code> возвращает всё к состоянию до начала слияния. Запутаться в конфликте не страшно: всегда можно откатиться и начать заново, например позвав автора второй правки.</div>
+
+<h3>Сценарий 5. Задача влита — прибраться</h3>
+<div class="fig"><div class="cap">Уборка после слияния</div><pre class="mermaid">
+flowchart LR
+  S(["Pull request влит<br/>на сервере"]) --> C1["git switch main"] --> C2["git pull"] --> C3["git branch -d feature/INV-1234-rounding"] --> C4["git fetch --prune"] --> OK(["Чисто, можно брать<br/>следующую задачу"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4 cmd
+  class S act
+  class OK fin
+</pre><p class="how">Как читать: слева направо, четыре команды подряд. Порядок важен: сначала перейти в main, потом удалять ветку.</p></div>
+<p><code>-d</code> удалит ветку, только если её изменения уже влиты, — это защита от потерь. Если git отказывается, а вы уверены, что ветка не нужна, используйте <code>-D</code>. Такое бывает, если на сервере слили через squash: коммиты в main другие, и git не узнаёт в них свои.</p>
+
+<h3>Сценарий 6. Посмотреть чужую ветку или pull request у себя</h3>
+<p>Ревью в браузере удобно для текста, но иногда нужно открыть ветку коллеги у себя: посмотреть, как BRD выглядит целиком в превью, собрать документацию, прогнать спецификацию через валидатор.</p>
+<div class="fig"><div class="cap">Посмотреть чужое и не потерять своё</div><pre class="mermaid">
+flowchart TD
+  S(["Нужно посмотреть<br/>feature/INV-1301 коллеги"]) --> Q0{"Есть незакоммиченные<br/>правки?"}
+  Q0 -- "Да" --> C0["git stash push -u<br/>или git worktree add"] --> C1
+  Q0 -- "Нет" --> C1["git fetch"]
+  C1 --> C2["git switch feature/INV-1301<br/>создастся локальная копия origin/..."] --> A1["Смотрю, проверяю,<br/>комментирую в PR"]
+  A1 --> Q1{"Хочу предложить правку?"}
+  Q1 -- "Да, по договорённости" --> C3["commit + git push<br/>в ту же ветку"]
+  Q1 -- "Нет" --> C4["git switch -<br/>вернуться на свою ветку"]
+  C3 --> C4 --> OK(["Своя работа не задета"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C0,C1,C2,C3,C4 cmd
+  class Q0,Q1 q
+  class S,A1 act
+  class OK fin
+</pre><p class="how">Как читать: первый вопрос — про ваши незаконченные правки. Пока они не спрятаны, никуда не переключаемся.</p></div>
+<p><code>git switch -</code> возвращает на предыдущую ветку — как кнопка «назад». Пушить в чужую ветку стоит только по договорённости с её автором.</p>
+
+<h3>Сценарий 7. Работа через форк</h3>
+<p>Так вносят изменения в репозиторий, куда у вас нет права записи: open source, репозиторий другой команды или подрядчика.</p>
+<div class="fig"><div class="cap">Правка в чужой проект через копию</div><pre class="mermaid">
+flowchart TD
+  A1["Fork в веб-интерфейсе:<br/>копия репозитория у вас"] --> C1["git clone адрес-своего-форка"] --> C2["git remote add upstream<br/>адрес-оригинала"]
+  C2 --> C3["git switch -c fix/typo"] --> A2["Правки, commit"] --> C4["git push -u origin fix/typo"] --> A3["PR: из своего форка<br/>в оригинал"]
+  A3 --> Q1{"Оригинал ушёл вперёд?"}
+  Q1 -- "Да" --> C5["git fetch upstream<br/>git rebase upstream/main<br/>git push --force-with-lease"] --> A3
+  Q1 -- "Нет" --> OK(["Владельцы оригинала<br/>сливают PR"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4,C5 cmd
+  class Q1 q
+  class A1,A2,A3 act
+  class OK fin
+</pre><p class="how">Как читать: серые блоки делаются в браузере, оранжевые — в терминале. Круг справа повторяется, пока владельцы не ответят.</p></div>
+<p>Здесь два удалённых репозитория: <code>origin</code> — ваш форк, куда вы пушите, и <code>upstream</code> — оригинал, откуда вы забираете свежие изменения.</p>
+
+<h3>Упражнение: пройти все сценарии на учебном репозитории</h3>
+<p>Займёт 15 минут. Нужен только git, сервер не обязателен. На Windows работайте в Git Bash: старый PowerShell сохранит файл в другой кодировке, и git примет его за картинку, а не за текст.</p>
+<ol class="steps">
+<li><div>Создайте учебный репозиторий и первый коммит.<pre>mkdir git-practice && cd git-practice
+git init -b main
+echo "# Учебный BRD" > brd.md
+git add brd.md
+git commit -m "Создать BRD"</pre></div></li>
+<li><div>Сделайте ветку и коммит в ней.<pre>git switch -c feature/rounding
+echo "Ставка округляется до 2 знаков в меньшую сторону." >> brd.md
+git commit -am "Описать округление"
+git log --oneline --graph --all</pre><small><code>-am</code> = add всех уже отслеживаемых файлов + commit. Новые файлы так не добавятся.</small></div></li>
+<li><div>Вернитесь в main и измените ту же строку иначе — подготовьте конфликт.<pre>git switch main
+echo "Ставка округляется по банковским правилам." >> brd.md
+git commit -am "Округление по банковским правилам"</pre></div></li>
+<li><div>Влейте ветку и разрешите конфликт.<pre>git merge feature/rounding
+git status                  <span class="c"># увидите both modified: brd.md</span>
+<span class="c"># откройте brd.md, оставьте нужную строку, удалите маркеры</span>
+git add brd.md
+git commit -m "Слить правило округления"
+git log --oneline --graph --all</pre></div></li>
+<li><div>Приберитесь.<pre>git branch -d feature/rounding
+git branch</pre></div></li>
+</ol>
+<p>То же самое без установки можно повторить в <a href="#sim">тренажёре</a>.</p>
+<div class="quiz" data-q="flows"></div>
+</section>

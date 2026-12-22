@@ -1,0 +1,109 @@
+<section class="mod wide" id="basics" data-title="Базовые команды" data-group="Часть 1. Основы" data-desc="Около двадцати команд на каждый день, merge и конфликты">
+<h2>Базовые команды</h2>
+<p class="lead">Около двадцати команд покрывают 90% ежедневной работы. Они сгруппированы по задачам. На каждой карточке — что делает команда, пример и где то же самое находится в VS Code и GUI-клиентах.</p>
+<div class="note"><b>Как читать примеры</b>Текст после <code>#</code> — комментарий, его не вводят. Слова в угловых скобках, например <code>&lt;ветка&gt;</code>, заменяют своими значениями, без скобок.</div>
+
+<h3>Начать работу</h3>
+<div class="cards">
+<div class="card"><h4>git clone &lt;адрес&gt;</h4><p>Скачать репозиторий с сервера: все файлы и всю историю. Делается один раз на проект. Сразу настраивает remote с именем <code>origin</code>.</p><div class="ex">git clone git@bitbucket.company.ru:inv/brd.git</div><div class="gui">VS Code: Clone Repository · SourceTree: Clone · GitHub Desktop: File → Clone</div></div>
+<div class="card"><h4>git init</h4><p>Превратить текущую папку в репозиторий: создаётся пустая папка <code>.git</code>. Нужно, когда проекта ещё нет на сервере.</p><div class="ex">cd ~/projects/new-brd
+git init</div><div class="gui">VS Code: Initialize Repository</div></div>
+</div>
+
+<h3>Посмотреть, что происходит</h3>
+<div class="cards">
+<div class="card"><h4>git status</h4><p>Самая важная команда. Показывает текущую ветку, что изменено, что в индексе, насколько вы отстали от сервера или опередили его. Запускайте перед любым действием.</p><div class="ex">git status
+git status -s   # кратко</div><div class="gui">VS Code: панель Source Control · GUI: вкладка изменений</div></div>
+<div class="card"><h4>git log</h4><p>История коммитов. Удобные варианты: компактно, с графом веток, по файлу, по автору.</p><div class="ex">git log --oneline --graph --all
+git log -p -- docs/brd.md
+git log --author="Игорь" --since="2 weeks"</div><div class="gui">VS Code: Timeline, GitLens · SourceTree: дерево History</div></div>
+<div class="card"><h4>git diff</h4><p>Что именно изменилось, построчно. Без аргументов — изменения, ещё не добавленные в индекс. С <code>--staged</code> — то, что уже в индексе и войдёт в коммит.</p><div class="ex">git diff
+git diff --staged
+git diff main..feature</div><div class="gui">VS Code: клик по файлу в Source Control открывает сравнение</div></div>
+<div class="card"><h4>git show &lt;коммит&gt;</h4><p>Показать один коммит: автор, сообщение и все изменения.</p><div class="ex">git show a1f3c90
+git show HEAD~1   # предыдущий</div><div class="gui">GUI: клик по коммиту в истории</div></div>
+</div>
+
+<h3>Сохранить изменения</h3>
+<div class="cards">
+<div class="card"><h4>git add &lt;файлы&gt;</h4><p>Положить изменения в индекс, то есть отобрать их в следующий коммит. Можно добавлять отдельные куски файла.</p><div class="ex">git add docs/brd.md
+git add .         # всё в текущей папке
+git add -p        # по кускам, с вопросами</div><div class="gui">VS Code: «+» у файла · GUI: Stage</div></div>
+<div class="card"><h4>git commit -m "сообщение"</h4><p>Зафиксировать содержимое индекса как новый коммит в текущей ветке. Сообщение отвечает на вопрос «что и зачем».</p><div class="ex">git commit -m "INV-1234: описать округление ставки"</div><div class="gui">VS Code: поле сообщения и кнопка Commit</div></div>
+<div class="card"><h4>git restore &lt;файл&gt;</h4><p>Отменить несохранённые правки файла: вернуть его к версии из индекса или последнего коммита. <b>Правки пропадут безвозвратно.</b></p><div class="ex">git restore docs/brd.md
+git restore --staged docs/brd.md  # убрать из индекса, правки остаются</div><div class="gui">VS Code: стрелка «Discard Changes» · GUI: Discard</div></div>
+<div class="card"><h4>git rm / git mv</h4><p>Удалить или переименовать файл так, чтобы git сразу это учёл. Если удалить или переименовать файл обычным способом, git тоже поймёт, но после <code>git add</code>.</p><div class="ex">git rm old.md
+git mv brd.md brd-calculator.md</div><div class="gui">Обычно просто удаляют или переименовывают в редакторе</div></div>
+</div>
+
+<h3>Ветки</h3>
+<div class="cards">
+<div class="card"><h4>git branch</h4><p>Список веток, создание и удаление. Создание не переключает на новую ветку.</p><div class="ex">git branch            # локальные
+git branch -a         # и серверные
+git branch feature/rounding
+git branch -d feature/rounding</div><div class="gui">VS Code: имя ветки в строке состояния внизу слева</div></div>
+<div class="card"><h4>git switch &lt;ветка&gt;</h4><p>Переключиться на ветку: файлы в рабочей папке станут такими, как в этой ветке. С <code>-c</code> — создать ветку и сразу переключиться.</p><div class="ex">git switch main
+git switch -c feature/rounding</div><div class="gui">VS Code: клик по имени ветки · GUI: двойной клик по ветке</div></div>
+<div class="card"><h4>git checkout</h4><p>Старая универсальная команда: переключает ветки, восстанавливает файлы, переходит на коммит. С 2019 года её разделили на <code>switch</code> и <code>restore</code>, но в инструкциях она встречается постоянно.</p><div class="ex">git checkout main          # = git switch main
+git checkout -b feature/x  # = git switch -c feature/x
+git checkout -- file.md    # = git restore file.md</div><div class="gui">GUI: Checkout</div></div>
+<div class="card"><h4>git merge &lt;ветка&gt;</h4><p>Влить указанную ветку в текущую. Если обе ветки менялись — создаётся коммит слияния с двумя родителями. Если менялась только вливаемая — указатель просто сдвигается вперёд (fast-forward).</p><div class="ex">git switch main
+git merge feature/rounding</div><div class="gui">GUI: правый клик по ветке → Merge into current</div></div>
+</div>
+
+<h3>Обмен с сервером</h3>
+<div class="cards">
+<div class="card"><h4>git remote</h4><p>Список удалённых репозиториев и их адреса. Обычно он один — <code>origin</code>.</p><div class="ex">git remote -v
+git remote add origin &lt;адрес&gt;</div><div class="gui">GUI: Settings → Remotes</div></div>
+<div class="card"><h4>git fetch</h4><p>Забрать с сервера новые коммиты и обновить <code>origin/*</code>. <b>Ваши ветки и файлы не трогает</b> — безопасно в любой момент.</p><div class="ex">git fetch
+git fetch --prune   # убрать удалённые на сервере ветки</div><div class="gui">VS Code: Fetch · GUI: Fetch</div></div>
+<div class="card"><h4>git pull</h4><p>Это <code>fetch</code> и сразу слияние <code>origin/&lt;ветка&gt;</code> в текущую ветку. С <code>--rebase</code> вместо слияния ваши коммиты переставляются поверх серверных.</p><div class="ex">git pull
+git pull --rebase</div><div class="gui">VS Code: Pull / Sync · GUI: Pull</div></div>
+<div class="card"><h4>git push</h4><p>Отправить коммиты текущей ветки на сервер. В первый раз для новой ветки нужен <code>-u</code>, чтобы связать её с серверной.</p><div class="ex">git push -u origin feature/rounding
+git push</div><div class="gui">VS Code: Publish Branch / Sync · GUI: Push</div></div>
+</div>
+
+<h3>Как работает merge: два случая</h3>
+<div class="vs">
+<div class="fig"><div class="cap">Fast-forward: в main ничего не появилось</div>
+<pre class="mermaid">
+gitGraph
+  commit id: "A"
+  commit id: "B"
+  branch feature
+  commit id: "C"
+  commit id: "D"
+  checkout main
+  merge feature
+</pre>
+<p style="font-size:14.5px">Main просто сдвигается на D, нового коммита не нужно. Mermaid рисует здесь кружок слияния для наглядности, хотя на деле при fast-forward история линейна: A–B–C–D. Чтобы слияние было видно в истории всегда, используют <code>git merge --no-ff</code>.</p><p class="how">Как читать: кружок — коммит, линия — ветка. В main после B ничего не случилось, поэтому сводить нечего.</p></div>
+<div class="fig"><div class="cap">Трёхстороннее слияние: обе ветки ушли вперёд</div>
+<pre class="mermaid">
+gitGraph
+  commit id: "A"
+  commit id: "B"
+  branch feature
+  commit id: "C"
+  checkout main
+  commit id: "E"
+  checkout feature
+  commit id: "D"
+  checkout main
+  merge feature id: "M"
+</pre>
+<p style="font-size:14.5px">Git берёт общего предка B, версию main (E) и версию feature (D) и сводит их в коммит слияния M с двумя родителями. Если одни и те же строки поменяли в обеих ветках, возникает конфликт: решать будет человек.</p><p class="how">Как читать: обе линии ушли от B. В M они сходятся: у него два родителя, D и E.</p></div>
+</div>
+
+<h3>Что такое конфликт</h3>
+<p>Конфликт — не ошибка, а вопрос git к вам: «в одном и том же месте две разные правки, какую оставить?». Git помечает такое место в файле маркерами:</p>
+<pre>Ставка округляется
+<span class="k">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+до двух знаков после запятой по правилам банковского округления.
+<span class="k">=======</span>
+до двух знаков после запятой в меньшую сторону.
+<span class="k">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/rounding</span></pre>
+<p>Между <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> и <code>=======</code> — ваша версия (текущая ветка), между <code>=======</code> и <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> — вливаемая. Нужно оставить правильный текст (одну версию, обе или новую), удалить маркеры, затем выполнить <code>git add</code> и <code>git commit</code>. Последовательность шагов — в следующем модуле. VS Code показывает над конфликтом кнопки «Accept Current», «Accept Incoming», «Accept Both» и умеет открывать трёхпанельный редактор слияния.</p>
+<div class="ana"><div><b>Аналогия</b>Двое редакторов правили один абзац в распечатках. Git сам сводит правки в разных абзацах, а если правки пересеклись, кладёт обе распечатки перед главредом и ждёт решения.
+<small>Важно: git сравнивает строки, а не смысл. Две правки в разных строках сольются без конфликта, даже если по смыслу противоречат друг другу. Поэтому ревью после слияния всё равно нужно.</small></div></div>
+<div class="quiz" data-q="basics"></div>
+</section>

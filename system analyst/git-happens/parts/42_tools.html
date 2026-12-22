@@ -1,0 +1,64 @@
+<section class="mod wide" id="tools" data-title="Версии, поиски и инструменты" data-group="Часть 2. Когда всё сложнее" data-desc="tag, blame, log -S, bisect, worktree, хуки, подписи, большие репозитории">
+<h2>Версии, поиски и инструменты</h2>
+<p class="lead">«Когда из BRD пропало требование про лимит и кто его убрал?» Без git это вопрос к коллективной памяти отдела. С git — одна команда и полминуты.</p>
+<h3>Расследовать</h3>
+<div class="cards">
+<div class="card"><h4>git blame файл</h4><p>Для каждой строки показывает, кто и в каком коммите её последний раз менял. Не для поиска виноватых, а чтобы найти контекст и задачу.</p><div class="ex">git blame -L 40,60 docs/brd.md</div><div class="gui">VS Code: GitLens показывает автора прямо в строке</div></div>
+<div class="card"><h4>git log -S "текст"</h4><p>Найти коммиты, где фраза появилась или исчезла. Отвечает на вопрос «когда из BRD пропало требование про лимит?».</p><div class="ex">git log -S "лимит 600 000" --oneline</div></div>
+<div class="card"><h4>git bisect</h4><p>Двоичный поиск коммита, который всё сломал. Вы отмечаете «хорошо» или «плохо», git каждый раз делит диапазон пополам.</p><div class="ex">git bisect start
+git bisect bad
+git bisect good v1.3.0
+# ...отвечаете good/bad...
+git bisect reset</div></div>
+<div class="card"><h4>git clean ⚠</h4><p>Удалить неотслеживаемые файлы из рабочей папки. Сначала всегда запускайте с <code>-n</code>: покажет, что будет удалено.</p><div class="ex">git clean -n
+git clean -fd</div></div>
+</div>
+
+<h3>Отметить версию: tag</h3>
+<p>Тег — неподвижная метка на коммите, обычно номер версии. В отличие от ветки, тег не двигается при новых коммитах.</p>
+<pre>git tag -a v1.4.0 -m "Релиз 1.4.0: калькулятор ставки"   <span class="c"># аннотированный: автор, дата, сообщение</span>
+git tag v1.4.0-rc1                                      <span class="c"># лёгкий: просто метка</span>
+git push origin v1.4.0                                  <span class="c"># теги не уходят на сервер обычным push</span>
+git push origin --tags                                  <span class="c"># все теги сразу</span></pre>
+<p>Номер версии обычно ведут по семантическому версионированию (SemVer): <code>MAJOR.MINOR.PATCH</code>. MAJOR растёт при несовместимых изменениях (например, в контракте API), MINOR — при новых совместимых возможностях, PATCH — при исправлениях.</p>
+
+<h3>Инструменты на потом</h3>
+<p>В первый месяц они не понадобятся. Пролистайте, запомните, что такое бывает, и вернитесь, когда заболит.</p>
+<div class="cards">
+<div class="card"><h4>commit --fixup + autosquash</h4><p>Нашли ошибку в коммите, сделанном три коммита назад? Сделайте исправляющий коммит с пометкой, к какому коммиту он относится, — при интерактивном rebase git сам поставит его на место и склеит.</p><div class="ex">git commit --fixup a1f3c90
+git rebase -i --autosquash origin/main</div></div>
+<div class="card"><h4>git worktree</h4><p>Вторая рабочая папка того же репозитория на другой ветке. Можно ревьюить чужую ветку, не трогая свою незаконченную работу и не прибегая к stash.</p><div class="ex">git worktree add ../review feature/x
+git worktree remove ../review</div></div>
+<div class="card"><h4>git rerere</h4><p>«Reuse recorded resolution»: git запоминает, как вы разрешили конфликт, и при повторении того же конфликта (частый случай при rebase) применяет решение сам.</p><div class="ex">git config --global rerere.enabled true</div></div>
+<div class="card"><h4>git grep</h4><p>Быстрый поиск по файлам репозитория — в том числе в любой версии из прошлого.</p><div class="ex">git grep "лимит" 
+git grep "лимит" v1.3.0 -- docs/</div></div>
+<div class="card"><h4>git restore --source</h4><p>Достать файл из любого коммита, ветки или тега, не переключаясь на них.</p><div class="ex">git restore --source v1.3.0 docs/brd.md
+git show v1.3.0:docs/brd.md</div></div>
+<div class="card"><h4>Алиасы</h4><p>Свои короткие команды.</p><div class="ex">git config --global alias.st status
+git config --global alias.lg "log --oneline --graph --all"
+git lg</div></div>
+</div>
+
+<h4>Хуки: проверки до коммита</h4>
+<p>Хуки (hooks) — скрипты, которые git запускает в определённые моменты: перед коммитом (<code>pre-commit</code>), при составлении сообщения (<code>commit-msg</code>), перед push (<code>pre-push</code>). Типичные применения: проверить, что в сообщении есть ключ задачи Jira; не дать закоммитить файл с паролем; прогнать линтер Markdown. Хуки лежат в <code>.git/hooks</code> и сами по себе не передаются через репозиторий, поэтому команды используют инструменты вроде фреймворка pre-commit с конфигурацией в репозитории. Серверные хуки и правила Bitbucket, GitHub, GitLab — второй рубеж, который нельзя обойти локально.</p>
+
+<h4>Подписанные коммиты</h4>
+<p>Имя и почту в коммите можно написать любые: git их не проверяет. Подпись коммита ключом GPG или SSH доказывает, что коммит сделал владелец ключа. Сервисы показывают такие коммиты с отметкой Verified, а правила защиты веток могут требовать подписи.</p>
+<pre>git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true</pre>
+
+<h4>Большие репозитории и большие файлы</h4>
+<table class="stack">
+<tr><th>Механизм</th><th>Что решает</th><th>Команда</th></tr>
+<tr><td>Shallow clone</td><td>Скачать только последние коммиты, без всей истории (CI, быстрый просмотр)</td><td><code>git clone --depth 1 адрес</code></td></tr>
+<tr><td>Partial clone</td><td>Скачать историю, а содержимое файлов — по мере надобности</td><td><code>git clone --filter=blob:none адрес</code></td></tr>
+<tr><td>Sparse checkout</td><td>Держать в рабочей папке только нужные каталоги огромного репозитория</td><td><code>git sparse-checkout set docs api</code></td></tr>
+<tr><td>Git LFS</td><td>Хранить большие бинарные файлы отдельно: в репозитории остаётся только ссылка</td><td><code>git lfs track "*.pdf"</code></td></tr>
+<tr><td>Submodule</td><td>Подключить другой репозиторий как папку по фиксированному коммиту</td><td><code>git submodule add адрес libs/x</code></td></tr>
+</table>
+<div class="warn"><b>Submodule — с осторожностью</b>Подмодули фиксируют конкретный коммит чужого репозитория, и о них постоянно забывают: клонировать нужно с <code>--recurse-submodules</code>, обновлять отдельно. Для общих спецификаций часто проще публиковать их как пакет или копировать по тегу через CI.</div>
+<div class="fun"><b>Самый большой репозиторий на планете</b>В 2017 году Microsoft перевела разработку Windows на git. Кодовая база — около 3,5 млн файлов, примерно 300 ГБ в репозитории и около 4000 инженеров. Обычный git такое не тянул: клонирование занимало больше 12 часов, а <code>git status</code> мог идти минутами. Microsoft написала виртуальную файловую систему GVFS, которая скачивает файл, только когда его открывают, и внесла доработки в сам git. Идеи оттуда вошли в обычный git: partial clone и sparse checkout из таблицы выше — их прямые родственники.<small>Источники: блог Брайана Харри, «The largest Git repo on the planet», 24.05.2017; InfoQ, 2017.</small></div>
+<div class="ana"><div><b>Аналогия</b>Ящик с инструментами. Отвёртку берут каждый день, а водопроводный ключ раз в год, зато в тот день без него никак.<small>Где аналогия хромает: ключ сам ничего не меняет. <code>git clean</code> и подмодули меняют, поэтому сначала читайте, потом берите.</small></div></div>
+<div class="quiz" data-q="tools"></div>
+</section>

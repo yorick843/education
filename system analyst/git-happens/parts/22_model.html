@@ -1,0 +1,259 @@
+<section class="mod" id="model" data-title="Как git думает" data-group="Часть 1. Основы" data-desc="Три зоны, коммит, ветка-указатель, HEAD, origin/main + виджет">
+<style>
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.zone{border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:170px}
+.zone h4{margin:0 0 8px;font-size:15px}.zone h4 small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.chip{display:flex;justify-content:space-between;gap:6px;align-items:center;font:13px var(--mono);padding:6px 8px;border-radius:8px;margin:5px 0;background:var(--panel);border:1px solid var(--line);animation:pop .35s ease}
+.chip.m{border-color:var(--warn)}.chip.s{border-color:var(--ok)}.chip.c{border-color:var(--acc)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.zfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0}
+.zf{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.zf b{font-family:var(--mono);font-size:14px}.zf .st{font-size:12.5px;color:var(--mut);margin-left:6px}
+.zf .bt{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.zf button{min-height:34px;padding:3px 9px;font-size:13px;font-family:var(--mono)}
+.zout{background:#000;color:#d4d4d4;font:13px/1.55 var(--mono);border-radius:10px;padding:12px 14px;white-space:pre-wrap;min-height:120px;max-height:340px;overflow-y:auto;margin-top:10px}
+.zout .pu{color:#4ec94e}.zout .ps{color:#c678dd}.zout .pp{color:#e5c07b}.zout .pb{color:#56b6c2}.zout .cm{color:#fff}
+.zout .gs{color:#4ec94e}.zout .ms{color:#ff5f56}.zout .hn{color:#8a8a8a}.zout .nt{color:#8a8a8a;font-style:italic}
+.cc2{border:1.5px solid var(--acc);border-radius:9px;padding:7px 9px;margin:6px 0;background:var(--bg);font-size:13px;animation:pop .35s ease}
+.cc2 .h{font:600 13px var(--mono);color:var(--acc2)}.cc2 .l{color:var(--mut);font-size:11.5px;margin-right:4px}.cc2 .m{margin:2px 0}.cc2 .f{font:12px var(--mono);color:var(--mut)}
+@media(max-width:620px){.zones{grid-template-columns:1fr}}
+</style>
+<h2>Как git думает</h2>
+<p class="lead">Почти все трудности с git возникают из неверной картинки в голове. В этом модуле пять понятий: репозиторий, три зоны, коммит, ветка-указатель с HEAD и удалённый репозиторий. Поймёте их — команды станут очевидными.</p>
+
+<h3>Репозиторий — это папка с памятью</h3>
+<p>Репозиторий (repository, «репо») — обычная папка проекта, внутри которой есть скрытая папка <code>.git</code>. В ней git хранит всю историю, ветки и настройки. Удалите <code>.git</code> — и останется обычная папка с файлами без всякой истории.</p>
+
+<h3>Три зоны и четвёртая — сервер</h3>
+<style>
+.cm{position:relative;min-width:700px;margin:6px 0 4px}
+.cm .cols,.cm .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cm .cols{position:absolute;inset:0}
+.cm .cols div{border-radius:12px;background:var(--panel);border:1px dashed var(--line)}
+.cm .hdr{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cm .hdr div{padding:12px 12px 8px;font-size:14px;line-height:1.35}
+.cm .hdr b{display:block;font-size:16px;margin-bottom:2px}.cm .hdr span{color:var(--mut)}
+.cm .row{position:relative;padding:5px 0}
+.cm .ar{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border-radius:8px;font-size:13.5px;line-height:1.25;color:#fff;background:var(--acc);margin:0 6px}
+.cm .ar span{flex:1;min-width:0}.cm .ar code{flex:none;background:rgba(0,0,0,.25);border:0;color:#fff;white-space:nowrap;font-size:13px}
+.cm .ar::after{content:"";position:absolute;top:50%;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;transform:translateY(-50%)}
+.cm .ar.r::after{right:-11px;border-left:12px solid var(--acc)}
+.cm .ar.l{background:#2457c5;flex-direction:row}.cm .ar.l::after{left:-11px;border-right:12px solid #2457c5}
+.cm .last{height:10px}
+.cmleg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:8px}
+.cmleg i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+</style>
+<p>Главная идея, которую стоит понять раньше команд: у файла есть четыре «места», и каждая команда git перемещает изменения из одного места в другое. Три места находятся на вашем компьютере, четвёртое — на сервере.</p>
+<div class="fig"><div class="cap">Куда перемещают изменения основные команды</div>
+<div class="scroll"><div class="cm" role="img" aria-label="Схема: четыре зоны и команды, которые переносят изменения между ними">
+<div class="cols" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+<div class="hdr"><div><b>1. Рабочая папка</b><span>файлы, которые вы видите и правите в редакторе</span></div><div><b>2. Индекс (staging)</b><span>список правок, отобранных в следующий коммит</span></div><div><b>3. Локальный репозиторий</b><span>история коммитов в папке .git на вашем компьютере</span></div><div><b>4. Сервер (origin)</b><span>общая копия в Bitbucket, GitHub или GitLab</span></div></div>
+<div class="row"><div class="ar r" style="grid-column:1/3"><code>git add</code><span>отобрать правки в следующий коммит</span></div></div>
+<div class="row"><div class="ar r" style="grid-column:2/4"><code>git commit</code><span>сохранить отобранное как новый снимок</span></div></div>
+<div class="row"><div class="ar r" style="grid-column:3/5"><code>git push</code><span>отправить свои коммиты на сервер</span></div></div>
+<div class="row"><div class="ar l" style="grid-column:3/5"><code>git fetch</code><span>скачать чужие коммиты, файлы не трогать</span></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/5"><code>git pull</code><span>то же, что fetch, плюс влить новые коммиты в вашу ветку — файлы в папке обновятся</span></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/5"><code>git clone</code><span>один раз скачать весь репозиторий: создаёт и папку, и историю, и связь с сервером</span></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/3"><code>git restore --staged</code><span>убрать из индекса, правка остаётся</span></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/4"><code>git switch</code><span>перейти на другую ветку — файлы станут как в ней</span></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/4"><code>git restore файл</code><span>выбросить несохранённые правки файла</span></div></div>
+<div class="last"></div>
+</div></div>
+<div class="cmleg"><span><i style="background:var(--acc)"></i>от вас к серверу: сохранить и поделиться</span><span><i style="background:#2457c5"></i>от сервера и истории к вам: получить или откатить</span></div>
+</div>
+<h4>Как читать схему: путь одной правки</h4>
+<ol class="steps">
+<li><div><b>Вы поправили раздел BRD и сохранили файл в редакторе.</b> Изменение существует только в рабочей папке. Git видит, что файл отличается, но ещё нигде его не сохранил.</div></li>
+<li><div><b><code>git add docs/brd.md</code></b> — правка попадает в индекс: вы говорите git «вот это войдёт в следующий коммит». Остальные изменённые файлы остаются в стороне.</div></li>
+<li><div><b><code>git commit -m "INV-1234: правило округления"</code></b> — из индекса создаётся коммит в локальном репозитории. Теперь к этой версии всегда можно вернуться, но коллеги её пока не видят.</div></li>
+<li><div><b><code>git push</code></b> — коммит уходит на сервер. Теперь его видят все, у кого есть доступ.</div></li>
+<li><div><b>Коллега выполняет <code>git pull</code></b> — ваш коммит приходит в его локальный репозиторий, а файл обновляется в его рабочей папке.</div></li>
+</ol>
+<div class="ana"><div><b>Аналогия: посылка</b>Рабочая папка — ваш стол, на нём всё вперемешку. Индекс — открытая коробка: вы кладёте туда только то, что хотите отправить (<code>git add</code>). Коммит — запечатать коробку и подписать, что внутри и зачем (<code>git commit -m "..."</code>). <code>git push</code> — отвезти запечатанные коробки на общий склад.
+<small>Где аналогия хромает: после коммита «коробка» не уезжает, она лежит в вашем локальном архиве, пока вы не сделаете push. И на склад уезжает не коробка, а копия: у вас она тоже остаётся.</small></div></div>
+<p>Зачем нужен индекс, если можно коммитить всё сразу? Он позволяет собрать <b>осмысленную</b> порцию. Например, вы поправили опечатку в README и одновременно меняете правило расчёта в BRD. Это два разных изменения с разными причинами, и их лучше оформить двумя коммитами.</p>
+
+<h4>Попробуйте сами: три зоны</h4>
+<p>Нажимайте «изменить», чтобы имитировать правку файла в редакторе, и переносите правки между зонами командами. Цифра «версия N» — номер правки файла: каждое «изменить» увеличивает её на единицу, так видно, какая именно версия лежит в каждой зоне. Внизу — терминал, как в Git Bash: после каждого действия в нём выполняется <code>git status</code>.</p>
+<div class="fig" id="zw">
+<div class="zfiles" id="zfiles"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="zaddall">git add --all</button><button class="pri" id="zcommit">git commit -m "..."</button><button id="zreset">Начать заново</button></div>
+<div class="zones">
+<div class="zone"><h4>Рабочая папка<small>изменено, но ещё не добавлено в индекс</small></h4><div id="zW"></div></div>
+<div class="zone"><h4>Индекс (staging)<small>войдёт в следующий коммит</small></h4><div id="zI"></div></div>
+<div class="zone"><h4>Репозиторий<small>история коммитов, новые сверху</small></h4><div id="zR"></div></div>
+</div>
+<p style="font-size:14px;color:var(--mut);margin:8px 0 0">Каждая плашка в «Репозитории» — это коммит: его хеш (уникальное имя), сообщение и файлы, которые в него вошли, с номером версии.</p>
+<div class="zout" id="zout" aria-live="polite"></div>
+</div>
+
+<h3>Состояния файла</h3>
+<style>
+.lc{min-width:760px}.lc svg{display:block;width:100%;height:auto}
+.lc .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.lc .t1{font:700 16px "Golos Text",sans-serif;fill:var(--ink)}.lc .t2{font:13px "Golos Text",sans-serif;fill:var(--mut)}
+.lc .lb{font:600 13.5px "JetBrains Mono",monospace}.lc .lbt{font:13.5px "Golos Text",sans-serif}
+.lc .lbg{fill:var(--bg)}
+.lc .fw{stroke:var(--acc);fill:none;stroke-width:2.2}.lc .bw{stroke:var(--blue);fill:none;stroke-width:2.2}.lc .ed{stroke:var(--mut);fill:none;stroke-width:2.2;stroke-dasharray:5 4}
+.lc .cfw{fill:var(--acc)}.lc .cbw{fill:var(--blue)}.lc .ced{fill:var(--mut)}
+</style>
+<p>С точки зрения git каждый файл в рабочей папке находится в одном из четырёх состояний. Команды переводят его из одного состояния в другое.</p>
+<div class="fig"><div class="cap">Жизненный цикл файла в git</div>
+<div class="scroll"><div class="lc"><svg viewBox="0 -45 930 375" role="img" aria-label="Схема состояний файла: неотслеживаемый, без изменений, изменён, в индексе, и команды переходов">
+<defs>
+<marker id="mF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cfw"/></marker>
+<marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cbw"/></marker>
+<marker id="mE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ced"/></marker>
+</defs>
+<circle cx="22" cy="150" r="7" style="fill:var(--ink)"/>
+<path d="M29 150H68" class="ed" marker-end="url(#mE)"/>
+<text x="8" y="128" class="t2">новый файл</text>
+<rect x="70" y="125" width="170" height="50" rx="10" class="bx"/><text x="155" y="146" text-anchor="middle" class="t1">Untracked</text><text x="155" y="165" text-anchor="middle" class="t2">неотслеживаемый</text>
+<rect x="290" y="125" width="170" height="50" rx="10" class="bx"/><text x="375" y="146" text-anchor="middle" class="t1">Unmodified</text><text x="375" y="165" text-anchor="middle" class="t2">без изменений</text>
+<rect x="510" y="125" width="170" height="50" rx="10" class="bx"/><text x="595" y="146" text-anchor="middle" class="t1">Modified</text><text x="595" y="165" text-anchor="middle" class="t2">изменён</text>
+<rect x="730" y="125" width="170" height="50" rx="10" class="bx"/><text x="815" y="146" text-anchor="middle" class="t1">Staged</text><text x="815" y="165" text-anchor="middle" class="t2">в индексе</text>
+<!-- сверху: длинная дуга и две короткие -->
+<path d="M140 125Q490 -110 840 125" class="fw" marker-end="url(#mF)"/>
+<rect x="440" y="-5" width="100" height="24" rx="6" class="lbg"/><text x="490" y="12" text-anchor="middle" class="lb cfw">git add</text>
+<path d="M390 125Q485 45 580 125" class="ed" marker-end="url(#mE)"/>
+<rect x="420" y="73" width="130" height="24" rx="6" class="lbg"/><text x="485" y="90" text-anchor="middle" class="lbt ced">отредактировали</text>
+<path d="M610 125Q705 45 800 125" class="fw" marker-end="url(#mF)"/>
+<rect x="660" y="73" width="90" height="24" rx="6" class="lbg"/><text x="705" y="90" text-anchor="middle" class="lb cfw">git add</text>
+<!-- снизу: три короткие и длинная -->
+<path d="M580 175Q485 255 390 175" class="bw" marker-end="url(#mB)"/>
+<rect x="425" y="204" width="120" height="24" rx="6" class="lbg"/><text x="485" y="221" text-anchor="middle" class="lb cbw">git restore</text>
+<path d="M800 175Q705 255 610 175" class="bw" marker-end="url(#mB)"/>
+<rect x="618" y="204" width="174" height="24" rx="6" class="lbg"/><text x="705" y="221" text-anchor="middle" class="lb cbw">git restore --staged</text>
+<path d="M340 175Q250 255 160 175" class="bw" marker-end="url(#mB)"/>
+<rect x="180" y="204" width="140" height="24" rx="6" class="lbg"/><text x="250" y="221" text-anchor="middle" class="lb cbw">git rm --cached</text>
+<path d="M860 175C880 320 380 320 365 175" class="fw" marker-end="url(#mF)"/>
+<rect x="560" y="294" width="104" height="24" rx="6" class="lbg"/><text x="612" y="311" text-anchor="middle" class="lb cfw">git commit</text>
+</svg></div></div>
+<div class="cmleg"><span><i style="background:var(--acc)"></i>сохранить: в индекс и в коммит</span><span><i style="background:var(--blue)"></i>отменить или вывести из-под учёта</span><span><i style="background:var(--mut)"></i>ваша правка в редакторе</span></div>
+<p class="how">Как читать: прямоугольник — состояние файла, стрелка — команда, которая переводит его дальше. Обычный круг: поправили, добавили в индекс, закоммитили.</p></div>
+<table class="stack">
+<tr><th>Состояние</th><th>Значит</th><th>Как выглядит в VS Code</th></tr>
+<tr><td>Untracked (неотслеживаемый)</td><td>Новый файл, git о нём ещё не знает</td><td>Буква <b>U</b>, зелёный</td></tr>
+<tr><td>Unmodified (без изменений)</td><td>Совпадает с последним коммитом</td><td>Не подсвечен</td></tr>
+<tr><td>Modified (изменён)</td><td>Отслеживается, есть правки, ещё не добавленные в индекс</td><td>Буква <b>M</b>, жёлтый</td></tr>
+<tr><td>Staged (в индексе)</td><td>Правки отобраны в следующий коммит</td><td>В блоке «Staged Changes»</td></tr>
+</table>
+<table class="stack">
+<tr><th>Переход</th><th>Команда</th><th>Что происходит</th></tr>
+<tr><td>Untracked → Staged</td><td><code>git add файл</code></td><td>Новый файл берётся под учёт и сразу отбирается в коммит</td></tr>
+<tr><td>Modified → Staged</td><td><code>git add файл</code></td><td>Правка отбирается в следующий коммит</td></tr>
+<tr><td>Staged → Unmodified</td><td><code>git commit</code></td><td>Отобранное сохранено в истории, файл снова совпадает с последним коммитом</td></tr>
+<tr><td>Modified → Unmodified</td><td><code>git restore файл</code></td><td>Правки выброшены, файл стал как в индексе. Если в индексе его нет — как в последнем коммите</td></tr>
+<tr><td>Staged → Modified</td><td><code>git restore --staged файл</code></td><td>Правка убрана из индекса, но осталась в файле</td></tr>
+<tr><td>Unmodified → Untracked</td><td><code>git rm --cached файл</code></td><td>Git перестаёт следить за файлом, сам файл остаётся на вашем диске (так убирают случайно закоммиченный файл под .gitignore). У коллег после git pull он с диска исчезнет</td></tr>
+</table>
+
+<h3>Коммит изнутри</h3>
+<style>
+.chain{display:flex;align-items:stretch;gap:0;min-width:700px;margin-top:6px}
+.chain .cc{flex:1;border:1.5px solid var(--acc);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.chain .cc b{font:600 15px var(--mono);color:var(--acc2)}
+.chain .cc .m{font-weight:600;margin:4px 0}
+.chain .cc .d{font-size:14px;color:var(--mut);line-height:1.45}
+.chain .lnk{flex:0 0 96px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.25}
+.chain .lnk span{font:700 26px/1 var(--hd);color:var(--ink)}
+.tl{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:700px;font-size:13.5px;color:var(--mut);margin-bottom:8px}
+.tl i{flex:1;height:2px;background:linear-gradient(90deg,var(--line),var(--acc))}
+</style>
+<p>Коммит — неизменяемая запись. В ней пять вещей:</p>
+<ol>
+<li><b>снимок</b> всех файлов проекта;</li>
+<li><b>ссылка на родителя</b>: предыдущий коммит; у коммита слияния родителей два;</li>
+<li><b>автор</b> и <b>дата</b>;</li>
+<li><b>сообщение</b>: что и зачем изменено;</li>
+<li><b>хеш</b>: уникальное имя, вычисленное из всего перечисленного.</li>
+</ol>
+<div class="fig"><div class="cap">Коммиты ссылаются на родителей — получается цепочка</div>
+<div class="scroll">
+<div class="tl"><span>старее</span><i></i><span>новее</span></div>
+<div class="chain">
+<div class="cc"><b>a1f3c90</b><div class="m">Создать BRD</div><div class="d">12 декабря 2026, 10:05<br>автор: Ольга<br>родитель: нет — первый коммит</div></div>
+<div class="lnk"><span>←</span>ссылается<br>на родителя</div>
+<div class="cc"><b>7b1e0d4</b><div class="m">Описать расчёт ставки</div><div class="d">14 декабря 2026, 16:40<br>автор: Игорь<br>родитель: a1f3c90</div></div>
+<div class="lnk"><span>←</span>ссылается<br>на родителя</div>
+<div class="cc"><b>c3f9a21</b><div class="m">Добавить правило округления</div><div class="d">18 декабря 2026, 11:20<br>автор: Ольга<br>родитель: 7b1e0d4</div></div>
+</div></div>
+<p style="font-size:13.5px;color:var(--mut);margin:8px 0 0">Хеши, даты и авторы — пример.</p>
+<p class="how">Как читать: справа самый новый коммит. Стрелка идёт к родителю, то есть назад во времени: так git и находит историю.</p></div>
+<p>Стрелки направлены от нового к старому: каждый коммит знает своего родителя, но не знает потомков. Поэтому изменить старый коммит нельзя, не пересоздав все последующие: у них поменялись бы хеши.</p>
+
+<h3>Ветка: имя для линии работы</h3>
+<p>Чтобы не запоминать хеши вроде <code>c3f9a21</code>, git позволяет дать нужной точке истории имя. <b>Ветка (branch) — это имя, прикреплённое к последнему коммиту одной линии работы.</b> Например, <code>main</code> — согласованная версия требований, а <code>feature/INV-1234</code> — ваша текущая задача.</p>
+<ul>
+<li><b>Ветка не хранит файлы и не копирует папку.</b> Внутри неё только хеш одного коммита. Всю остальную историю ветки git находит, переходя от этого коммита к родителям.</li>
+<li><b>Ветка двигается сама.</b> Когда вы делаете коммит, имя текущей ветки переезжает на новый коммит. Другие ветки остаются на месте.</li>
+<li><b>Ветки дают параллельную работу.</b> Пока вы коммитите в свою ветку, <code>main</code> не меняется. Когда работа готова и согласована, ветку вливают в <code>main</code>.</li>
+</ul>
+
+<h3>HEAD: «вы находитесь здесь»</h3>
+<p><b>HEAD</b> — отметка того, где вы сейчас, как значок «вы здесь» на карте торгового центра. Обычно HEAD указывает не на коммит, а на ветку: «я сейчас на ветке feature». От HEAD зависят две вещи:</p>
+<ol>
+<li><b>Какие файлы лежат в рабочей папке</b> — из того коммита, на который указывает текущая ветка.</li>
+<li><b>Какая ветка сдвинется при следующем коммите</b> — та, на которую указывает HEAD.</li>
+</ol>
+<p>Команда <code>git switch</code> переносит HEAD на другую ветку и меняет файлы в папке. Сами ветки при этом не двигаются. Пройдите по шагам ниже, чтобы увидеть это своими глазами.</p>
+
+<style>
+.bh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.bh{grid-template-columns:1fr}}
+.bh svg{width:100%;min-width:500px;height:auto;display:block;background:var(--panel);border-radius:12px}
+.bh .cmd{font:600 15px var(--mono);color:var(--acc2);margin:0 0 6px}
+.bh .nav{display:flex;gap:8px;align-items:center;margin-top:10px}.bh .nav span{color:var(--mut);font-size:14px}
+</style>
+<div class="fig"><div class="cap">Пошагово: как двигаются ветки и HEAD</div>
+<div class="bh"><div class="scroll"><svg id="bhSvg" viewBox="0 0 600 270" role="img" aria-label="Граф коммитов с метками веток и HEAD"></svg></div>
+<div><p class="cmd" id="bhCmd"></p><p id="bhTxt" aria-live="polite" style="margin:0"></p>
+<div class="nav"><button type="button" id="bhPrev">← Назад</button><button type="button" class="pri" id="bhNext">Дальше →</button><span id="bhN"></span></div></div></div>
+<p class="how">Как читать: нажимайте «Дальше» и следите за двумя вещами: какая метка сдвинулась и осталась ли на месте вторая ветка.</p></div>
+<table class="stack">
+<tr><th>Действие</th><th>Что происходит с HEAD</th><th>Что происходит с ветками</th></tr>
+<tr><td><code>git commit</code></td><td>Остаётся на той же ветке</td><td>Текущая ветка переезжает на новый коммит</td></tr>
+<tr><td><code>git switch feature</code></td><td>Переходит на ветку feature</td><td>Не двигаются; файлы в папке меняются на версию feature</td></tr>
+<tr><td><code>git switch -c new</code></td><td>Переходит на новую ветку</td><td>Появляется новое имя на текущем коммите</td></tr>
+<tr><td><code>git merge feature</code> (в main)</td><td>Остаётся на main</td><td>main переезжает на коммит слияния или просто вперёд (fast-forward)</td></tr>
+<tr><td><code>git checkout a1f3c90</code></td><td>Указывает прямо на коммит — detached HEAD</td><td>Не двигаются</td></tr>
+</table>
+<div class="ana"><div><b>Аналогия: стикеры-закладки</b>История — тетрадь с пронумерованными страницами-снимками. Ветка — стикер-закладка с названием, например «main» или «feature/rounding». HEAD — ваш палец: где он лежит, на ту страницу вы сейчас смотрите. Когда вы дописываете новую страницу, стикер текущей ветки переклеивается на неё.
+<small>Где аналогия хромает: страницы в git могут ветвиться — от одной страницы могут продолжаться две разные. Тетрадь превращается в дерево.</small></div></div>
+<p>Из этого следуют практические вещи:</p>
+<ul>
+<li>Создать ветку — мгновенно, это просто новый стикер.</li>
+<li>Удалить ветку — не значит удалить коммиты. Удаляется стикер; коммиты, на которые больше ничего не указывает, git со временем уберёт сборщиком мусора, а до тех пор их можно найти через <code>reflog</code>.</li>
+<li><b>HEAD</b> обычно указывает на ветку. Если переключиться прямо на коммит (например, <code>git checkout a1f3c90</code>), HEAD будет указывать на коммит без ветки — это <b>detached HEAD</b> («оторванная голова»). Смотреть можно, но новые коммиты там легко потерять: на них не будет стикера.</li>
+</ul>
+
+<h3>Удалённый репозиторий: origin и origin/main</h3>
+<p><b>Удалённый репозиторий</b> (remote) — копия репозитория на сервере. По умолчанию после <code>git clone</code> он называется <code>origin</code>.</p>
+<p>Самое неочевидное здесь — <b>ветки слежения</b> (remote-tracking branches) вида <code>origin/main</code>. Это не ветка на сервере, а ваша локальная <b>запомненная картинка</b> того, где была ветка <code>main</code> на сервере в момент последней синхронизации.</p>
+<div class="ana"><div><b>Аналогия: фото доски объявлений</b><code>origin/main</code> — фотография общей доски, сделанная при последнем визите. Пока вы не сходите снова (<code>git fetch</code>), фото не обновится, даже если коллеги уже повесили новые объявления.<small>Где аналогия хромает: фотографию вы делаете сами и нарочно. А <code>origin/main</code> обновляют и <code>git pull</code>, и редактор в фоне, так что снимок может смениться без вас.</small></div></div>
+<table class="stack">
+<tr><th>Что</th><th>Где живёт</th><th>Кто двигает</th></tr>
+<tr><td><code>main</code></td><td>У вас</td><td>Вы: коммитами, merge, reset</td></tr>
+<tr><td><code>origin/main</code></td><td>У вас (снимок)</td><td>Только <code>git fetch</code>, <code>git pull</code> и <code>git push</code></td></tr>
+<tr><td><code>main</code> на сервере</td><td>На сервере</td><td>Все, у кого есть право push, и слияния pull request</td></tr>
+</table>
+<p><b>Upstream</b> — связь локальной ветки с веткой на сервере: «моя <code>feature</code> следит за <code>origin/feature</code>». Её задают один раз через <code>git push -u origin feature</code>. Потом достаточно писать просто <code>git push</code> и <code>git pull</code>.</p>
+
+<details class="deep"><summary>Глубже: что лежит в папке .git</summary>
+<p>Git — это хранилище объектов «ключ-значение», где ключ — хеш содержимого. Объектов четыре вида:</p>
+<ul>
+<li><b>blob</b> — содержимое одного файла, без имени;</li>
+<li><b>tree</b> — оглавление папки: имена файлов и ссылки на blob и вложенные tree;</li>
+<li><b>commit</b> — ссылка на корневой tree, на родителей, автор, сообщение;</li>
+<li><b>tag</b> — аннотированный тег: подписанная метка на коммит.</li>
+</ul>
+<p>Ветки обычно лежат в <code>.git/refs/heads/</code>: это текстовые файлы с хешем внутри (давно не менявшиеся ветки git может упаковать в общий файл <code>packed-refs</code>, а новые версии git умеют хранить ссылки в формате reftable — суть та же). HEAD — файл <code>.git/HEAD</code>, в котором обычно написано <code>ref: refs/heads/main</code>. Поэтому создание ветки ничего не стоит.</p>
+<pre><span class="c"># посмотреть сам объект коммита</span>
+git cat-file -p HEAD
+<span class="o">tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+parent 7b1e0d4...
+author Igor &lt;igor@example.com&gt; 1766300000 +0300
+
+Добавить правило округления</span></pre>
+</details>
+<div class="quiz" data-q="model"></div>
+</section>

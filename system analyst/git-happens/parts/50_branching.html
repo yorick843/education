@@ -1,0 +1,131 @@
+<section class="mod wide" id="branching" data-title="Модели ветвления" data-group="Часть 3. Команда" data-desc="GitFlow, GitHub flow, GitLab flow, trunk-based и как выбрать">
+<h2>Модели ветвления</h2>
+<p class="lead">Git не диктует, как называть ветки и куда что вливать. Это договорённость команды — модель ветвления (branching strategy). Ниже четыре распространённые модели, их сравнение и подсказка, как выбрать.</p>
+
+<h3>GitFlow</h3>
+<p>Модель Винсента Дриссена (2010). Две постоянные ветки: <code>main</code> (то, что в продакшене, с тегами версий) и <code>develop</code> (интеграция следующего релиза). Плюс временные: <code>feature/*</code> от develop, <code>release/*</code> для стабилизации версии, <code>hotfix/*</code> от main для срочных исправлений.</p>
+<div class="fig"><div class="cap">GitFlow: две постоянные ветки</div><pre class="mermaid">
+gitGraph
+  commit id: "v1.0" tag: "v1.0"
+  branch develop
+  commit id: "d1"
+  branch feature/calc
+  commit id: "f1"
+  commit id: "f2"
+  checkout develop
+  merge feature/calc
+  branch release/1.1
+  commit id: "fix-rc"
+  checkout main
+  merge release/1.1 tag: "v1.1"
+  checkout develop
+  merge release/1.1
+  checkout main
+  branch hotfix/1.1.1
+  commit id: "hf"
+  checkout main
+  merge hotfix/1.1.1 tag: "v1.1.1"
+  checkout develop
+  merge hotfix/1.1.1
+</pre><p class="how">Как читать: main — только выпущенное, develop — то, что готовится. Остальные ветки живут недолго и вливаются обратно, иногда сразу в обе.</p></div>
+<p><b>Подходит</b>, когда версии выпускаются редко и по расписанию, нужно поддерживать несколько версий одновременно, есть долгий этап стабилизации: коробочный продукт, мобильное приложение со сторами, банковские релизы раз в квартал. <b>Минусы</b>: много веток и слияний, длинные feature-ветки приводят к тяжёлым конфликтам. Сам автор в 2020 году добавил к статье оговорку: для сервисов с непрерывной поставкой лучше подходит что-то проще.</p>
+
+<h3>GitHub flow</h3>
+<p>Одна постоянная ветка <code>main</code>, всегда готовая к выкатке. Каждая задача — короткая ветка от main, pull request, ревью, слияние, выкатка.</p>
+<div class="fig"><div class="cap">GitHub flow: одна постоянная ветка</div><pre class="mermaid">
+gitGraph
+  commit id: "a"
+  branch feature/rounding
+  commit id: "r1"
+  commit id: "r2"
+  checkout main
+  merge feature/rounding
+  branch feature/limits
+  commit id: "l1"
+  checkout main
+  merge feature/limits
+  commit id: "b"
+</pre><p class="how">Как читать: от main отходят короткие ветки и быстро возвращаются. Между ними ничего нет.</p></div>
+<p><b>Подходит</b> для веб-сервисов с частыми выкатками и для репозиториев с документацией и требованиями. <b>Минусы</b>: нет места для стабилизации релиза; качество держится на ревью и автотестах.</p>
+
+<h3>GitLab flow</h3>
+<p>Это GitHub flow плюс ветки окружений, например <code>main → staging → production</code>, или ветки поддерживаемых версий (<code>release/1.4</code>). Изменения текут в одну сторону: сначала в main, потом слиянием или cherry-pick дальше.</p>
+<div class="fig"><div class="cap">GitLab flow: ветка на каждое окружение</div><pre class="mermaid">
+flowchart LR
+  F1["feature/INV-1"] -- "MR" --> M["main"]
+  F2["feature/INV-2"] -- "MR" --> M
+  M -- "merge: автоматически" --> ST["staging<br/>(тестовый стенд)"]
+  ST -- "merge: по регламенту" --> PR["production"]
+  M -.->|"cherry-pick исправлений"| RL["release/1.4<br/>(поддерживаемая версия)"]
+  classDef b fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef e fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef f fill:#f6f3f1,stroke:#bbb,color:#141110
+  class M b
+  class ST,PR,RL e
+  class F1,F2 f
+</pre><p class="how">Как читать: слева направо, как течёт изменение. Назад стрелок нет: чинят в main и пускают дальше.</p></div>
+<p><b>Подходит</b>, когда выкатка в продакшен идёт по согласованию (регламент, окно изменений), а в тестовые среды — постоянно.</p>
+
+<h3>Trunk-based development</h3>
+<p>Все вливают изменения в main (trunk) минимум раз в день, ветки живут часы, а не недели. Незаконченная функциональность прячется за флагами (feature flags): код уже в продакшене, но выключен.</p>
+<div class="fig"><div class="cap">Trunk-based: ветки на несколько часов</div><pre class="mermaid">
+gitGraph
+  commit id: "a"
+  branch t1
+  commit id: "1"
+  checkout main
+  merge t1
+  branch t2
+  commit id: "2"
+  checkout main
+  merge t2
+  branch t3
+  commit id: "3"
+  checkout main
+  merge t3 tag: "deploy"
+</pre><p class="how">Как читать: почти прямая линия. Ветки такие короткие, что разойтись не успевают.</p></div>
+<p><b>Подходит</b> зрелым командам с сильными автотестами и CI. <b>Минусы</b>: без автотестов и культуры флагов main быстро ломается.</p>
+
+<h3>Сравнение</h3>
+<div class="scroll"><table>
+<tr><th>Критерий</th><th>GitFlow</th><th>GitHub flow</th><th>GitLab flow</th><th>Trunk-based</th></tr>
+<tr><td>Постоянные ветки</td><td>main, develop</td><td>main</td><td>main + ветки окружений или версий</td><td>main</td></tr>
+<tr><td>Жизнь feature-ветки</td><td>Дни и недели</td><td>Дни</td><td>Дни</td><td>Часы, максимум сутки</td></tr>
+<tr><td>Частота релизов</td><td>Редко, по плану</td><td>Часто</td><td>Часто в тест, по регламенту в прод</td><td>Непрерывно</td></tr>
+<tr><td>Несколько версий в поддержке</td><td>Да</td><td>Нет</td><td>Да, через release-ветки</td><td>Нет</td></tr>
+<tr><td>Порог входа</td><td>Высокий</td><td>Низкий</td><td>Средний</td><td>Низкий для git, высокий для процессов</td></tr>
+<tr><td>Требования к автотестам</td><td>Средние</td><td>Высокие</td><td>Средние</td><td>Очень высокие</td></tr>
+<tr><td>Риск тяжёлых конфликтов</td><td>Высокий</td><td>Низкий</td><td>Низкий</td><td>Минимальный</td></tr>
+</table></div>
+
+<div class="fig"><div class="cap">Как выбрать</div>
+<pre class="mermaid">
+flowchart TD
+  S(["Выбираем модель"]) --> Q1{"Нужно поддерживать<br/>несколько версий сразу?"}
+  Q1 -- "Да" --> Q2{"Релизы редкие,<br/>со стабилизацией?"}
+  Q2 -- "Да" --> GF["GitFlow"]
+  Q2 -- "Нет" --> GL1["GitLab flow<br/>с release-ветками"]
+  Q1 -- "Нет" --> Q3{"Выкатка в прод<br/>по регламенту?"}
+  Q3 -- "Да" --> GL2["GitLab flow<br/>с ветками окружений"]
+  Q3 -- "Нет" --> Q4{"Сильные автотесты<br/>и feature flags?"}
+  Q4 -- "Да" --> TB["Trunk-based"]
+  Q4 -- "Нет" --> GH["GitHub flow"]
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef fin fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  class Q1,Q2,Q3,Q4 q
+  class GF,GL1,GL2,TB,GH fin
+</pre><p class="how">Как читать: отвечайте на вопросы сверху. Первый важнее прочих: сколько версий вы обязаны чинить одновременно.</p></div>
+<div class="note"><b>Для репозитория требований</b>BRD, спецификации и документацию удобнее всего вести по GitHub flow: main — согласованная версия требований, ветка на каждую задачу, слияние после аппрува аналитика, архитектора и тестировщика. Версии требований к релизам отмечаются тегами. Если требования лежат в репозитории сервиса рядом с кодом, они живут по модели, принятой для кода.</div>
+
+<h3>Как называть ветки</h3>
+<table class="stack">
+<tr><th>Префикс</th><th>Для чего</th><th>Пример</th></tr>
+<tr><td><code>feature/</code></td><td>Новая функциональность или требование</td><td><code>feature/INV-1234-rounding</code></td></tr>
+<tr><td><code>bugfix/</code></td><td>Исправление в обычном порядке</td><td><code>bugfix/INV-1301-limit-check</code></td></tr>
+<tr><td><code>hotfix/</code></td><td>Срочное исправление продакшена</td><td><code>hotfix/1.4.1-rate-null</code></td></tr>
+<tr><td><code>release/</code></td><td>Подготовка версии</td><td><code>release/1.5</code></td></tr>
+<tr><td><code>docs/</code></td><td>Только документация</td><td><code>docs/api-errors</code></td></tr>
+</table>
+<p>Ключ задачи в имени ветки — не только порядок: Bitbucket, GitLab и GitHub при подключённой Jira сами свяжут ветку, коммиты и pull request с задачей.</p>
+<div class="quiz" data-q="branching"></div>
+</section>

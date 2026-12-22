@@ -1,0 +1,108 @@
+<section class="mod" id="setup" data-title="Установка и настройка" data-group="Часть 1. Основы" data-desc="Установка на Windows и macOS, настройки, SSH и токены, клиенты, выход из Vim">
+<h2>Установка и первая настройка</h2>
+<p class="lead">Один раз на компьютер: поставить git, представиться ему, настроить переносы строк и вход на сервер. Ниже варианты для Windows и macOS.</p>
+
+<h3>1. Установка</h3>
+<div class="vs">
+<div class="card"><h4>Windows</h4>
+<p>Скачайте Git for Windows с git-scm.com (или из корпоративного каталога ПО) и установите с настройками по умолчанию. В комплекте:</p>
+<ul style="margin:4px 0;padding-left:18px;font-size:15px"><li><b>Git Bash</b> — терминал, где работают команды из любых инструкций;</li><li><b>Git Credential Manager</b> — хранит пароли и токены для серверов.</li></ul>
+<p>Когда установщик спросит про редактор, выберите VS Code.</p></div>
+<div class="card"><h4>macOS</h4>
+<p>Откройте «Терминал» и наберите <code>git --version</code>. Если git нет, система предложит поставить Command Line Tools — соглашайтесь.</p>
+<p>Если есть Homebrew, можно поставить свежую версию: <code>brew install git</code>.</p></div>
+</div>
+<pre><span class="c"># проверка: должно вывести версию</span>
+git --version</pre>
+
+<h3>2. Представиться git</h3>
+<p>Имя и почта попадут в каждый ваш коммит. Почта должна совпадать с той, что указана в профиле на Bitbucket, GitHub или GitLab, иначе сервис не свяжет коммиты с вами.</p>
+<pre>git config --global user.name "Игорь Иванов"
+git config --global user.email "igor.ivanov@company.ru"
+
+<span class="c"># ветка по умолчанию в новых репозиториях — main (без этой строки до git 3.0 будет master)</span>
+git config --global init.defaultBranch main
+
+<span class="c"># редактор для сообщений коммитов — VS Code</span>
+git config --global core.editor "code --wait"
+
+<span class="c"># показывать русские имена файлов нормально, а не как \320\221\320\240\320\224</span>
+git config --global core.quotepath false
+
+<span class="c"># как git pull объединяет вашу и серверную историю: false — слиянием, true — переносом поверх</span>
+git config --global pull.rebase false
+
+<span class="c"># посмотреть все настройки и откуда они взялись</span>
+git config --list --show-origin</pre>
+<div class="warn"><b>Без pull.rebase git pull может остановиться с ошибкой</b>В современных версиях git (примерно с 2.33), если и у вас, и на сервере появились новые коммиты, а способ объединения не настроен, <code>git pull</code> не делает ничего и пишет <code>fatal: Need to specify how to reconcile divergent branches</code>. Это не авария, а просьба выбрать стратегию. Настройте <code>pull.rebase</code> один раз, как принято в команде, и сообщение исчезнет.</div>
+<h4>Если git открыл непонятный редактор</h4>
+<p>Команды вроде <code>git commit</code> без <code>-m</code>, <code>git merge</code> или <code>git rebase -i</code> открывают редактор для сообщения. Если редактор не настроен, на macOS и в Git Bash часто открывается Vim — консольный редактор, из которого новичку трудно выйти. Выход: нажать <code>Esc</code>, затем набрать <code>:wq</code> и Enter (сохранить и выйти). Передумали — <code>:cq</code> и Enter: git увидит отказ и не продолжит. А <code>:q!</code> лишь закрывает редактор, и команда может выполниться с готовым текстом. Чтобы больше туда не попадать, настройте VS Code командой <code>core.editor</code> выше.</p>
+<div class="fun"><b>Миллион человек, застрявших в Vim</b>В 2012 году на Stack Overflow появился вопрос «How do I exit the Vim editor?». К 2017 году его посмотрели больше миллиона раз — по подсчётам самого Stack Overflow, это был примерно один из каждых 20 000 просмотров вопросов на сайте. Аналитики сайта заметили, что многие попадают в Vim неожиданно, например из команды git. Через десять лет у вопроса было уже около 2,7 миллиона просмотров.<small>Источники: Stack Overflow Blog, 23.05.2017; The New Stack, 2022.</small></div>
+
+<div class="note"><b>Три уровня настроек</b><code>--system</code> — для всех пользователей компьютера, <code>--global</code> — для вас во всех репозиториях, без флага — только в текущем репозитории. Более узкий уровень перекрывает более широкий: настройка репозитория важнее глобальной, глобальная — системной. Пример: в рабочих репо — рабочая почта, в личном проекте — личная (настройка без <code>--global</code> внутри этого проекта).</div>
+
+<h3>3. Переносы строк: Windows против macOS</h3>
+<p>Windows заканчивает строки двумя символами (CRLF), macOS и Linux — одним (LF). Без настройки git покажет, что изменён каждый файл целиком, хотя поменялась одна строка.</p>
+<table class="stack">
+<tr><th>ОС</th><th>Команда</th><th>Что делает</th></tr>
+<tr><td>Windows</td><td><code>git config --global core.autocrlf true</code></td><td>При коммите превращает CRLF в LF, при получении файлов — обратно</td></tr>
+<tr><td>macOS</td><td><code>git config --global core.autocrlf input</code></td><td>При коммите превращает случайные CRLF в LF, при получении ничего не трогает</td></tr>
+</table>
+<p>Надёжнее зафиксировать правило в самом репозитории файлом <code>.gitattributes</code>: тогда оно работает у всех одинаково, независимо от личных настроек.</p>
+<pre><span class="c"># .gitattributes в корне репозитория</span>
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.docx binary
+*.png binary</pre>
+
+<h3>4. Вход на сервер: HTTPS или SSH</h3>
+<table class="stack">
+<tr><th></th><th>HTTPS + токен</th><th>SSH-ключ</th></tr>
+<tr><td>Адрес репо</td><td><code>https://server/team/repo.git</code></td><td><code>git@server:team/repo.git</code></td></tr>
+<tr><td>Чем входите</td><td>Персональный токен доступа (personal access token). Пароль от учётки в облачных сервисах не подходит</td><td>Пара ключей: закрытый лежит у вас, открытый добавлен в профиль на сервере</td></tr>
+<tr><td>Удобство</td><td>Проще начать; Credential Manager запомнит токен</td><td>Один раз настроить — дальше без паролей</td></tr>
+<tr><td>Когда выбирать</td><td>Корпоративная сеть закрывает порт 22, или так требует безопасность</td><td>Ежедневная работа разработчика или аналитика</td></tr>
+</table>
+<pre><span class="c"># создать SSH-ключ (на вопросы можно ответить Enter; лучше задать пароль на ключ)</span>
+ssh-keygen -t ed25519 -C "igor.ivanov@company.ru"
+
+<span class="c"># показать открытый ключ, чтобы вставить его в профиль на сервере</span>
+cat ~/.ssh/id_ed25519.pub        <span class="c"># macOS / Git Bash</span>
+type $env:USERPROFILE\.ssh\id_ed25519.pub   <span class="c"># Windows PowerShell</span>
+
+<span class="c"># проверить связь (адрес вашего сервера)</span>
+ssh -T git@github.com</pre>
+<div class="warn"><b>Не отключайте проверку сертификатов</b>В корпоративной сети с собственным сертификатом git может ругаться на SSL. Совет из интернета <code>http.sslVerify false</code> открывает дорогу перехвату трафика. Правильный путь — попросить у администраторов корневой сертификат компании и указать его в <code>http.sslCAInfo</code>.</div>
+
+<h3>5. Чем пользоваться: терминал, VS Code, GUI</h3>
+<table class="stack">
+<tr><th>Инструмент</th><th>Сильные стороны</th><th>Кому</th></tr>
+<tr><td>Терминал (Git Bash, Terminal)</td><td>Всё, что умеет git; все инструкции в интернете написаны для него</td><td>Всем — хотя бы читать</td></tr>
+<tr><td>VS Code (панель Source Control)</td><td>Индекс, коммит, ветки, push и pull кнопками; удобное разрешение конфликтов. Расширение GitLens показывает автора каждой строки и историю</td><td>Аналитикам с Markdown и YAML, разработчикам</td></tr>
+<tr><td>SourceTree</td><td>Бесплатный, от Atlassian; дерево веток хорошо видно; сделан с прицелом на Bitbucket</td><td>Новичкам, командам на Bitbucket</td></tr>
+<tr><td>GitHub Desktop</td><td>Бесплатный и самый простой. Работает с любым сервером, но заточен под GitHub</td><td>Новичкам</td></tr>
+<tr><td>Fork, GitKraken</td><td>Быстрые и мощные: интерактивный rebase мышкой, наглядный граф. Платные, есть пробный период</td><td>Продвинутым</td></tr>
+<tr><td>IDE от JetBrains (IntelliJ IDEA, PyCharm)</td><td>Сильный встроенный git-клиент</td><td>Разработчикам</td></tr>
+</table>
+<div class="note"><b>Как найти команды в VS Code</b>Панель Source Control открывается сочетанием <code>Ctrl+Shift+G</code> (на macOS <code>Cmd+Shift+G</code>). Все git-команды есть в палитре <code>Ctrl+Shift+P</code>: начните вводить «Git:».</div>
+
+<h3>6. Файл .gitignore</h3>
+<p>Список того, что git должен не замечать: временные файлы, выгрузки, личные настройки, секреты.</p>
+<pre><span class="c"># файлы с паролями и токенами</span>
+.env
+<span class="c"># служебные файлы macOS и Windows</span>
+.DS_Store
+Thumbs.db
+<span class="c"># временные файлы Word</span>
+~$*.docx
+<span class="c"># личные настройки редактора</span>
+.vscode/
+<span class="c"># журналы и сборка</span>
+*.log
+build/
+node_modules/</pre>
+<div class="warn"><b>Комментарий — только отдельной строкой</b>Напишете <code>.env&nbsp;&nbsp;# пароли</code> в одну строку — git решит, что файл так и называется, вместе с решёткой, и настоящий <code>.env</code> попадёт в коммит. Проверьте себя: <code>git check-ignore -v .env</code> напечатает правило, которое сработало. Молчит — файл не защищён.</div>
+<div class="warn"><b>Ignore не действует задним числом</b>Если файл уже закоммичен, добавление его в .gitignore ничего не даст: git продолжит его отслеживать. Нужно сначала убрать файл из индекса, не удаляя с диска: <code>git rm --cached .env</code>, и закоммитить. Предупредите команду: у вас файл останется, а у коллег после <code>git pull</code> он исчезнет с диска, пусть заранее сделают копию. А если в файле был пароль — пароль надо сменить: он остался в истории.</div>
+<div class="quiz" data-q="setup"></div>
+</section>

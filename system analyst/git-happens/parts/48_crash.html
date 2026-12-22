@@ -1,0 +1,97 @@
+<section class="mod wide" id="crash" data-title="Авария" data-group="Часть 2. Когда всё сложнее" data-desc="Тренажёр: восемь аварий, четыре команды в каждой, и видно, что стало с работой" data-min="40-60">
+<style>
+.avw{border:2px solid var(--acc);border-radius:14px;padding:16px;margin:18px 0}
+.avw .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.avw .pick button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+:root[data-theme=dark] .avw .pick button.on{color:#120d0b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .avw .pick button.on{color:#120d0b}}
+.avw .pick button.g::after{content:" ✓"}.avw .pick button.w::after{content:" •"}
+.avw .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+html.ew900 .avw .st{grid-template-columns:1fr}
+.avw .bx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.avw .bx b{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.avw .ch{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:14.5px}
+.avw .ch.x{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.avw .ch.p{border-color:var(--ok);color:var(--ok)}.avw .ch.b{border-color:var(--bad);color:var(--bad)}
+.avw .ch.r{border-style:dashed;border-color:var(--warn);color:var(--warn)}
+.avw .op{display:grid;gap:8px}.avw .op button{text-align:left;font:15px/1.5 var(--mono);background:var(--bg);overflow-wrap:anywhere}
+.avw .op button.on{border-width:2px}.avw .op .good{border-color:var(--ok)}.avw .op .bad{border-color:var(--bad)}.avw .op .risk,.avw .op .none{border-color:var(--warn)}
+.avw .out{min-height:5em;padding:10px 14px;border-radius:10px;background:var(--panel);margin-top:12px}
+</style>
+<h2>Авария</h2>
+<p class="lead">Плохую команду полезно выполнить хотя бы раз. Лучше здесь, чем в пятницу вечером в репозитории команды.</p>
+<p>В каждой аварии четыре выхода. Нажмите любой и посмотрите, что стало с работой в трёх местах: в вашей папке, в вашей истории и на сервере. Потом попробуйте остальные. В счёт идёт первый выбор.</p>
+<p><span class="tag">зачёркнуто</span> потеряно совсем · <span class="tag">пунктир</span> не видно, но достать можно · <span class="tag">зелёное</span> спасено или добавлено</p>
+<div class="avw" id="avw"></div>
+<h3>Что повторялось восемь раз</h3>
+<table class="stack">
+<tr><th>Правило</th><th>Почему</th></tr>
+<tr><td data-l="Правило"><b>Коммит — это страховка</b></td><td data-l="Почему">Всё безвозвратно потерянное здесь либо не было закоммичено, либо погибло вместе с папкой.</td></tr>
+<tr><td data-l="Правило"><b>Ушло на сервер — не переписывай</b></td><td data-l="Почему">Своё переписать можно. Общее только дополняют: <code>revert</code>, новый коммит.</td></tr>
+<tr><td data-l="Правило"><b>Слова «force», «hard», «-f» — знак остановиться</b></td><td data-l="Почему">Они выключают вопрос, который git хотел задать.</td></tr>
+<tr><td data-l="Правило"><b>Точка — это все файлы</b></td><td data-l="Почему">В <code>checkout .</code>, <code>restore .</code> и <code>add .</code> она одинаково щедрая.</td></tr>
+<tr><td data-l="Правило"><b>Сначала <code>git status</code></b></td><td data-l="Почему">Он ничего не меняет и часто сам подсказывает нужную команду.</td></tr>
+</table>
+<div class="quiz" data-q="crash"></div>
+<script>(()=>{
+/*@av_engine.js*/
+/* «Авария». st: [папка, ваша история, сервер]; метка перед текстом: - потеряно, + появилось, ! плохо, ~ достать можно. v: good | risk | bad | none */
+const AV=[
+{t:'Срочно в main',s:'Два часа правите <code>02-rules.md</code>, не коммитили. Просят срочно посмотреть main. А в main этот файл уже другой.',st:[['2 часа правок'],['A','B'],['A','B']],
+o:[['git switch main','none','Git отказал: <code>Your local changes would be overwritten by checkout</code>. Ничего не изменилось. Отказ — это защита, а не поломка.',[['2 часа правок'],['A','B'],['A','B']]],
+['git stash push -u -m "Округление"','good','Правки лежат в stash, папка чистая. Теперь <code>git switch main</code> пройдёт. Вернётесь в свою ветку и выполните <code>git stash pop</code>.',[['чисто'],['A','B','+stash: 2 часа правок'],['A','B']]],
+['git switch -f main','bad','Флаг <code>-f</code> значит «не спрашивай». Правки стёрты. Их не было ни в коммите, ни в индексе, поэтому git вернуть их не может. Проверьте локальную историю редактора: в VS Code это Timeline.',[['-2 часа правок'],['A','B'],['A','B']]],
+['git commit -am "WIP: округление"','good','Правки в вашей ветке, хоть и черновиком. Переключайтесь спокойно. Потом допишете и поправите последний коммит через <code>--amend</code>. Новые файлы <code>-a</code> не берёт, их добавьте сами.',[['чисто'],['A','B','+WIP'],['A','B']]]]},
+{t:'Закоммитил в main',s:'Забыли создать ветку: коммит C лёг в локальный main. На сервер он не ушёл.',st:[['чисто'],['A','B','C'],['A','B']],
+o:[['git push','bad','Если main не защищён, C теперь у всей команды, без ревью. Локальная оплошность стала общей. Если защищён — сервер откажет, и вам повезло.',[['чисто'],['A','B','C'],['A','B','!C без ревью']]],
+['git reset --hard origin/main','risk','Main ровный, но C больше не виден ни в одной ветке. Он ещё в reflog: <code>git branch feature/x HEAD@{1}</code> вернёт. Только узнать об этом надо раньше, чем git уберёт мусор.',[['чисто'],['A','B','~C только в reflog'],['A','B']]],
+['git branch feature/x, затем git reset --hard origin/main','good','Сначала закладка на C, потом main возвращается на место. Работа цела и лежит там, где должна.',[['чисто'],['A','B','+C в feature/x'],['A','B']]],
+['git revert HEAD','risk','Сработало, но не то. В main теперь два лишних коммита: C и его отмена. А вашей работы в файлах нет.',[['чисто'],['A','B','C','!отмена C'],['A','B']]]]},
+{t:'Сервер не принял push',s:'Вы с Ольгой в одной ветке. Ваш push отклонён: на сервере её коммит O. VS Code минуту назад сам выполнил fetch.',st:[['чисто'],['A','ваш M'],['A','Ольга O']],
+o:[['git push --force','bad','Коммит Ольги с сервера стёрт. Он остался у неё на ноутбуке, если она его не удалила. Ей придётся объяснять.',[['чисто'],['A','ваш M'],['A','-Ольга O','ваш M']]],
+['git pull --rebase, затем git push','good','Ваш M встал после O. На сервере оба, никто не пострадал.',[['чисто'],['A','Ольга O','ваш M'],['A','Ольга O','+ваш M']]],
+['git push --force-with-lease','bad','Обычно он спасает: git сверяет сервер с тем, что вы видели. Но редактор уже сделал fetch, и git решил, что O вы видели. Коммит Ольги стёрт. Добавьте <code>--force-if-includes</code>: с ним git откажет.',[['чисто'],['A','ваш M'],['A','-Ольга O','ваш M']]],
+['git reset --hard origin/feature','risk','Теперь у вас в точности как на сервере. Ваш M исчез из ветки и живёт только в reflog.',[['чисто'],['A','Ольга O','~M только в reflog'],['A','Ольга O']]]]},
+{t:'Запутались в конфликте',s:'Сливаете feature в main, двенадцать файлов в конфликте. Вы уже не понимаете, где чьё. Рядом лежат незакоммиченные правки в другом файле, <code>notes.md</code>.',st:[['12 конфликтов','правки в notes.md'],['A','B'],['A','B']],
+o:[['git add . и git commit','bad','Git принял файлы как есть, вместе с маркерами <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>. Для него это просто текст. Заодно в слияние уехали заметки.',[['чисто'],['A','B','!слияние с маркерами'],['A','B']]],
+['git reset --hard','risk','Слияние отменено, но заодно стёрты и правки в <code>notes.md</code>. Команда не разбирает, что к чему относится.',[['-правки в notes.md'],['A','B'],['A','B']]],
+['git merge --abort','good','Всё как до слияния, а <code>notes.md</code> на месте. Выдохните и начните снова, по одному файлу.',[['правки в notes.md'],['A','B'],['A','B']]],
+['git checkout --theirs .','bad','Во всех конфликтах взята версия из feature. Ваши правки из main в этих местах пропали, и git больше ни о чём не спросит.',[['!всё взято из feature','правки в notes.md'],['A','B'],['A','B']]]]},
+{t:'Отрезал три коммита',s:'Выполнили <code>git reset --hard HEAD~3</code> и поняли, что зря. Ветку вы никуда не отправляли.',st:[['чисто'],['A','~C1, C2, C3 только в reflog'],['A']],
+o:[['git pull','none','Git ответил, что у ветки нет пары на сервере. Ничего не изменилось. Там этих коммитов и не было.',[['чисто'],['A','~C1, C2, C3 только в reflog'],['A']]],
+['Удалить папку и скачать репозиторий заново','bad','Reflog живёт в той самой папке. Вместе с ней ушли и три коммита. Это единственный выбор здесь, после которого вернуть нечего.',[['чисто'],['A','-C1, C2, C3'],['A']]],
+['git reflog, затем git reset --hard HEAD@{1}','good','Reflog помнит, где вы стояли. <code>HEAD@{1}</code> — место перед последним прыжком. Все три на месте.',[['чисто'],['A','+C1, C2, C3'],['A']]],
+['Написать заново по памяти','risk','Можно и так. Но коммиты лежат рядом, до них одна команда. Полдня работы против десяти секунд.',[['!всё с начала'],['A','~C1, C2, C3 только в reflog'],['A']]]]},
+{t:'Пароль уехал на сервер',s:'В последнем коммите P — файл с паролем от тестовой базы. Вы уже сделали push.',st:[['чисто'],['A','P с паролем'],['A','P с паролем']],
+o:[['Удалить файл, git commit, git push','bad','В новой версии файла нет, а в истории есть. <code>git show</code> достанет пароль за секунду.',[['чисто'],['A','P с паролем','удалил'],['A','!P с паролем','удалил']]],
+['git reset --hard HEAD~1, затем git push --force','risk','Из ветки P убран. Но сервер ещё отдаёт его по хешу, а у коллег он мог скачаться. Пароль по-прежнему действует, и в этом вся беда.',[['чисто'],['A'],['A','!P по хешу']]],
+['Сначала сменить пароль, потом чистить историю','good','Старый пароль ничего не открывает, и спешить больше некуда. Теперь зовите безопасников и решайте, чистить ли историю.',[['чисто'],['A','P: пароль мёртв'],['A','+P: пароль мёртв']]],
+['Попросить коллег не смотреть','bad','Ничего не изменилось, только о пароле теперь знают все.',[['чисто'],['A','P с паролем'],['A','!P с паролем']]]]},
+{t:'Вернуть один файл',s:'Правите четыре файла, ничего не коммитили. В <code>rules.md</code> запутались и хотите начать его сначала. Остальные три нужны. Среди них новый <code>glossary.md</code>.',st:[['rules.md','limits.md','fees.md','новый glossary.md'],['A','B'],['A','B']],
+o:[['git restore rules.md','good','Вернулся ровно один файл, остальные не тронуты.',[['+rules.md как был','limits.md','fees.md','новый glossary.md'],['A','B'],['A','B']]],
+['git reset --hard','bad','Вернулись все файлы, которые git знает. Правки в limits и fees стёрты. Уцелел только новый файл: о нём git ещё не знал.',[['rules.md как был','-limits.md','-fees.md','новый glossary.md'],['A','B'],['A','B']]],
+['git clean -fd','bad','Название обманчиво. Команда удалила новый <code>glossary.md</code>, а <code>rules.md</code> не тронула.',[['rules.md','limits.md','fees.md','-новый glossary.md'],['A','B'],['A','B']]],
+['git checkout .','bad','Точка — это «все файлы в папке». Правки во всех трёх знакомых git файлах стёрты.',[['rules.md как был','-limits.md','-fees.md','новый glossary.md'],['A','B'],['A','B']]]]},
+{t:'Ошибка уже в общем main',s:'Ваш коммит X с неверным пределом слит в main. После него Илья влил свой I. Коллеги успели обновиться.',st:[['чисто'],['A','X','I'],['A','X','I']],
+o:[['git reset --hard HEAD~2, затем git push --force','bad','С сервера исчезли и X, и работа Ильи. Хуже того: первый же коллега со старым main отправит свой коммит, и X вернётся.',[['чисто'],['A'],['A','-X','-I']]],
+['git revert X, затем git push','good','Появился новый коммит, обратный X. Работа Ильи цела, история честная, коллегам хватит обычного <code>pull</code>.',[['чисто'],['A','X','I','+отмена X'],['A','X','I','+отмена X']]],
+['git commit --amend, затем git push --force','bad','<code>--amend</code> меняет последний коммит, а последний здесь I. Вы переписали работу Ильи, а X остался.',[['чисто'],['A','X','!I переписан'],['A','X','!I переписан']]],
+['Исправить число руками и сделать новый коммит','risk','Предел верный, и это честный путь для одной строки. Но если X менял пять мест, легко забыть шестое. <code>revert</code> отменяет всё, что было в коммите.',[['чисто'],['A','X','I','правка руками'],['A','X','I','правка руками']]]]}];
+/*@end*/
+const R=document.getElementById('avw');let i=0,sel=-1;const first={};
+const M={'-':['x','потеряно: '],'+':['p',''],'!':['b',''],'~':['r','']};
+const chip=s=>{const m=M[s[0]];return`<span class="ch ${m?m[0]:''}">${m&&m[1]?`<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${m[1]}</span>`:''}${m?s.slice(1):s}</span>`};
+const ord=AV.map((a,k)=>a.o.map((_,j)=>j));
+const W={good:'Работа цела.',bad:'Стало хуже.',risk:'Не лучший выход.',none:'Ничего не случилось.'};
+function draw(){const a=AV[i],st=sel<0?a.st:a.o[sel][3],n=Object.keys(first).length,g=Object.values(first).filter(x=>x==='good').length;
+R.innerHTML=`<div class="row pick" role="group" aria-label="Выбор аварии">${AV.map((_,j)=>`<button type="button" data-i="${j}" class="${j===i?'on':''} ${first[j]?(first[j]==='good'?'g':'w'):''}" aria-pressed="${j===i}">${j+1}</button>`).join('')}<span style="margin-left:auto;color:var(--mut)">С первого раза ${g} из ${AV.length}</span></div>
+<h4 style="margin:.4em 0">${i+1}. ${a.t}</h4><p>${a.s}</p>
+<div class="st">${['Ваша папка','Ваша история','Сервер'].map((h,k)=>`<div class="bx"><b>${h}</b>${st[k].map(chip).join('')}</div>`).join('')}</div>
+<div class="op">${ord[i].map(j=>`<button type="button" data-o="${j}" class="${sel===j?'on '+a.o[j][1]:''}" aria-pressed="${sel===j}">${a.o[j][0]}</button>`).join('')}</div>
+<div class="out" aria-live="polite">${sel<0?'Что вы сделаете?':`<b>${W[a.o[sel][1]]}</b> ${a.o[sel][2]}`}</div>
+<div class="row">${sel>=0?'<button type="button" data-z="1">Вернуть как было</button>':''}${i<AV.length-1&&first[i]?'<button type="button" class="pri" data-n="1">Следующая авария →</button>':''}${n===AV.length?`<b>${g>=7?'Вас можно звать на помощь.':g>=5?'Хорошо. Повторите те, где ошиблись.':'Пройдите ещё раз: здесь это ничего не стоит.'}</b>`:''}</div>`}
+R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.i){i=+d.i;sel=-1}else if(d.n){i++;sel=-1}else if(d.z)sel=-1;else if(d.o){sel=+d.o;first[i]=first[i]||AV[i].o[sel][1]}
+const y=scrollY;draw();scrollTo(0,y);if(d.i||d.n)R.scrollIntoView({block:'start'})});draw();window.AVX=AV
+})()</script>
+</section>

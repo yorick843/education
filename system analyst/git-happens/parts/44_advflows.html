@@ -1,0 +1,147 @@
+<section class="mod wide" id="advflows" data-title="Сложные последовательности" data-group="Часть 2. Когда всё сложнее" data-desc="Дерево решений «как отменить» и ещё шесть сценариев">
+<h2>Последовательности дополнительных команд</h2>
+<p class="lead">Семь сценариев: отмена ошибок, срочное переключение, обновление ветки, уборка перед ревью, доставка исправления в релиз, выпуск версии и спасение потерянных коммитов. Главная схема — первая: дерево решений «как отменить».</p>
+
+<h3>Сценарий 1. Как отменить ошибку: дерево решений</h3>
+<p>Выбор команды зависит от двух вопросов: закоммичено ли изменение и успело ли оно уйти на сервер.</p>
+<div class="fig"><div class="cap">Главный вопрос: ушло ли это на сервер</div><pre class="mermaid">
+flowchart TD
+  S(["Что-то пошло не так"]) --> Q1{"Изменение<br/>закоммичено?"}
+  Q1 -- "Нет" --> Q2{"Оно в индексе<br/>(после git add)?"}
+  Q2 -- "Да" --> C1["git restore --staged файл<br/>правки остаются"]
+  Q2 -- "Нет" --> C2["git restore файл<br/>правки пропадут"]
+  Q1 -- "Да" --> Q3{"Коммит уже<br/>запушен?"}
+  Q3 -- "Нет" --> N(["Смотрите<br/>схему ниже"])
+  Q3 -- "Да" --> Q5{"Ветка общая<br/>(main, develop)?"}
+  Q5 -- "Да" --> C6["git revert коммит<br/>git push"]
+  Q5 -- "Нет, только моя" --> C7["amend / reset / rebase<br/>git push --force-with-lease"]
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  class C1,C2,C6,C7 cmd
+  class Q1,Q2,Q3,Q5 q
+  class S,N act
+</pre><p class="how">Как читать: идите сверху, отвечая «да» или «нет». Чем правее вы оказались, тем больше людей уже видели изменение и тем осторожнее команда.</p></div>
+<h4>Коммит ещё не на сервере</h4>
+<div class="fig"><div class="cap">Последний коммит, пока его никто не видел</div><pre class="mermaid">
+flowchart LR
+  Q4{"Что не так<br/>с последним<br/>коммитом?"}
+  Q4 --> A1["Сообщение или<br/>забыл файл"] --> C3["git commit --amend"]
+  Q4 --> A2["Он лишний"] --> C4["git reset HEAD~1<br/>с --hard правки пропадут"]
+  Q4 --> A3["Не та ветка,<br/>нужной ещё нет"] --> C5["git branch новая-ветка<br/>git reset --hard HEAD~1<br/>git switch новая-ветка"]
+  Q4 --> A4["Не та ветка,<br/>нужная уже есть"] --> C9["git switch нужная-ветка<br/>git cherry-pick хеш<br/>git switch -<br/>git reset --hard HEAD~1"]
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  class C3,C4,C5,C9 cmd
+  class Q4 q
+  class A1,A2,A3,A4 act
+</pre><p class="how">Как читать: выберите свою беду слева и выполняйте команды справа по одной, сверху вниз.</p></div>
+<div class="note"><b>Шпаргалка в одну строку</b>Не закоммичено — <code>restore</code>. Закоммичено, но только у меня — <code>reset</code> или <code>amend</code>. Уже в общей ветке — <code>revert</code>. Потерял коммиты после reset или rebase — <code>git reflog</code>, затем <code>git reset --hard HEAD@{n}</code> (сценарий 7).</div>
+<div class="warn"><b>Перед каждым reset --hard — git status</b>Команда выбросит и все незакоммиченные правки, даже если они не про этот коммит. Есть что беречь — сначала <code>git stash</code>. И выполняйте команды по одной: если первая ответила ошибкой, например <code>a branch named … already exists</code>, до <code>reset</code> не доходите.</div>
+
+<h3>Сценарий 2. Срочная задача посреди работы</h3>
+<div class="fig"><div class="cap">Срочная задача и возвращение</div><pre class="mermaid">
+flowchart TD
+  S(["Пишу раздел в feature/a,<br/>просят срочно поправить main"]) --> Q1{"Правки можно<br/>закоммитить как есть?"}
+  Q1 -- "Да" --> C0["git commit -am 'WIP: ...'"] --> C2
+  Q1 -- "Нет, недоделано" --> C1["git stash push -u -m 'раздел 5'"] --> C2["git switch main<br/>git pull"]
+  C2 --> C3["git switch -c hotfix/x<br/>правка, commit, push, PR"] --> C4["git switch feature/a"] --> Q2{"Прятали правки<br/>в stash?"}
+  Q2 -- "Да" --> C5["git stash pop"] --> OK(["Продолжаю с того же места"])
+  Q2 -- "Нет, был коммит WIP" --> OK
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C0,C1,C2,C3,C4,C5 cmd
+  class Q1 q
+  class S act
+  class OK fin
+</pre><p class="how">Как читать: две дороги сверху сходятся, а внизу снова расходятся: достаём из stash только то, что туда клали.</p></div>
+<p>Коммит «WIP» (work in progress) потом можно убрать: склеить с последующими через интерактивный rebase или откатить через <code>git reset HEAD~1</code>.</p>
+
+<h3>Сценарий 3. Обновить свою ветку свежим main</h3>
+<p>Ветка живёт несколько дней, main за это время ушёл вперёд. Перед pull request ветку стоит обновить, чтобы конфликты решили вы, а не ревьюер.</p>
+<div class="fig"><div class="cap">Две дороги к свежему main</div><pre class="mermaid">
+flowchart TD
+  S(["feature отстала от main"]) --> C1["git fetch"] --> Q0{"Как принято<br/>в команде?"}
+  Q0 -- "Линейная история" --> C2["git switch feature<br/>git rebase origin/main"]
+  Q0 -- "Без переписывания" --> C3["git switch feature<br/>git merge origin/main"]
+  C2 --> Q1{"Конфликт?"}
+  Q1 -- "Да" --> A1["Поправить файл"] --> C4["git add файл<br/>git rebase --continue"] --> Q1
+  Q1 -- "Нет" --> C5["git push --force-with-lease"] --> OK(["Ветка поверх свежего main"])
+  C3 --> Q2{"Конфликт?"}
+  Q2 -- "Да" --> A2["Поправить, git add,<br/>git commit"] --> C6
+  Q2 -- "Нет" --> C6["git push"] --> OK
+  Q1 -.->|"запутался"| C7["git rebase --abort"]
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4,C5,C6,C7 cmd
+  class Q0,Q1,Q2 q
+  class S,A1,A2 act
+  class OK fin
+</pre><p class="how">Как читать: слева — переписать свои коммиты поверх main, справа — влить main к себе. Какую брать, решает команда, а не вы каждый раз.</p></div>
+<div class="deep"><b>Почему origin/main, а не main</b>Ваш локальный main мог устареть. <code>git fetch</code> обновил <code>origin/main</code> до состояния сервера, поэтому переносить ветку надёжнее на него. Переключаться на main и делать там pull при этом не нужно.</div>
+
+<h3>Сценарий 4. Навести порядок в коммитах перед ревью</h3>
+<div class="fig"><div class="cap">Уборка в коммитах</div><pre class="mermaid">
+flowchart LR
+  S(["В ветке 7 коммитов:<br/>wip, опечатка, ещё правки"]) --> C1["git log --oneline<br/>сколько коммитов в ветке"] --> C2["git rebase -i origin/main"] --> A1["В редакторе: pick / squash /<br/>fixup / reword / drop"] --> A2["Сохранить и закрыть"] --> C3["git log --oneline<br/>проверить результат"] --> C4["git push --force-with-lease"] --> OK(["2–3 осмысленных коммита"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4 cmd
+  class S,A1,A2 act
+  class OK fin
+</pre><p class="how">Как читать: слева направо. Серые блоки — работа в редакторе, остальное — команды.</p></div>
+<p>Альтернатива — не чистить историю руками, а включить на сервере слияние со склейкой (squash merge): вся ветка попадёт в main одним коммитом.</p>
+
+<h3>Сценарий 5. Доставить исправление в ветку релиза</h3>
+<div class="fig"><div class="cap">Исправление едет в релиз</div><pre class="mermaid">
+flowchart TD
+  S(["Баг исправлен в main<br/>коммитом 9fceb02"]) --> C1["git fetch<br/>git switch release/1.4"] --> C2["git pull"] --> C3["git switch -c hotfix/1.4-rounding"] --> C4["git cherry-pick 9fceb02"]
+  C4 --> Q1{"Конфликт?"}
+  Q1 -- "Да" --> A1["Поправить, git add"] --> C5["git cherry-pick --continue"] --> C6
+  Q1 -- "Нет" --> C6["git push -u origin hotfix/1.4-rounding"] --> A2["PR в release/1.4"] --> OK(["Исправление в релизе"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3,C4,C5,C6 cmd
+  class Q1 q
+  class S,A1,A2 act
+  class OK fin
+</pre><p class="how">Как читать: сверху вниз. Копируем один коммит, а не вливаем весь main.</p></div>
+
+<h3>Сценарий 6. Выпустить версию с тегом</h3>
+<div class="fig"><div class="cap">Версия и тег</div><pre class="mermaid">
+flowchart LR
+  S(["Всё влито, тесты зелёные"]) --> C1["git switch main<br/>git pull"] --> C2["git tag -a v1.4.0<br/>-m 'Релиз 1.4.0'"] --> C3["git push origin v1.4.0"] --> A1["Сервис: создать Release<br/>с описанием изменений"] --> A2["CI/CD по тегу<br/>собирает и выкатывает"] --> OK(["Версия выпущена"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3 cmd
+  class S,A1,A2 act
+  class OK fin
+</pre><p class="how">Как читать: слева направо. Руками ставится только тег, остальное делает сервис.</p></div>
+
+<h3>Сценарий 7. Спасти потерянные коммиты</h3>
+<div class="fig"><div class="cap">Коммиты пропали</div><pre class="mermaid">
+flowchart TD
+  S(["После reset --hard или rebase<br/>пропали коммиты"]) --> C0["Ничего больше не делать в панике"] --> C1["git reflog"] --> A1["Найти строку до ошибки:<br/>e5d1b02 HEAD@{3}: commit ..."] --> Q1{"Вернуть ветку целиком?"}
+  Q1 -- "Да" --> C2["git reset --hard e5d1b02"] --> OK(["Ветка как была"])
+  Q1 -- "Нет, только достать" --> C3["git branch rescue e5d1b02"] --> OK2(["Потерянное в ветке rescue"])
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  classDef fin fill:#137a3e,color:#fff,stroke:#137a3e
+  class C1,C2,C3 cmd
+  class Q1 q
+  class S,A1,C0 act
+  class OK,OK2 fin
+</pre><p class="how">Как читать: сверху вниз. Первый блок не шутка: каждая лишняя команда удлиняет поиск в reflog.</p></div>
+<p>Все эти сценарии, кроме stash и конфликтов, можно отработать в <a href="#sim">тренажёре</a>: там есть reset, reflog, rebase, cherry-pick, revert и теги.</p>
+<div class="quiz" data-q="advflows"></div>
+</section>

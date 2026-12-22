@@ -1,0 +1,125 @@
+<section class="mod wide" id="fixconf" data-title="Реши конфликт" data-group="Часть 2. Когда всё сложнее" data-desc="Тренажёр: семь конфликтов в требованиях, маркеры в тексте и окно слияния" data-min="60-90">
+<style>
+.cfw{border:2px solid var(--acc);border-radius:14px;padding:16px;margin:18px 0}
+.cfw .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cfw .tabs button.on,.cfw .pick button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+:root[data-theme=dark] .cfw .tabs button.on,:root[data-theme=dark] .cfw .pick button.on{color:#120d0b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cfw .tabs button.on,:root:not([data-theme=light]) .cfw .pick button.on{color:#120d0b}}
+.cfw .pick button.ok::after{content:" ✓"}
+.cfw .know{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0}
+.cfw textarea{width:100%;background:var(--code);color:var(--codeink);border:1px solid #4a3c35;border-radius:10px;padding:12px 14px;font:16px/1.6 var(--mono);resize:vertical;display:block}
+.cfw .fn{font:600 14px var(--mono);color:var(--mut);margin:10px 0 6px}
+.cfw .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfw .pane{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cfw .pane>b{display:block;padding:6px 12px;font-size:14px;background:var(--panel)}
+.cfw .ln{padding:3px 12px;font:14px/1.6 var(--mono);overflow-wrap:anywhere;min-height:1.6em}
+.cfw .blk{margin:4px 0;padding:4px 0}
+.cfw .inc1 .blk{background:color-mix(in srgb,var(--blue) 16%,transparent);box-shadow:inset 4px 0 0 var(--blue)}
+.cfw .cur1 .blk{background:color-mix(in srgb,var(--ok) 16%,transparent);box-shadow:inset 4px 0 0 var(--ok)}
+.cfw .blk button{margin:4px 12px;min-height:34px;font-size:13.5px;padding:3px 10px}
+.cfw .res{margin-top:10px}.cfw .res textarea{margin:4px 12px;width:calc(100% - 24px)}
+.cfw .un{color:var(--bad);font:14px var(--mono);padding:2px 12px}
+.cfw .out{min-height:3em;padding:10px 14px;border-radius:10px;background:var(--panel);margin-top:10px}
+.cfw .out.y{box-shadow:inset 4px 0 0 var(--ok)}.cfw .out.n{box-shadow:inset 4px 0 0 var(--bad)}
+.cfw .out code{white-space:pre-wrap}
+html.ew900 .cfw .two{grid-template-columns:1fr}
+</style>
+<h2>Реши конфликт</h2>
+<p class="lead">Git написал <code>CONFLICT</code>, и хочется закрыть ноутбук. А вопрос он задаёт простой: «Здесь два разных текста. Какой правда?»</p>
+<p>Конфликт — это не ошибка. Двое поменяли одно место, и git честно не стал угадывать. Решать должен тот, кто знает предмет. С требованиями это обычно вы.</p>
+<h3>Как устроены маркеры</h3>
+<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Сумма округляется по правилам математики.
+=======
+Сумма округляется в меньшую сторону.
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/rounding</pre>
+<p>Сверху, под <code>HEAD</code>, — то, на чём вы стоите. Снизу — то, что пришло. Три строки с маркерами надо убрать, а между ними оставить правду. Правдой может оказаться верх, низ, оба сразу, их смесь или ни то ни другое.</p>
+<table class="stack">
+<tr><th>Где вы</th><th>Сверху: HEAD, Current</th><th>Снизу: Incoming</th></tr>
+<tr><td data-l="Где вы"><code>git merge feature</code></td><td data-l="Сверху">Ваша текущая ветка</td><td data-l="Снизу">Ветка, которую вливаете</td></tr>
+<tr><td data-l="Где вы"><code>git rebase main</code></td><td data-l="Сверху"><b>main</b>, чужая работа</td><td data-l="Снизу"><b>Ваш</b> коммит</td></tr>
+</table>
+<div class="warn"><b>При rebase стороны меняются</b>Git сначала встаёт на <code>main</code>, а потом накладывает ваши коммиты. Поэтому «Current» — это не вы. Читайте текст, а не подпись на кнопке.</div>
+<h3>Семь конфликтов</h3>
+<p>Прочитайте, что известно о задаче, и соберите верный текст. Править можно двумя способами, результат общий. Начните с маркеров: они одинаковы в любой программе.</p>
+<div class="cfw" id="cfw"></div>
+<div class="note"><b>Полезная настройка</b><code>git config --global merge.conflictStyle zdiff3</code> добавит в середину третий кусок — как было до обеих правок. Сразу видно, кто что изменил.</div>
+<div class="ana"><div><b>Аналогия</b>Двое поправили одну строку договора на своих копиях. Секретарь положил обе на стол и ждёт юриста.<small>Где аналогия хромает: секретарь заметит, если правки спорят по смыслу в разных пунктах. Git заметит только соседние строки. Если один поменял предел в пункте 3, а другой сослался на старый в пункте 9, конфликта не будет, а ошибка будет.</small></div></div>
+<h3>Чего git не покажет</h3>
+<ul>
+<li><b>Спор на расстоянии.</b> Правки в разных местах сливаются молча. Перечитайте раздел целиком, а не только место конфликта.</li>
+<li><b>Забытый маркер.</b> Git примет коммит с <code>=======</code> внутри. Перед коммитом выполните <code>git diff --check</code>: он найдёт такие строки.</li>
+<li><b>Стёртую чужую правку.</b> Кнопка «принять всё моё» работает мгновенно, а коллега узнает о потере через месяц.</li>
+</ul>
+<div class="quiz" data-q="fixconf"></div>
+<script>(()=>{
+/*@conf_engine.js*/
+/* «Реши конфликт». f: строки; {a,b} — конфликт: a сверху (HEAD), b снизу. ok — верные итоги, где | между строками одного конфликта. act: commit | rebase | abort */
+const CF=(()=>{
+const T=[
+{t:'Округление',how:'merge',file:'02-rules.md',br:'feature/rounding',me:'Вы в main, вливаете ветку Ольги.',say:'Ответ банка, пришёл утром: «Округляем в меньшую сторону, так в договоре».',
+ f:['## Проценты по остатку',{a:['Сумма округляется до копейки по правилам математики.'],b:['Сумма округляется до копейки в меньшую сторону.']},'Проценты начисляются каждый день.'],
+ ok:[[['Сумма округляется до копейки в меньшую сторону.']]],act:'commit',why:'Верна одна версия, и выбрали её не вы, а банк. Git такого не решит никогда: он видит две строки, а не договор.'},
+{t:'Двое дописали список',how:'merge',file:'03-limits.md',br:'feature/limits',me:'Вы в main, вливаете ветку Ильи.',say:'Обе проверки нужны, порядок неважен.',
+ f:['Перед выводом проверяем:','- счёт открыт;',{a:['- на счёте хватает денег;'],b:['- клиент подтвердил вывод кодом;']}],
+ ok:[[['- на счёте хватает денег;','- клиент подтвердил вывод кодом;'],['- клиент подтвердил вывод кодом;','- на счёте хватает денег;']]],act:'commit',why:'Самый частый случай: двое дописали в одно место. Нужны обе строки, а git не знает, кто первый.'},
+{t:'Половина от каждого',how:'merge',file:'03-limits.md',br:'feature/daily-limit',me:'Вы в main, вливаете ветку Ольги.',say:'Предел подняли до 600 000. А Ольга уточнила, что он за сутки. Верно и то и другое.',
+ f:['## Предел вывода',{a:['Вывести можно до 600 000 ₽ включительно.'],b:['Вывести можно до 500 000 ₽ за сутки включительно.']},'Предел считается по московскому времени.'],
+ ok:[[['Вывести можно до 600 000 ₽ за сутки включительно.']]],act:'commit',why:'Ни одна кнопка не поможет: число сверху, уточнение снизу. Строку собирают руками.'},
+{t:'Стороны поменялись',how:'rebase',file:'04-fees.md',br:'1f0c2aa (Комиссия: с третьего вывода)',me:'Вы в своей ветке feature/fees, выполнили git rebase main.',say:'Ваша правка новее и согласована: платим с третьего вывода.',
+ f:['## Комиссия',{a:['Комиссия 50 ₽ берётся с каждого вывода.'],b:['Комиссия 50 ₽ берётся с третьего вывода за месяц.']},'Тариф «Премиум» не платит.'],
+ ok:[[['Комиссия 50 ₽ берётся с третьего вывода за месяц.']]],act:'rebase',why:'При rebase стороны меняются местами: сверху, под HEAD, стоит main, а ваш коммит внизу. Git сначала встал на main, а потом накладывает вашу работу. Нажавший «Оставить мою» по привычке стёр бы своё.'},
+{t:'Один удалил, другой поправил',how:'merge',file:'05-old.md',br:'feature/cleanup',me:'Вы в main, вливаете ветку Ильи.',say:'Заказчик: «Факс отменили ещё весной. Удаляйте».',
+ f:['Заявление на вывод можно подать:','- в приложении;',{a:['- по факсу, номер на сайте;'],b:[]},'- в отделении.'],
+ ok:[[[]]],act:'commit',why:'Нижняя половина пуста: в ветке Ильи строку удалили. Пустота — тоже версия, и здесь верна она.'},
+{t:'Их два',how:'merge',file:'06-status.md',br:'feature/status',me:'Вы в main, вливаете ветку Ольги.',say:'Статус зовём «Отклонён». Срок ответа банка — три рабочих дня, это из договора.',
+ f:['## Статусы вывода','Создан, В банке, Исполнен,',{a:['Отказ.'],b:['Отклонён.']},'','## Срок','Вывод в работе один день.','Если банк молчит, вывод ждёт',{a:['не больше трёх рабочих дней.'],b:['не больше трёх дней.']},'Потом сотрудник звонит в банк.'],
+ ok:[[['Отклонён.']],[['не больше трёх рабочих дней.']]],act:'commit',why:'Верные половины оказались с разных сторон. Поэтому «принять всё снизу» опасно: каждый конфликт — отдельный вопрос. И листайте файл до конца, второй легко пропустить.'},
+{t:'Никто не знает',how:'merge',file:'03-limits.md',br:'feature/new-client',me:'Вы в main, вливаете ветку Ильи.',say:'Илья в отпуске до понедельника. В задаче число не указано. Заказчик не отвечает.',
+ f:['## Новый клиент',{a:['Первые 30 дней вывод больше 100 000 ₽ проверяет сотрудник.'],b:['Первые 30 дней вывод больше 50 000 ₽ проверяет сотрудник.']}],
+ ok:[],act:'abort',why:'Оба числа выглядят разумно, а верное одно. Любой выбор здесь — выдумка, которая завтра станет требованием. Отменить слияние и дождаться ответа — тоже решение.'}];
+const text=t=>t.f.flatMap(x=>typeof x==='string'?[x]:['<<<<<<< HEAD',...x.a,'=======',...x.b,'>>>>>>> '+t.br]).join('\n');
+const nz=s=>s.replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
+const lines=s=>s.replace(/\r/g,'').split('\n').map(nz);
+const build=(t,P)=>{let k=0;return t.f.flatMap(x=>typeof x==='string'?[x]:P[k++])};
+const all=t=>{let R=[[]];for(const o of t.ok){const N=[];for(const r of R)for(const v of o)N.push([...r,v]);R=N}return R};
+/* возвращает {ok, m} — что не так */
+const check=(t,s)=>{const L=lines(s).filter(Boolean),M=L.find(l=>/^(<{4,}|={7}$|>{4,}|\|{7})/.test(l));if(M)return{ok:0,m:`В тексте остался маркер «${M.slice(0,12)}…». Git его не уберёт: он уйдёт в коммит, и заказчик прочтёт его первым.`};
+if(t.act==='abort')return{ok:0,m:'Откуда вы взяли это число? В задаче его нет, автор в отпуске. Посмотрите на другие кнопки.'};
+const want=all(t).map(P=>build(t,P).map(nz).filter(Boolean));if(want.some(w=>w.join('\n')===L.join('\n')))return{ok:1};
+const base=t.f.filter(x=>typeof x==='string').map(nz).filter(Boolean),lost=base.find(b=>!L.includes(b));if(lost)return{ok:0,m:`Пропала строка вне конфликта: «${lost}». Её никто не менял.`};
+const conf=t.f.filter(x=>typeof x!=='string');let i=0;for(const c of conf){const o=t.ok[i++],A=c.a.map(nz),B=c.b.map(nz),need=o[0].map(nz),hasA=A.length&&A.every(l=>L.includes(l)),hasB=B.length&&B.every(l=>L.includes(l));
+if(need.every(l=>L.includes(l))&&need.length&&!(hasA&&hasB&&need.length===1))continue;if(hasA&&hasB&&need.length<2)return{ok:0,m:'Остались обе версии. Требование теперь спорит само с собой.'};
+if(need.length>1&&(hasA||hasB))return{ok:0,m:'Одна из двух строк пропала. А нужны обе.'};if(!need.length&&hasA)return{ok:0,m:'Строка, которую отменили, осталась.'};if(hasA||hasB)return{ok:0,m:`Осталась версия ${hasA?'сверху':'снизу'}. Сверьтесь с тем, что известно о задаче.`};return{ok:0,m:'Такой строки не ждали. Сверьте слова и числа с условием: лишнее придумывать нельзя.'}}
+return{ok:0,m:'Есть лишняя строка или порядок строк вне конфликта изменился.'}};
+return{T,text,build,all,check}})();
+/*@end*/
+const R=document.getElementById('cfw'),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let i=0,mode='m',txt='',P=[],ok=new Set(),out=['',''];
+const T=()=>CF.T[i],C=()=>T().f.filter(x=>typeof x!=='string');
+const reset=()=>{txt=CF.text(T());P=C().map(()=>null);out=['','']};
+const cmdOk=t=>t.act==='rebase'?'git rebase --continue':'git commit';
+function cur(){return mode==='m'?txt:CF.build(T(),P.map(x=>x===null?['<<<<<<<']:x.split('\n'))).join('\n')}
+function pane(k,cls,name){let n=0;return`<div class="pane ${cls}"><b>${name}</b>${T().f.map(x=>typeof x==='string'?`<div class="ln">${E(x)||'&nbsp;'}</div>`:(()=>{const j=n++,L=x[k];return`<div class="blk">${L.length?L.map(l=>`<div class="ln">${E(l)}</div>`).join(''):'<div class="ln"><i>строки нет: удалена</i></div>'}<button type="button" data-t="${k}" data-j="${j}">Взять</button><button type="button" data-t="${k}+" data-j="${j}">Добавить к итогу</button></div>`})()).join('')}</div>`}
+function draw(){const t=T(),re=t.how==='rebase';let n=0;
+R.innerHTML=`<div class="row pick" role="group" aria-label="Выбор конфликта">${CF.T.map((x,j)=>`<button type="button" data-i="${j}" class="${j===i?'on':''}${ok.has(j)?' ok':''}" aria-pressed="${j===i}">${j+1}</button>`).join('')}<span style="margin-left:auto;color:var(--mut)">Решено ${ok.size} из ${CF.T.length}</span></div>
+<h4 style="margin:.4em 0">${i+1}. ${E(t.t)}</h4><p>${E(t.me)}</p><div class="know"><b>Что известно:</b> ${E(t.say)}</div>
+<div class="row tabs"><button type="button" data-m="m" class="${mode==='m'?'on':''}" aria-pressed="${mode==='m'}">Маркеры в тексте</button><button type="button" data-m="v" class="${mode==='v'?'on':''}" aria-pressed="${mode==='v'}">Окно слияния, как в VS Code</button></div>
+<div class="fn">${t.file}</div>`+(mode==='m'?`<textarea id="cfT" rows="${CF.text(t).split('\n').length+2}" spellcheck="false" aria-label="Текст файла с маркерами конфликта">${E(txt)}</textarea>`:
+`<div class="two">${pane('b','inc1',`Incoming: ${re?'ваш коммит':E(t.br)}`)}${pane('a','cur1',`Current: ${re?'main':'HEAD, вы здесь'}`)}</div><div class="pane res"><b>Result: что попадёт в файл</b>${t.f.map(x=>typeof x==='string'?`<div class="ln">${E(x)||'&nbsp;'}</div>`:(()=>{const j=n++;return P[j]===null?`<div class="un">конфликт ${j+1}: ничего не выбрано</div>`:`<textarea data-r="${j}" rows="${Math.max(1,P[j].split('\n').length)+(innerWidth<700?2:0)}" spellcheck="false" aria-label="Итог конфликта ${j+1}">${E(P[j])}</textarea>`})()).join('')}</div>`)+
+`<div class="row"><button type="button" class="pri" data-a="commit">git add + git commit</button><button type="button" class="pri" data-a="rebase">git add + git rebase --continue</button><button type="button" data-a="abort">git ${re?'rebase':'merge'} --abort</button><button type="button" data-a="again">Начать заново</button></div>
+<div class="out ${out[0]}" aria-live="polite">${out[1]||'Соберите текст и выберите команду.'}</div>${ok.has(i)&&i<CF.T.length-1?'<div class="row"><button type="button" class="pri" data-n="1">Следующий конфликт →</button></div>':''}`}
+R.addEventListener('input',e=>{const t=e.target;if(t.id==='cfT')txt=t.value;else if(t.dataset.r)P[+t.dataset.r]=t.value});
+R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,t=T();
+if(d.i){i=+d.i;reset()}else if(d.n){i++;reset()}
+else if(d.m){if(d.m!==mode){mode=d.m;out=['','']}}
+else if(d.t){const k=d.t[0],add=d.t[1],L=C()[+d.j][k],j=+d.j;P[j]=add&&P[j]?[...P[j].split('\n'),...L].join('\n'):L.join('\n');out=['','']}
+else if(d.a==='again')reset();
+else if(d.a==='abort'){if(t.act==='abort'){ok.add(i);out=['y','<b>Верно.</b> Файл стал прежним, ничего не потеряно. '+E(t.why)]}else{reset();out=['n','Отменено, всё как до команды. Это безопасно, но конфликт никуда не делся: он вернётся в следующий раз. Здесь данных хватает, решите его.']}}
+else if(d.a){let c=mode==='v'&&P.some(x=>x===null)?{ok:0,m:'Не все конфликты разобраны: в итоге есть пустое место.'}:CF.check(t,cur());
+if(c.ok&&d.a!==t.act)out=['n',t.act==='rebase'?'Текст верный. Коммит создан, но перенос не закончен: <code>git status</code> напишет <code>rebase in progress</code>. Нужен <code>git rebase --continue</code>.':'Текст верный, но это слияние, а не перенос. Git ответит, что никакого rebase нет: <code>no rebase in progress</code>. Нужен <code>git commit</code>.'];
+else if(c.ok){ok.add(i);out=['y','<b>Верно.</b> '+E(t.why)+(ok.size===CF.T.length?' <b>Все семь решены.</b>':'')]}else out=['n',E(c.m)]}
+else return;const y=scrollY;draw();scrollTo(0,y);if(d.i||d.n)R.scrollIntoView({block:'start'})});
+reset();draw();window.CFX={T:CF.T,all:CF.all,build:CF.build}
+})()</script>
+</section>

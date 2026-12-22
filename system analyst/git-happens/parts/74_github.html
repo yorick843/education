@@ -1,0 +1,86 @@
+<section class="mod wide" id="github" data-title="GitHub" data-group="Часть 4. Платформы" data-desc="Организации, роли, PR, rulesets, Actions, ситуация в РФ">
+<h2>GitHub</h2>
+<p class="lead">Крупнейшая платформа для хостинга кода, принадлежит Microsoft. Центр open source: почти все публичные библиотеки и инструменты живут здесь. Корпоративно используется в облаке (GitHub Team, GitHub Enterprise Cloud) или как своя установка (GitHub Enterprise Server).</p>
+<div class="warn"><b>Ситуация в России</b>С мая 2026 года пользователи в России сообщают о проблемах с доступом к GitHub; Роскомнадзор заявлял, что не блокирует сервис. Число отдельных заблокированных страниц GitHub в 2026 году резко выросло, а мировой суд Москвы назначил на 21 декабря 2026 года рассмотрение административного дела к GitHub о локализации персональных данных (на 23 декабря сообщений об итоге найти не удалось; штраф по этой статье — от 1 до 6 млн рублей, и сам по себе он не означает блокировку). Кроме того, с 2022 года GitHub ограничивает приватные функции для аккаунтов, связанных с санкционными организациями. Для рабочих репозиториев российские компании обычно используют внутренние Bitbucket или GitLab, а GitHub — как источник открытых библиотек. Прежде чем строить на нём процессы, проверьте политику компании.</div>
+
+<div class="fun"><b>Код в вечной мерзлоте</b>2 февраля 2020 года GitHub сделал снимок всех активных публичных репозиториев — около 21 ТБ — и записал его на 186 катушек специальной архивной плёнки, рассчитанной на 1000 лет. Плёнку отвезли на Шпицберген и заложили в Арктический всемирный архив — бывшую угольную шахту на глубине 250 метров в вечной мерзлоте, примерно в полутора километрах от знаменитого Всемирного хранилища семян. Участники проекта получили в профиле значок «Arctic Code Vault Contributor».<small>Источники: archiveprogram.github.com; GitHub Blog, 2022.</small></div>
+
+<h3>Устройство</h3>
+<table class="stack">
+<tr><th>Уровень</th><th>Что это</th></tr>
+<tr><td>Личный аккаунт</td><td>Ваш профиль. Один на человека, в том числе для работы: к организациям его присоединяют</td></tr>
+<tr><td>Organization</td><td>Пространство компании или команды: репозитории, участники, команды, политики</td></tr>
+<tr><td>Team</td><td>Группа людей внутри организации; права на репозитории удобно давать командам, их же указывают в CODEOWNERS</td></tr>
+<tr><td>Enterprise</td><td>Объединяет несколько организаций с общими политиками и единым входом (SSO)</td></tr>
+</table>
+<h4>Роли в репозитории</h4>
+<table class="stack">
+<tr><th>Роль</th><th>Может</th></tr>
+<tr><td>Read</td><td>Читать, клонировать, комментировать</td></tr>
+<tr><td>Triage</td><td>Плюс управлять issues и PR (метки, назначения), без записи в код</td></tr>
+<tr><td>Write</td><td>Пушить в незащищённые ветки, сливать PR</td></tr>
+<tr><td>Maintain</td><td>Плюс часть настроек репозитория без опасных действий</td></tr>
+<tr><td>Admin</td><td>Всё, включая правила защиты, доступы и удаление</td></tr>
+</table>
+
+<h3>Две модели совместной работы</h3>
+<div class="vs">
+<div class="card"><h4>Общий репозиторий</h4><p>У всех участников есть право записи, каждый создаёт ветки прямо в репозитории и открывает PR. Так работают внутри компаний.</p></div>
+<div class="card"><h4>Форк (fork)</h4><p>Личная копия чужого репозитория в вашем аккаунте. Вы пушите в свой форк и открываете PR в оригинал. Так вносят вклад в open source без прав записи в оригинал.</p></div>
+</div>
+
+<h3>Pull request на GitHub</h3>
+<ul>
+<li><b>Draft pull request</b> — черновик: CI работает, но ревью формально не запрашивается.</li>
+<li><b>Reviewers</b> назначаются вручную или автоматически по CODEOWNERS.</li>
+<li><b>Files changed</b> — дифф: комментарии к строкам и диапазонам, <b>Suggest changes</b> (автор применяет кнопкой), отметка «Viewed» у просмотренных файлов.</li>
+<li><b>Review changes</b> → Comment / Approve / Request changes.</li>
+<li><b>Checks</b> — статусы GitHub Actions и внешних систем.</li>
+<li><b>Merge</b>: Create a merge commit / Squash and merge / Rebase and merge — какие доступны, задаёт администратор.</li>
+<li><b>Auto-merge</b>: PR сольётся сам, когда выполнятся все условия.</li>
+<li><b>Merge queue</b>: очередь слияний для загруженных репозиториев; каждый PR проверяется поверх уже стоящих в очереди.</li>
+<li>Слова <code>Closes #123</code> в описании закроют issue после слияния.</li>
+</ul>
+
+<h3>Защита веток: rulesets</h3>
+<p>Settings → Rules → Rulesets (более старый вариант — Settings → Branches → Branch protection rules). Rulesets можно применять сразу к нескольким репозиториям организации и к тегам.</p>
+<table class="stack">
+<tr><th>Правило</th><th>Что делает</th></tr>
+<tr><td>Require a pull request before merging</td><td>Только через PR, с N аппрувами</td></tr>
+<tr><td>Require review from Code Owners</td><td>Обязателен аппрув владельцев затронутых путей</td></tr>
+<tr><td>Dismiss stale approvals</td><td>Новые коммиты сбрасывают аппрувы</td></tr>
+<tr><td>Require status checks to pass</td><td>Зелёный CI обязателен</td></tr>
+<tr><td>Require conversation resolution</td><td>Все обсуждения закрыты</td></tr>
+<tr><td>Block force pushes / Restrict deletions</td><td>Запрет переписывания и удаления</td></tr>
+<tr><td>Require linear history</td><td>Только squash или rebase, без merge-коммитов</td></tr>
+</table>
+
+<h3>Встроенные инструменты</h3>
+<div class="cards">
+<div class="card"><h4>Issues и Projects</h4><p>Задачи с метками, исполнителями, вехами; Projects — доски и таблицы поверх issues и PR.</p></div>
+<div class="card"><h4>Actions</h4><p>CI/CD: файлы <code>.github/workflows/*.yml</code>, тысячи готовых действий в маркетплейсе.</p></div>
+<div class="card"><h4>Releases</h4><p>Страница версии поверх тега: описание, автогенерация списка изменений по PR, файлы сборки.</p></div>
+<div class="card"><h4>Wiki и Pages</h4><p>Wiki — отдельный git-репозиторий страниц. Pages — статический сайт из репозитория, например документация.</p></div>
+<div class="card"><h4>Безопасность</h4><p>Dependabot (обновления зависимостей), secret scanning с блокировкой push при найденном секрете, code scanning.</p></div>
+<div class="card"><h4>Codespaces и Copilot</h4><p>Среда разработки в браузере; ИИ-помощник, в том числе для ревью PR.</p></div>
+</div>
+<pre><span class="c"># .github/workflows/docs.yml — проверка Markdown в PR</span>
+name: docs
+on: pull_request
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npx markdownlint-cli2 "docs/**/*.md"</pre>
+
+<h3>Доступ и инструменты</h3>
+<ul>
+<li><b>HTTPS</b> — personal access token (Settings → Developer settings). Fine-grained токены ограничиваются конкретными репозиториями и правами.</li>
+<li><b>SSH</b> — Settings → SSH and GPG keys.</li>
+<li><b>GitHub CLI</b> <code>gh</code> — PR и issues из терминала: <code>gh pr create</code>, <code>gh pr checkout 42</code>, <code>gh pr merge --squash</code>.</li>
+<li><b>GitHub Desktop</b> — самый простой GUI-клиент.</li>
+<li>Клавиша <code>.</code> на странице репозитория открывает облегчённый редактор в браузере; <code>t</code> — быстрый поиск файла.</li>
+</ul>
+<div class="quiz" data-q="github"></div>
+</section>

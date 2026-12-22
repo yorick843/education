@@ -1,0 +1,61 @@
+<section class="mod wide" id="platforms" data-title="Платформы: общая картина" data-group="Часть 4. Платформы" data-desc="Облако или своя установка, словарь терминов трёх сервисов">
+<h2>Платформы: что они добавляют к git</h2>
+<p class="lead">Bitbucket, GitHub и GitLab решают одну задачу: хранят общую копию репозитория и организуют вокруг неё совместную работу. Различаются названия, устройство прав и встроенные инструменты. Этот модуль — общий словарь, чтобы переходить между ними без путаницы.</p>
+
+<h3>Что даёт любая платформа</h3>
+<div class="cards">
+<div class="card"><h4>Хостинг и доступ</h4><p>Репозитории, права пользователей и групп, SSH-ключи, токены, аудит действий.</p></div>
+<div class="card"><h4>Запросы на слияние</h4><p>Pull / merge request: дифф, комментарии к строкам, аппрувы, условия слияния.</p></div>
+<div class="card"><h4>Защита веток</h4><p>Кто может пушить, обязательные проверки и ревьюеры, запрет force push.</p></div>
+<div class="card"><h4>CI/CD</h4><p>Встроенный (GitHub Actions, GitLab CI, Bitbucket Pipelines) или подключённый извне (Jenkins, TeamCity).</p></div>
+<div class="card"><h4>Задачи и планирование</h4><p>Issues и доски — у GitHub и GitLab. Bitbucket обычно работает в паре с Jira.</p></div>
+<div class="card"><h4>Веб-интерфейс к git</h4><p>Просмотр файлов, истории, blame, сравнение веток; правка файлов прямо в браузере.</p></div>
+</div>
+
+<h3>Облако или своя установка</h3>
+<table class="stack">
+<tr><th></th><th>Облако (SaaS)</th><th>Своя установка (self-hosted)</th></tr>
+<tr><td>Примеры</td><td>bitbucket.org, github.com, gitlab.com</td><td>Bitbucket Data Center, GitHub Enterprise Server, GitLab self-managed</td></tr>
+<tr><td>Кто обслуживает</td><td>Вендор</td><td>Ваши администраторы: серверы, обновления, резервные копии</td></tr>
+<tr><td>Где код</td><td>В дата-центрах вендора</td><td>В вашем контуре</td></tr>
+<tr><td>Новые функции</td><td>Сразу</td><td>После обновления версии; часть облачных функций может не появиться вовсе</td></tr>
+<tr><td>Как узнать, что у вас</td><td>Адрес вида <code>github.com/компания/...</code></td><td>Адрес на домене компании: <code>git.company.ru</code>, <code>bitbucket.company.ru</code></td></tr>
+</table>
+<p>В российских компаниях, особенно в финтехе, чаще встречается своя установка: Bitbucket Data Center или GitLab self-managed внутри контура. Интерфейс своей установки может заметно отставать от облачной версии и от скриншотов в интернете — ориентируйтесь на версию, развёрнутую у вас.</p>
+
+<h3>Словарь терминов</h3>
+<div class="scroll"><table>
+<tr><th>Понятие</th><th>Bitbucket Cloud</th><th>Bitbucket Data Center</th><th>GitHub</th><th>GitLab</th></tr>
+<tr><td>Верхний уровень</td><td>Workspace</td><td>Instance (весь сервер)</td><td>Organization (у компаний — Enterprise)</td><td>Group (с вложенными subgroups)</td></tr>
+<tr><td>Группировка репозиториев</td><td>Project</td><td>Project</td><td>Нет отдельного уровня; Teams для прав</td><td>Subgroup</td></tr>
+<tr><td>Репозиторий</td><td>Repository</td><td>Repository</td><td>Repository</td><td>Project</td></tr>
+<tr><td>Запрос на слияние</td><td>Pull request</td><td>Pull request</td><td>Pull request</td><td>Merge request</td></tr>
+<tr><td>«Нужны правки»</td><td>Request changes</td><td>Needs work</td><td>Request changes</td><td>Request changes / незакрытые треды</td></tr>
+<tr><td>Защита веток</td><td>Branch restrictions + merge checks</td><td>Branch permissions + merge checks</td><td>Rulesets / branch protection rules</td><td>Protected branches + approval rules</td></tr>
+<tr><td>Владельцы кода</td><td><code>.bitbucket/CODEOWNERS</code></td><td><code>.bitbucket/CODEOWNERS</code></td><td><code>CODEOWNERS</code></td><td><code>CODEOWNERS</code> (платно)</td></tr>
+<tr><td>Встроенный CI/CD</td><td>Pipelines</td><td>Нет (Jenkins, Bamboo и др.)</td><td>Actions</td><td>GitLab CI/CD</td></tr>
+<tr><td>Задачи</td><td>Jira</td><td>Jira</td><td>Issues, Projects</td><td>Issues, Boards, Epics</td></tr>
+<tr><td>Схемы Mermaid в Markdown</td><td>Через приложения</td><td>Нет</td><td>Да</td><td>Да</td></tr>
+<tr><td>Документация</td><td>Wiki, Confluence</td><td>Confluence</td><td>Wiki, Pages</td><td>Wiki, Pages</td></tr>
+<tr><td>Токен для HTTPS</td><td>API token</td><td>HTTP access token</td><td>Personal access token</td><td>Personal / project / group access token</td></tr>
+</table></div>
+
+<h3>Как выглядит один и тот же сценарий в трёх сервисах</h3>
+<div class="fig"><div class="cap">Один путь, три названия кнопки</div><pre class="mermaid">
+flowchart LR
+  A["Ветка в git"] --> B["git push -u origin ветка"]
+  B --> C1["Bitbucket:<br/>Create pull request"]
+  B --> C2["GitHub:<br/>Compare &amp; pull request"]
+  B --> C3["GitLab:<br/>Create merge request"]
+  C1 --> D["Ревьюеры, проверки,<br/>аппрувы"]
+  C2 --> D
+  C3 --> D
+  D --> E["Merge<br/>(merge / squash / rebase)"]
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  class A,B cmd
+  class C1,C2,C3,D,E act
+</pre><p class="how">Как читать: слева и справа всё одинаково, отличается только середина: как называется запрос на слияние.</p></div>
+<p>После <code>git push</code> новой ветки все три сервиса печатают в терминале ссылку на создание запроса на слияние. Это самый быстрый путь: перейти по ссылке, и форма откроется уже заполненной.</p>
+<div class="quiz" data-q="platforms"></div>
+</section>

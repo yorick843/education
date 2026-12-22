@@ -1,0 +1,22 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141110,#f3ece8);--mut:light-dark(#5d5753,#b8aca5);
+--acc:light-dark(#ff4a1c,#ff6a3d);--acc2:light-dark(#d63a10,#ff8a63);--soft:light-dark(#fff1ec,#2a1610);
+--line:light-dark(#e7e1dd,#2f2521);--panel:light-dark(#f6f3f1,#1b1411);--code:#1a1412;--codeink:#f5e9e2;
+--ok:light-dark(#137a3e,#4cc17e);--warn:light-dark(#9a5b00,#f0b14a);--bad:light-dark(#b3261e,#ff7a70);
+--blue:light-dark(#1f5fd1,#7aa7ff);
+--hd:"Sofia Sans Condensed",Impact,"Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+html{scroll-padding-top:72px}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0 0 .4em;letter-spacing:.005em}
+h2{font-size:clamp(32px,5vw,48px);font-weight:800}h3{font-size:26px;font-weight:700;margin-top:1.6em}
+h4{font-size:18px;margin:1.3em 0 .3em}
+p{margin:.6em 0}a{color:var(--acc2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:40px;padding:6px 14px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media(max-width:600px){table.stack,.stack tbody,.stack tr,.stack td{display:block;width:auto}.stack thead,.stack tbody:first-child tr:first-child{display:none}.stack td{border:0;padding:3px 0;overflow-wrap:anywhere}.stack tr{padding:8px 0;border-bottom:1px solid var(--line)}.stack td::before{content:attr(data-l);display:block;color:var(--mut);font-size:13px}.stack td[data-l=""]::before{display:none}}

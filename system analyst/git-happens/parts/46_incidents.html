@@ -1,0 +1,150 @@
+<section class="mod wide" id="incidents" data-title="Разбор аварий" data-group="Часть 2. Когда всё сложнее" data-desc="Девятнадцать аварий: симптом, причина, лечение, профилактика">
+<style>
+.inc{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0}
+.inc summary{padding:14px 16px;display:flex;gap:10px;align-items:baseline;list-style:none}
+.inc summary::-webkit-details-marker{display:none}
+.inc summary::before{content:"+";font:700 20px/1 var(--hd);color:var(--acc);width:16px;flex:none}
+.inc[open] summary::before{content:"−"}
+.inc .lv{flex:none;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:20px;color:#fff}
+.lv.l1{background:var(--ok)}.lv.l2{background:var(--warn)}.lv.l3{background:var(--bad)}
+.inc .body{padding:0 16px 14px 42px}
+.inc .body h4{margin:.8em 0 .2em;font-size:15px;color:var(--mut)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.filt button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style>
+<h2>Разбор аварий</h2>
+<p class="lead">Девятнадцать ситуаций, в которые попадает каждый. Для каждой: как она выглядит, почему случилась, как починить и как не допустить снова. Хорошая новость: в git почти всё закоммиченное можно вернуть.</p>
+<p><span class="lv l1" style="color:#fff;padding:1px 8px;border-radius:20px;font-size:12.5px;font-weight:600">легко</span> чинится локально за минуту · <span class="lv l2" style="color:#fff;padding:1px 8px;border-radius:20px;font-size:12.5px;font-weight:600">аккуратно</span> нужна внимательность · <span class="lv l3" style="color:#fff;padding:1px 8px;border-radius:20px;font-size:12.5px;font-weight:600">серьёзно</span> затрагивает других или безопасность</p>
+<div class="fun"><b>Удалить и скачать заново</b>В комиксе xkcd № 1597 (2015) один персонаж объясняет коллегам, как работать с git: выучить пару команд наизусть, а если что-то пошло не так — сохранить свою работу в другом месте, удалить проект и скачать свежую копию. Во всплывающей подсказке к комиксу добавлено, что если и это не поможет, в файле git.txt есть телефон друга, который разбирается в git. Шутка стала мемом, потому что метод действительно работает. Но в большинстве аварий ниже есть способ точнее и без потерь.<small>Источник: xkcd.com/1597.</small></div>
+<div class="filt" id="incFilt"><button class="on" data-f="all">Все</button><button data-f="commit">Коммиты</button><button data-f="sync">Сервер и push</button><button data-f="lost">Потери</button><button data-f="sec">Безопасность</button></div>
+
+<details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Закоммитил в main вместо своей ветки (ещё не запушил)</b></summary><div class="body">
+<h4>Почему</h4><p>Забыл создать ветку перед работой. Коммит лёг в локальный main.</p>
+<h4>Как починить</h4><pre>git branch feature/INV-1234      <span class="c"># стикер новой ветки на текущий коммит</span>
+git reset --hard origin/main     <span class="c"># вернуть main к состоянию сервера</span>
+git switch feature/INV-1234      <span class="c"># коммиты на месте, уже в нужной ветке</span></pre>
+<p>Перед <code>reset --hard</code> посмотрите <code>git status</code>: незакоммиченные правки он выбросит. Если ветка уже есть, первая команда ответит <code>already exists</code>. Тогда не продолжайте, а перенесите коммит: <code>git switch feature/INV-1234</code>, <code>git cherry-pick main</code> и только потом <code>git switch main</code> и <code>reset</code>.</p>
+<h4>Как не допустить</h4><p>Начинать задачу с <code>git switch -c ...</code>. Запретить прямой push в main на сервере — тогда ошибка всплывёт сразу.</p></div></details>
+
+<details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Опечатка в сообщении или забыл файл в последнем коммите</b></summary><div class="body">
+<h4>Как починить</h4><pre>git add forgotten.md                       <span class="c"># если забыл файл</span>
+git commit --amend -m "Правильное сообщение"</pre>
+<p>Если коммит уже запушен в личную ветку — затем <code>git push --force-with-lease</code>. Если в общую — оставьте как есть или поправьте новым коммитом.</p></div></details>
+
+<details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Закоммитил лишнее, хочу переделать последний коммит</b></summary><div class="body">
+<pre>git reset HEAD~1    <span class="c"># коммит убран, все правки остались в файлах</span>
+<span class="c"># разложить по-новому: git add нужное, git commit</span></pre>
+<p><code>--soft</code> оставит правки в индексе, <code>--hard</code> выбросит их совсем.</p></div></details>
+
+<details class="inc" data-k="sync"><summary><span class="lv l1">легко</span><b>Push отклонён: rejected, non-fast-forward / fetch first</b></summary><div class="body">
+<h4>Почему</h4><p>На сервере в этой ветке есть коммиты, которых нет у вас. Обычный push их бы затёр.</p>
+<h4>Как починить</h4><pre>git pull --rebase    <span class="c"># или git pull, если в команде приняты merge-коммиты</span>
+<span class="c"># при конфликте — разрешить, git add, git rebase --continue</span>
+git push</pre>
+<h4>Как не допустить</h4><p>Это не ошибка, а нормальная часть совместной работы. Главное — не лечить её через <code>--force</code>.</p></div></details>
+
+<details class="inc" data-k="sync"><summary><span class="lv l1">легко</span><b>git status: «Your branch and 'origin/main' have diverged»</b></summary><div class="body">
+<h4>Почему</h4><p>У вас есть локальные коммиты, а на сервере — коммиты коллег, которых у вас нет. Ветки разошлись от общего предка.</p>
+<h4>Как починить</h4><p>Так же, как rejected push: <code>git pull --rebase</code> или <code>git pull</code>, затем <code>git push</code>. Сообщения «ahead by N» (опережаете, нужен push) и «behind by N» (отстаёте, нужен pull) — частные случаи.</p></div></details>
+
+<details class="inc" data-k="sync"><summary><span class="lv l1">легко</span><b>git pull: «fatal: Need to specify how to reconcile divergent branches»</b></summary><div class="body">
+<h4>Почему</h4><p>Ветки разошлись: у вас и на сервере есть разные новые коммиты. Современный git не выбирает за вас, слиянием или переносом их объединять, если это не настроено.</p>
+<h4>Как починить</h4><pre>git pull --no-rebase     <span class="c"># объединить слиянием</span>
+git pull --rebase        <span class="c"># или перенести свои коммиты поверх серверных</span></pre>
+<h4>Как не допустить</h4><p>Один раз задать стратегию: <code>git config --global pull.rebase false</code> (или <code>true</code>, если в команде принята линейная история).</p></div></details>
+
+<details class="inc" data-k="sync"><summary><span class="lv l2">аккуратно</span><b>Конфликт при merge или pull — не понимаю, что делать</b></summary><div class="body">
+<h4>Как починить</h4><ol class="steps">
+<li><div><code>git status</code> — список файлов в состоянии «both modified».</div></li>
+<li><div>В каждом файле найти маркеры <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, оставить правильный текст, маркеры удалить. В VS Code помогут кнопки Accept Current / Incoming / Both. Потренироваться можно в модуле <a href="#fixconf">«Реши конфликт»</a>.</div></li>
+<li><div><code>git add файл</code> для каждого, затем <code>git commit</code> (для rebase — <code>git rebase --continue</code>).</div></li>
+</ol>
+<p>Не уверены, какая версия правильная, — <code>git merge --abort</code> вернёт всё как было. Решайте вместе с автором второй правки.</p>
+<h4>Как не допустить</h4><p>Короткие ветки, частое обновление ветки свежим main, не смешивать содержательные правки с массовым переформатированием.</p></div></details>
+
+<details class="inc" data-k="lost"><summary><span class="lv l2">аккуратно</span><b>Сделал reset --hard и потерял коммиты</b></summary><div class="body">
+<h4>Как починить</h4><pre>git reflog                          <span class="c"># найти строку до reset</span>
+<span class="o">a1b2c3d HEAD@{0}: reset: moving to HEAD~3
+e5d1b02 HEAD@{1}: commit: Примеры расчёта</span>
+git reset --hard e5d1b02</pre>
+<div class="warn"><b>Незакоммиченное не вернуть</b>Reflog помнит только коммиты. Правки, которые не были закоммичены или отложены в stash, после <code>reset --hard</code> пропали. Иногда спасает локальная история файла в VS Code (Timeline) или в IDE. Если был <code>git add</code>, попробуйте <code>git fsck --lost-found</code>: содержимое могло уцелеть.</div></div></details>
+
+<details class="inc" data-k="lost"><summary><span class="lv l2">аккуратно</span><b>Удалил ветку, которую не успел влить</b></summary><div class="body">
+<p>При удалении git пишет хеш: <code>Deleted branch feature/x (was 3e1f9a0)</code>. Если сообщение потерялось — найдите хеш в <code>git reflog</code>.</p>
+<pre>git branch feature/x 3e1f9a0</pre>
+<p>Если ветка была на сервере, её проще всего восстановить оттуда: <code>git switch feature/x</code> создаст локальную копию из <code>origin/feature/x</code>.</p></div></details>
+
+<details class="inc" data-k="lost"><summary><span class="lv l2">аккуратно</span><b>Detached HEAD: сделал коммиты, а потом они пропали</b></summary><div class="body">
+<h4>Почему</h4><p>Переключились на коммит или тег (<code>git checkout a1f3c90</code>), а не на ветку. Новые коммиты висели без стикера ветки и после переключения стали «невидимыми».</p>
+<h4>Как починить</h4><pre><span class="c"># если вы ещё в detached HEAD:</span>
+git switch -c rescue-work
+<span class="c"># если уже переключились: найти коммит в reflog</span>
+git reflog
+git branch rescue-work &lt;хеш&gt;</pre></div></details>
+
+<details class="inc" data-k="lost"><summary><span class="lv l3">серьёзно</span><b>Кто-то сделал force push в общую ветку — коммиты пропали с сервера</b></summary><div class="body">
+<h4>Почему</h4><p>Коллега переписал историю у себя и выполнил <code>git push --force</code>. Сервер принял его версию, чужие коммиты из ветки исчезли.</p>
+<h4>Как починить</h4><p>У каждого, кто делал fetch до инцидента, коммиты остались локально — git распределённый. Тот, у кого самая полная копия, возвращает её:</p>
+<pre>git fetch
+<span class="o"> + b8e9567...17cb35b main -> origin/main  (forced update)</span>
+git log --oneline b8e9567..17cb35b  <span class="c"># добавлено после</span>
+git switch main
+git status
+git reset --hard b8e9567
+git push --force-with-lease         <span class="c"># договорившись с командой</span></pre>
+<p>Первый хеш в ответе <code>git fetch</code> — последний коммит до инцидента. Не увидели этой строки — ищите его в <code>git reflog show origin/main</code>. На <code>git status</code> остановитесь: незакоммиченное следующий шаг выбросит. Без <code>git fetch</code> последняя команда откажет: <code>stale info</code>. Коммиты, сделанные после инцидента, верните отдельно через <code>git cherry-pick</code>.</p>
+<h4>Как не допустить</h4><p>Защита веток: запрет force push в main, develop, release/*. В личных ветках — только <code>--force-with-lease</code>.</p></div></details>
+
+<details class="inc" data-k="sec"><summary><span class="lv l3">серьёзно</span><b>Закоммитил пароль, токен или персональные данные</b></summary><div class="body">
+<ol class="steps">
+<li><div><b>Сначала отзовите секрет</b>: смените пароль, перевыпустите токен. Если коммит был на сервере хоть минуту, считайте секрет скомпрометированным — его могли скопировать клоны, CI или зеркала.</div></li>
+<li><div>Если ещё <b>не запушили</b>: уберите файл из коммита (<code>git reset HEAD~1</code> или <code>git commit --amend</code>) и добавьте его в <code>.gitignore</code>.</div></li>
+<li><div>Если <b>запушили</b>: удаление из истории — переписывание истории всего репозитория (инструменты <code>git filter-repo</code>, BFG Repo-Cleaner), затем force push и переклонирование у всех. Делается вместе с администратором сервиса и службой безопасности: на сервере могут оставаться кеши PR и форки.</div></li>
+<li><div>Для персональных данных клиентов — эскалация по внутреннему регламенту об инцидентах.</div></li>
+</ol>
+<h4>Как не допустить</h4><p>Секреты держать в хранилищах (Vault, переменные CI), <code>.env</code> добавить в <code>.gitignore</code>, включить на сервере сканирование секретов и pre-commit-проверки.</p></div></details>
+
+<details class="inc" data-k="sync"><summary><span class="lv l2">аккуратно</span><b>Сервер не принимает push: файл слишком большой</b></summary><div class="body">
+<h4>Почему</h4><p>В коммит попала выгрузка или архив на сотни мегабайт. У сервисов есть лимиты на размер файла и пуша.</p>
+<h4>Как починить</h4><p>Удалить файл в новом коммите недостаточно: он остаётся в истории и всё равно уйдёт при push. Нужно убрать его из тех коммитов, которые ещё не на сервере:</p>
+<pre>git pull --rebase
+git reset --soft origin/main
+git restore --staged dump.csv    <span class="c"># убрать большой файл</span>
+echo "dump.csv" >> .gitignore
+git add .gitignore
+git status                       <span class="c"># только ваши файлы?</span>
+git commit -m "INV-1234: ..."
+git push</pre>
+<p><b>Первую строку не пропускайте.</b> <code>reset --soft</code> делает ваш коммит разницей с <code>origin/main</code>. Если коллега успел добавить файл, а вы его не забрали, ваш коммит этот файл удалит. Вторая строка превращает все незапушенные коммиты в правки в индексе.</p>
+<p>Работаете не в main — пишите везде вместо <code>origin/main</code> свою ветку на сервере: <code>origin/feature/…</code>. Ветки на сервере ещё нет — первую строку замените на <code>git fetch</code> и <code>git rebase origin/main</code>.</p>
+<p>Если большие файлы действительно нужны в репозитории — используйте Git LFS.</p></div></details>
+
+<details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Git открыл странный редактор, и из него не выйти</b></summary><div class="body">
+<h4>Почему</h4><p>Команда (<code>git commit</code> без <code>-m</code>, <code>git merge</code>, <code>git rebase -i</code>) открыла редактор по умолчанию — часто это Vim.</p>
+<h4>Как починить</h4><p>Нажмите <code>Esc</code>, наберите <code>:wq</code> и Enter, чтобы сохранить сообщение и продолжить. Передумали — <code>:cq</code> и Enter: git увидит отказ и остановится.</p><p>На <code>:q!</code> не надейтесь. Обычный коммит с пустым сообщением он отменит, а вот <code>merge</code>, <code>commit --amend</code> и <code>rebase -i</code> уже подготовили текст за вас и выполнятся. Слияние после <code>:cq</code> останется незаконченным: вернуть всё назад — <code>git merge --abort</code>.</p>
+<h4>Как не допустить</h4><p><code>git config --global core.editor "code --wait"</code> — тогда сообщения будут открываться во вкладке VS Code; закройте вкладку, чтобы git продолжил.</p></div></details>
+
+<details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Коммиты подписаны чужим или личным адресом почты</b></summary><div class="body">
+<h4>Почему</h4><p>В <code>git config</code> указана другая почта: например, личная вместо рабочей. Сервис не связывает такие коммиты с вашим аккаунтом.</p>
+<h4>Как починить</h4><pre>git config user.email "igor.ivanov@company.ru"   <span class="c"># для этого репозитория</span>
+git commit --amend --reset-author --no-edit      <span class="c"># переподписать последний коммит</span></pre>
+<p>Несколько незапушенных коммитов переподписывают через <code>git rebase -i</code> с командой <code>exec git commit --amend --reset-author --no-edit</code>. Запушенные в общие ветки лучше не трогать.</p></div></details>
+
+<details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Git показывает, что изменён весь файл, хотя я поменял одну строку</b></summary><div class="body">
+<h4>Почему</h4><p>Чаще всего — переносы строк (CRLF и LF) или редактор пересохранил файл в другой кодировке. Реже — изменились права на файл (macOS и Linux).</p>
+<h4>Как починить</h4><p>Настроить <code>core.autocrlf</code> и <code>.gitattributes</code> (модуль «Установка»), выставить кодировку UTF-8 в редакторе. Проверить, что дело в пробелах: <code>git diff --ignore-all-space</code>. Если виноваты права на файл — <code>git config core.fileMode false</code>.</p></div></details>
+
+<details class="inc" data-k="sync"><summary><span class="lv l1">легко</span><b>История захламлена коммитами «Merge branch 'main' of ...»</b></summary><div class="body">
+<p>Это следы обычного <code>git pull</code>, когда и у вас, и на сервере были новые коммиты. Не ошибка, но шум. Если в команде принята линейная история — <code>git config --global pull.rebase true</code>.</p></div></details>
+
+<details class="inc" data-k="commit"><summary><span class="lv l3">серьёзно</span><b>Влитый PR сломал main, нужно срочно откатить</b></summary><div class="body">
+<p>Main общий — историю не переписываем. Отменяем коммит слияния обратным коммитом:</p>
+<pre>git switch main && git pull
+git revert -m 1 &lt;хеш-merge-коммита&gt;   <span class="c"># -m 1: «сохранить сторону main»</span>
+git push                               <span class="c"># или через PR, если main защищён</span></pre>
+<p>В GitHub, GitLab и Bitbucket у влитого PR есть кнопка Revert: она создаст такой же откатывающий PR.</p>
+<div class="deep"><b>Тонкость</b>После revert слияния git считает изменения той ветки уже влитыми. Чтобы влить исправленную версию позже, придётся сделать revert самого revert-коммита или пересоздать изменения новой веткой.</div></div></details>
+
+<details class="inc" data-k="lost"><summary><span class="lv l1">легко</span><b>git stash pop закончился конфликтом</b></summary><div class="body">
+<p>При конфликте git не удаляет запись из stash — ничего не потеряно. Разрешите конфликт как обычно, затем <code>git add</code> и, когда всё в порядке, <code>git stash drop</code>, чтобы убрать запись.</p></div></details>
+<div class="quiz" data-q="incidents"></div>
+</section>
