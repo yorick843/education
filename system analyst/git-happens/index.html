@@ -257,7 +257,7 @@ flowchart LR
 </div>
 <div class="ana"><div><b>Аналогия для коммита</b>Коммит — как сохранение в компьютерной игре с подписью: «Перед битвой с боссом». Можно вернуться к любому сохранению, а подпись объясняет, что это за момент.
 <small>Отличие: сохранение в игре — копия всего мира. Коммит тоже снимок всего проекта, но неизменённые файлы git не дублирует, а ссылается на уже сохранённые.</small></div></div>
-<div class="deep"><b>Глубже: про отпечатки</b>Исторически git использует хеш SHA-1: 40 шестнадцатеричных символов, например <code>9fceb02d0ae598e95dc970b74767f19372d61af8</code>. В обиходе хватает первых 7 символов: <code>9fceb02</code>. После найденных практических коллизий SHA-1 git добавил защищённую от них реализацию и поддержку формата репозиториев на SHA-256; переход на него идёт постепенно. Для пользователя смысл один: хеш — уникальное имя коммита, и подделать историю незаметно нельзя.</div>
+<div class="deep"><b>Глубже: про отпечатки</b>Исторически git использует хеш SHA-1: 40 шестнадцатеричных символов, например <code>9fceb02d0ae598e95dc970b74767f19372d61af8</code>. В обиходе хватает первых 7 символов: <code>9fceb02</code>. После найденных практических коллизий SHA-1 git добавил защищённую от них реализацию и поддержку формата репозиториев на SHA-256. По умолчанию для новых репозиториев он станет в git 3.0: выпуск намечен на 2027 год, на 23 декабря 2026 года вышла версия 2.98. Старые репозитории от этого не изменятся. Для пользователя смысл один: хеш — уникальное имя коммита, и подделать историю незаметно нельзя.</div>
 <div class="fun"><b>Тест, который сломал репозиторий</b>В феврале 2017 года исследователи CWI Amsterdam и Google показали первую практическую коллизию SHA-1: два разных PDF-файла с одинаковым хешем. Через день разработчик браузерного движка WebKit добавил эти два файла в репозиторий как тест: проверить, что кеш браузера не путает такие файлы. Репозиторий WebKit тогда жил в Subversion, которая дедуплицирует файлы по SHA-1. Хранилище испортилось, зеркала перестали синхронизироваться, и команде пришлось вручную вычищать злополучные PDF. Git на тех же файлах не споткнулся бы: перед вычислением хеша он добавляет к содержимому заголовок с типом и размером объекта, поэтому хеши у PDF-файлов и у объектов git разные.<small>Источники: рассылка webkit-dev, 24.02.2017; PCWorld, 27.02.2017.</small></div>
 
 <h3>Git ≠ GitHub</h3>
@@ -429,9 +429,9 @@ flowchart LR
 <tr><td>Untracked → Staged</td><td><code>git add файл</code></td><td>Новый файл берётся под учёт и сразу отбирается в коммит</td></tr>
 <tr><td>Modified → Staged</td><td><code>git add файл</code></td><td>Правка отбирается в следующий коммит</td></tr>
 <tr><td>Staged → Unmodified</td><td><code>git commit</code></td><td>Отобранное сохранено в истории, файл снова совпадает с последним коммитом</td></tr>
-<tr><td>Modified → Unmodified</td><td><code>git restore файл</code></td><td>Правки выброшены, файл стал как в последнем коммите</td></tr>
+<tr><td>Modified → Unmodified</td><td><code>git restore файл</code></td><td>Правки выброшены, файл стал как в индексе. Если в индексе его нет — как в последнем коммите</td></tr>
 <tr><td>Staged → Modified</td><td><code>git restore --staged файл</code></td><td>Правка убрана из индекса, но осталась в файле</td></tr>
-<tr><td>Unmodified → Untracked</td><td><code>git rm --cached файл</code></td><td>Git перестаёт следить за файлом, сам файл остаётся на диске (так убирают случайно закоммиченный файл под .gitignore)</td></tr>
+<tr><td>Unmodified → Untracked</td><td><code>git rm --cached файл</code></td><td>Git перестаёт следить за файлом, сам файл остаётся на вашем диске (так убирают случайно закоммиченный файл под .gitignore). У коллег после git pull он с диска исчезнет</td></tr>
 </table>
 
 <h3>Коммит изнутри</h3>
@@ -566,7 +566,7 @@ git --version</pre>
 <pre>git config --global user.name "Игорь Иванов"
 git config --global user.email "igor.ivanov@company.ru"
 
-<span class="c"># ветка по умолчанию в новых репозиториях — main</span>
+<span class="c"># ветка по умолчанию в новых репозиториях — main (без этой строки до git 3.0 будет master)</span>
 git config --global init.defaultBranch main
 
 <span class="c"># редактор для сообщений коммитов — VS Code</span>
@@ -582,7 +582,7 @@ git config --global pull.rebase false
 git config --list --show-origin</pre>
 <div class="warn"><b>Без pull.rebase git pull может остановиться с ошибкой</b>В современных версиях git (примерно с 2.33), если и у вас, и на сервере появились новые коммиты, а способ объединения не настроен, <code>git pull</code> не делает ничего и пишет <code>fatal: Need to specify how to reconcile divergent branches</code>. Это не авария, а просьба выбрать стратегию. Настройте <code>pull.rebase</code> один раз, как принято в команде, и сообщение исчезнет.</div>
 <h4>Если git открыл непонятный редактор</h4>
-<p>Команды вроде <code>git commit</code> без <code>-m</code>, <code>git merge</code> или <code>git rebase -i</code> открывают редактор для сообщения. Если редактор не настроен, на macOS и в Git Bash часто открывается Vim — консольный редактор, из которого новичку трудно выйти. Выход: нажать <code>Esc</code>, затем набрать <code>:wq</code> и Enter (сохранить и выйти) или <code>:q!</code> и Enter (выйти без сохранения). Чтобы больше туда не попадать, настройте VS Code командой <code>core.editor</code> выше.</p>
+<p>Команды вроде <code>git commit</code> без <code>-m</code>, <code>git merge</code> или <code>git rebase -i</code> открывают редактор для сообщения. Если редактор не настроен, на macOS и в Git Bash часто открывается Vim — консольный редактор, из которого новичку трудно выйти. Выход: нажать <code>Esc</code>, затем набрать <code>:wq</code> и Enter (сохранить и выйти). Передумали — <code>:cq</code> и Enter: git увидит отказ и не продолжит. А <code>:q!</code> лишь закрывает редактор, и команда может выполниться с готовым текстом. Чтобы больше туда не попадать, настройте VS Code командой <code>core.editor</code> выше.</p>
 <div class="fun"><b>Миллион человек, застрявших в Vim</b>В 2012 году на Stack Overflow появился вопрос «How do I exit the Vim editor?». К 2017 году его посмотрели больше миллиона раз — по подсчётам самого Stack Overflow, это был примерно один из каждых 20 000 просмотров вопросов на сайте. Аналитики сайта заметили, что многие попадают в Vim неожиданно, например из команды git. Через десять лет у вопроса было уже около 2,7 миллиона просмотров.<small>Источники: Stack Overflow Blog, 23.05.2017; The New Stack, 2022.</small></div>
 
 <div class="note"><b>Три уровня настроек</b><code>--system</code> — для всех пользователей компьютера, <code>--global</code> — для вас во всех репозиториях, без флага — только в текущем репозитории. Более узкий уровень перекрывает более широкий: настройка репозитория важнее глобальной, глобальная — системной. Пример: в рабочих репо — рабочая почта, в личном проекте — личная (настройка без <code>--global</code> внутри этого проекта).</div>
@@ -635,16 +635,21 @@ ssh -T git@github.com</pre>
 
 <h3>6. Файл .gitignore</h3>
 <p>Список того, что git должен не замечать: временные файлы, выгрузки, личные настройки, секреты.</p>
-<pre><span class="c"># .gitignore</span>
-.DS_Store          <span class="c"># служебные файлы macOS</span>
-Thumbs.db          <span class="c"># служебные файлы Windows</span>
-~$*.docx           <span class="c"># временные файлы Word</span>
-.vscode/           <span class="c"># личные настройки редактора</span>
+<pre><span class="c"># файлы с паролями и токенами</span>
+.env
+<span class="c"># служебные файлы macOS и Windows</span>
+.DS_Store
+Thumbs.db
+<span class="c"># временные файлы Word</span>
+~$*.docx
+<span class="c"># личные настройки редактора</span>
+.vscode/
+<span class="c"># журналы и сборка</span>
 *.log
-.env               <span class="c"># файлы с паролями и токенами</span>
 build/
 node_modules/</pre>
-<div class="warn"><b>Ignore не действует задним числом</b>Если файл уже закоммичен, добавление его в .gitignore ничего не даст: git продолжит его отслеживать. Нужно сначала убрать файл из индекса, не удаляя с диска: <code>git rm --cached .env</code>, и закоммитить. А если в файле был пароль — пароль надо сменить: он остался в истории.</div>
+<div class="warn"><b>Комментарий — только отдельной строкой</b>Напишете <code>.env&nbsp;&nbsp;# пароли</code> в одну строку — git решит, что файл так и называется, вместе с решёткой, и настоящий <code>.env</code> попадёт в коммит. Проверьте себя: <code>git check-ignore -v .env</code> напечатает правило, которое сработало. Молчит — файл не защищён.</div>
+<div class="warn"><b>Ignore не действует задним числом</b>Если файл уже закоммичен, добавление его в .gitignore ничего не даст: git продолжит его отслеживать. Нужно сначала убрать файл из индекса, не удаляя с диска: <code>git rm --cached .env</code>, и закоммитить. Предупредите команду: у вас файл останется, а у коллег после <code>git pull</code> он исчезнет с диска, пусть заранее сделают копию. А если в файле был пароль — пароль надо сменить: он остался в истории.</div>
 <div class="quiz" data-q="setup"></div>
 </section>
 <section class="mod wide" id="basics" data-title="Базовые команды" data-group="Часть 1. Git">
@@ -773,7 +778,7 @@ gitGraph
 flowchart TD
   S(["Нужно работать с проектом"]) --> Q1{"Репозиторий уже<br/>есть на сервере?"}
   Q1 -- "Да" --> C1["git clone адрес"] --> C2["cd папка-проекта"] --> OK(["Готово: история и origin настроены"])
-  Q1 -- "Нет" --> A1["Создать пустой репо<br/>в веб-интерфейсе сервиса"] --> C3["git init"] --> C4["git add .<br/>git commit -m 'Первый коммит'"] --> C5["git remote add origin адрес"] --> C6["git push -u origin main"] --> OK
+  Q1 -- "Нет" --> A1["Создать пустой репо<br/>в веб-интерфейсе сервиса"] --> C3["git init -b main"] --> C4["git add .<br/>git commit -m 'Первый коммит'"] --> C5["git remote add origin адрес"] --> C6["git push -u origin main"] --> OK
   classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
   classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
   classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
@@ -783,6 +788,7 @@ flowchart TD
   class A1,S act
   class OK fin
 </pre></div>
+<div class="note"><b>error: src refspec main does not match any</b>Так отвечает последний шаг, если ветка называется <code>master</code> или в ней ещё нет ни одного коммита. Посмотрите <code>git status</code>. Переименовать ветку: <code>git branch -m main</code>.</div>
 
 <h3>Сценарий 2. Ежедневный цикл работы над задачей</h3>
 <p>Основной сценарий. Для каждой задачи — своя ветка от свежего main.</p>
@@ -923,10 +929,10 @@ flowchart TD
 <p>Здесь два удалённых репозитория: <code>origin</code> — ваш форк, куда вы пушите, и <code>upstream</code> — оригинал, откуда вы забираете свежие изменения.</p>
 
 <h3>Упражнение: пройти все сценарии на учебном репозитории</h3>
-<p>Займёт 15 минут. Нужен только git, сервер не обязателен.</p>
+<p>Займёт 15 минут. Нужен только git, сервер не обязателен. На Windows работайте в Git Bash: старый PowerShell сохранит файл в другой кодировке, и git примет его за картинку, а не за текст.</p>
 <ol class="steps">
 <li><div>Создайте учебный репозиторий и первый коммит.<pre>mkdir git-practice && cd git-practice
-git init
+git init -b main
 echo "# Учебный BRD" > brd.md
 git add brd.md
 git commit -m "Создать BRD"</pre></div></li>
@@ -1088,7 +1094,7 @@ d4a7f11 HEAD@{2}: commit: Описать округление</span>
 
 git reset --hard e5d1b02     <span class="c"># вернуть ветку туда, где она была</span>
 git branch rescue e5d1b02    <span class="c"># или создать ветку на потерянном коммите</span></pre>
-<div class="warn"><b>Reflog не спасёт незакоммиченное</b>Он помнит только коммиты. Правки, которые ни разу не попали в коммит или stash, после <code>reset --hard</code> или <code>restore</code> потеряны.</div>
+<div class="warn"><b>Reflog не спасёт незакоммиченное</b>Он помнит только коммиты. Правки, которые ни разу не попали в коммит или stash, после <code>reset --hard</code> или <code>restore</code> потеряны. Одна надежда: если вы успели сделать <code>git add</code>, содержимое файла ещё лежит в базе. Его ищут так: <code>git fsck --lost-found</code>, затем <code>git show &lt;хеш&gt;</code> для каждого <code>dangling blob</code>. Имён у находок нет, только текст.</div>
 
 <h3>Отметить версию: tag</h3>
 <p>Тег — неподвижная метка на коммите, обычно номер версии. В отличие от ветки, тег не двигается при новых коммитах.</p>
@@ -1116,8 +1122,10 @@ git clean -fd</div></div>
 <table class="stack">
 <tr><th>Команда</th><th>Что делает</th></tr>
 <tr><td><code>git push --force</code></td><td>Перезаписывает ветку на сервере в любом случае. Если за это время туда пушил коллега, его коммиты пропадут</td></tr>
-<tr><td><code>git push --force-with-lease</code></td><td>Перезаписывает, только если ветка на сервере всё ещё там, где вы её последний раз видели (<code>origin/ветка</code>). Если коллега успел что-то запушить — откажет</td></tr>
+<tr><td><code>git push --force-with-lease</code></td><td>Перезаписывает, только если ветка на сервере всё ещё там, где вы её последний раз видели (<code>origin/ветка</code>). Если коллега успел что-то запушить, а вы ещё не делали fetch — откажет</td></tr>
+<tr><td><code>git push --force-with-lease --force-if-includes</code></td><td>То же, но ещё проверяет, что коммиты с сервера вошли в вашу ветку. Нужен git 2.30 или новее</td></tr>
 </table>
+<div class="warn"><b>Где страховка не сработает</b>Редактор умеет сам делать <code>git fetch</code> в фоне. Тогда <code>origin/ветка</code> уже знает о коммите коллеги, хотя вы его не видели, и <code>--force-with-lease</code> спокойно его сотрёт. Включите вторую проверку навсегда: <code>git config --global push.useForceIfIncludes true</code>.</div>
 <p>Привычка: никогда <code>--force</code>, только <code>--force-with-lease</code>, и только для своей ветки. Ветки <code>main</code> и <code>develop</code> на сервере обычно защищены от принудительного push вовсе.</p>
 <div class="fun"><b>186 репозиториев одним движением</b>10 ноября 2013 года один из разработчиков Jenkins запустил у себя Gerrit с неудачно настроенным плагином репликации. Плагин принял локальные клоны 186 репозиториев проекта, не обновлявшиеся около двух месяцев, за эталон и «синхронизировал» с ними GitHub, по сути выполнив <code>git push --force</code>. Из официальных репозиториев пропали недели чужих коммитов. Спасла распределённость git: у других разработчиков остались свежие копии, и ветки вернули, просто запушив их обратно. Следующие дни команда писала инструмент, чтобы проверить, что ни один коммит ни в одной ветке не потерян.<small>Источник: блог Jenkins, «Summary report: git repository disruption incident of Nov 10th», 2013.</small></div>
 
@@ -1170,26 +1178,37 @@ git config --global commit.gpgsign true</pre>
 flowchart TD
   S(["Что-то пошло не так"]) --> Q1{"Изменение<br/>закоммичено?"}
   Q1 -- "Нет" --> Q2{"Оно в индексе<br/>(после git add)?"}
-  Q2 -- "Да, но не хочу его в коммите" --> C1["git restore --staged файл<br/>правки остаются в файле"]
-  Q2 -- "Нет, хочу выбросить правки" --> C2["git restore файл<br/>правки пропадут"]
+  Q2 -- "Да" --> C1["git restore --staged файл<br/>правки остаются"]
+  Q2 -- "Нет" --> C2["git restore файл<br/>правки пропадут"]
   Q1 -- "Да" --> Q3{"Коммит уже<br/>запушен?"}
-  Q3 -- "Нет" --> Q4{"Что не так?"}
-  Q4 -- "Сообщение или забыл файл<br/>в последнем коммите" --> C3["git commit --amend"]
-  Q4 -- "Коммит в принципе лишний" --> C4["git reset HEAD~1<br/>(--hard, если правки не нужны)"]
-  Q4 -- "Коммит не в той ветке" --> C5["git branch нужная-ветка<br/>git reset --hard HEAD~1<br/>git switch нужная-ветка"]
+  Q3 -- "Нет" --> N(["Смотрите<br/>схему ниже"])
   Q3 -- "Да" --> Q5{"Ветка общая<br/>(main, develop)?"}
   Q5 -- "Да" --> C6["git revert коммит<br/>git push"]
-  Q5 -- "Нет, только моя" --> C7["amend / reset / rebase<br/>затем git push --force-with-lease"]
-  S -.-> Q6{"Потерял коммиты<br/>после reset или rebase?"}
-  Q6 -.-> C8["git reflog<br/>git reset --hard HEAD@{n}"]
+  Q5 -- "Нет, только моя" --> C7["amend / reset / rebase<br/>git push --force-with-lease"]
   classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
   classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
   classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
-  class C1,C2,C3,C4,C5,C6,C7,C8 cmd
-  class Q1,Q2,Q3,Q4,Q5,Q6 q
-  class S act
+  class C1,C2,C6,C7 cmd
+  class Q1,Q2,Q3,Q5 q
+  class S,N act
 </pre></div>
-<div class="note"><b>Шпаргалка в одну строку</b>Не закоммичено — <code>restore</code>. Закоммичено, но только у меня — <code>reset</code> или <code>amend</code>. Уже в общей ветке — <code>revert</code>. Потерял — <code>reflog</code>.</div>
+<h4>Коммит ещё не на сервере</h4>
+<div class="fig"><pre class="mermaid">
+flowchart LR
+  Q4{"Что не так<br/>с последним<br/>коммитом?"}
+  Q4 --> A1["Сообщение или<br/>забыл файл"] --> C3["git commit --amend"]
+  Q4 --> A2["Он лишний"] --> C4["git reset HEAD~1<br/>с --hard правки пропадут"]
+  Q4 --> A3["Не та ветка,<br/>нужной ещё нет"] --> C5["git branch новая-ветка<br/>git reset --hard HEAD~1<br/>git switch новая-ветка"]
+  Q4 --> A4["Не та ветка,<br/>нужная уже есть"] --> C9["git switch нужная-ветка<br/>git cherry-pick хеш<br/>git switch -<br/>git reset --hard HEAD~1"]
+  classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
+  classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
+  classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
+  class C3,C4,C5,C9 cmd
+  class Q4 q
+  class A1,A2,A3,A4 act
+</pre></div>
+<div class="note"><b>Шпаргалка в одну строку</b>Не закоммичено — <code>restore</code>. Закоммичено, но только у меня — <code>reset</code> или <code>amend</code>. Уже в общей ветке — <code>revert</code>. Потерял коммиты после reset или rebase — <code>git reflog</code>, затем <code>git reset --hard HEAD@{n}</code> (сценарий 7).</div>
+<div class="warn"><b>Перед каждым reset --hard — git status</b>Команда выбросит и все незакоммиченные правки, даже если они не про этот коммит. Есть что беречь — сначала <code>git stash</code>. И выполняйте команды по одной: если первая ответила ошибкой, например <code>a branch named … already exists</code>, до <code>reset</code> не доходите.</div>
 
 <h3>Сценарий 2. Срочная задача посреди работы</h3>
 <div class="fig"><pre class="mermaid">
@@ -1197,7 +1216,9 @@ flowchart TD
   S(["Пишу раздел в feature/a,<br/>просят срочно поправить main"]) --> Q1{"Правки можно<br/>закоммитить как есть?"}
   Q1 -- "Да" --> C0["git commit -am 'WIP: ...'"] --> C2
   Q1 -- "Нет, недоделано" --> C1["git stash push -u -m 'раздел 5'"] --> C2["git switch main<br/>git pull"]
-  C2 --> C3["git switch -c hotfix/x<br/>правка, commit, push, PR"] --> C4["git switch feature/a"] --> C5["git stash pop"] --> OK(["Продолжаю с того же места"])
+  C2 --> C3["git switch -c hotfix/x<br/>правка, commit, push, PR"] --> C4["git switch feature/a"] --> Q2{"Прятали правки<br/>в stash?"}
+  Q2 -- "Да" --> C5["git stash pop"] --> OK(["Продолжаю с того же места"])
+  Q2 -- "Нет, был коммит WIP" --> OK
   classDef cmd fill:#ff4a1c,color:#fff,stroke:#ff4a1c
   classDef q fill:#fff1ec,stroke:#ff4a1c,color:#141110
   classDef act fill:#f6f3f1,stroke:#bbb,color:#141110
@@ -1686,6 +1707,7 @@ pandoc BRD.docx -t gfm -o docs/brd/brd.md --extract-media=docs/brd/media</pre>
 <h4>Как починить</h4><pre>git branch feature/INV-1234      <span class="c"># стикер новой ветки на текущий коммит</span>
 git reset --hard origin/main     <span class="c"># вернуть main к состоянию сервера</span>
 git switch feature/INV-1234      <span class="c"># коммиты на месте, уже в нужной ветке</span></pre>
+<p>Перед <code>reset --hard</code> посмотрите <code>git status</code>: незакоммиченные правки он выбросит. Если ветка уже есть, первая команда ответит <code>already exists</code>. Тогда не продолжайте, а перенесите коммит: <code>git switch feature/INV-1234</code>, <code>git cherry-pick main</code> и только потом <code>git switch main</code> и <code>reset</code>.</p>
 <h4>Как не допустить</h4><p>Начинать задачу с <code>git switch -c ...</code>. Запретить прямой push в main на сервере — тогда ошибка всплывёт сразу.</p></div></details>
 
 <details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Опечатка в сообщении или забыл файл в последнем коммите</b></summary><div class="body">
@@ -1729,7 +1751,7 @@ git pull --rebase        <span class="c"># или перенести свои к
 <span class="o">a1b2c3d HEAD@{0}: reset: moving to HEAD~3
 e5d1b02 HEAD@{1}: commit: Примеры расчёта</span>
 git reset --hard e5d1b02</pre>
-<div class="warn"><b>Незакоммиченное не вернуть</b>Reflog помнит только коммиты. Правки, которые не были закоммичены или отложены в stash, после <code>reset --hard</code> пропали. Иногда спасает локальная история файла в VS Code (Timeline) или в IDE.</div></div></details>
+<div class="warn"><b>Незакоммиченное не вернуть</b>Reflog помнит только коммиты. Правки, которые не были закоммичены или отложены в stash, после <code>reset --hard</code> пропали. Иногда спасает локальная история файла в VS Code (Timeline) или в IDE. Если был <code>git add</code>, попробуйте <code>git fsck --lost-found</code>: содержимое могло уцелеть.</div></div></details>
 
 <details class="inc" data-k="lost"><summary><span class="lv l2">аккуратно</span><b>Удалил ветку, которую не успел влить</b></summary><div class="body">
 <p>При удалении git пишет хеш: <code>Deleted branch feature/x (was 3e1f9a0)</code>. Если сообщение потерялось — найдите хеш в <code>git reflog</code>.</p>
@@ -1747,10 +1769,14 @@ git branch rescue-work &lt;хеш&gt;</pre></div></details>
 <details class="inc" data-k="lost"><summary><span class="lv l3">серьёзно</span><b>Кто-то сделал force push в общую ветку — коммиты пропали с сервера</b></summary><div class="body">
 <h4>Почему</h4><p>Коллега переписал историю у себя и выполнил <code>git push --force</code>. Сервер принял его версию, чужие коммиты из ветки исчезли.</p>
 <h4>Как починить</h4><p>У каждого, кто делал fetch до инцидента, коммиты остались локально — git распределённый. Тот, у кого самая полная копия, возвращает её:</p>
-<pre>git reflog show origin/main         <span class="c"># где была серверная ветка до инцидента</span>
+<pre>git fetch
+<span class="o"> + b8e9567...17cb35b main -> origin/main  (forced update)</span>
+git log --oneline b8e9567..17cb35b  <span class="c"># добавлено после</span>
 git switch main
-git reset --hard &lt;хеш-до-инцидента&gt;
-git push --force-with-lease         <span class="c"># по согласованию с командой</span></pre>
+git status
+git reset --hard b8e9567
+git push --force-with-lease         <span class="c"># договорившись с командой</span></pre>
+<p>Первый хеш в ответе <code>git fetch</code> — последний коммит до инцидента. Не увидели этой строки — ищите его в <code>git reflog show origin/main</code>. На <code>git status</code> остановитесь: незакоммиченное следующий шаг выбросит. Без <code>git fetch</code> последняя команда откажет: <code>stale info</code>. Коммиты, сделанные после инцидента, верните отдельно через <code>git cherry-pick</code>.</p>
 <h4>Как не допустить</h4><p>Защита веток: запрет force push в main, develop, release/*. В личных ветках — только <code>--force-with-lease</code>.</p></div></details>
 
 <details class="inc" data-k="sec"><summary><span class="lv l3">серьёзно</span><b>Закоммитил пароль, токен или персональные данные</b></summary><div class="body">
@@ -1765,16 +1791,21 @@ git push --force-with-lease         <span class="c"># по согласован�
 <details class="inc" data-k="sync"><summary><span class="lv l2">аккуратно</span><b>Сервер не принимает push: файл слишком большой</b></summary><div class="body">
 <h4>Почему</h4><p>В коммит попала выгрузка или архив на сотни мегабайт. У сервисов есть лимиты на размер файла и пуша.</p>
 <h4>Как починить</h4><p>Удалить файл в новом коммите недостаточно: он остаётся в истории и всё равно уйдёт при push. Нужно убрать его из тех коммитов, которые ещё не на сервере:</p>
-<pre>git reset --soft origin/main     <span class="c"># все незапушенные коммиты превратятся в правки в индексе</span>
-git restore --staged dump.csv    <span class="c"># убрать большой файл из индекса</span>
+<pre>git pull --rebase
+git reset --soft origin/main
+git restore --staged dump.csv    <span class="c"># убрать большой файл</span>
 echo "dump.csv" >> .gitignore
+git add .gitignore
+git status                       <span class="c"># только ваши файлы?</span>
 git commit -m "INV-1234: ..."
 git push</pre>
+<p><b>Первую строку не пропускайте.</b> <code>reset --soft</code> делает ваш коммит разницей с <code>origin/main</code>. Если коллега успел добавить файл, а вы его не забрали, ваш коммит этот файл удалит. Вторая строка превращает все незапушенные коммиты в правки в индексе.</p>
+<p>Работаете не в main — пишите везде вместо <code>origin/main</code> свою ветку на сервере: <code>origin/feature/…</code>. Ветки на сервере ещё нет — первую строку замените на <code>git fetch</code> и <code>git rebase origin/main</code>.</p>
 <p>Если большие файлы действительно нужны в репозитории — используйте Git LFS.</p></div></details>
 
 <details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Git открыл странный редактор, и из него не выйти</b></summary><div class="body">
 <h4>Почему</h4><p>Команда (<code>git commit</code> без <code>-m</code>, <code>git merge</code>, <code>git rebase -i</code>) открыла редактор по умолчанию — часто это Vim.</p>
-<h4>Как починить</h4><p>Нажмите <code>Esc</code>, наберите <code>:wq</code> и Enter, чтобы сохранить сообщение и продолжить. <code>:q!</code> и Enter — выйти без сохранения: коммит при пустом сообщении будет отменён.</p>
+<h4>Как починить</h4><p>Нажмите <code>Esc</code>, наберите <code>:wq</code> и Enter, чтобы сохранить сообщение и продолжить. Передумали — <code>:cq</code> и Enter: git увидит отказ и остановится.</p><p>На <code>:q!</code> не надейтесь. Обычный коммит с пустым сообщением он отменит, а вот <code>merge</code>, <code>commit --amend</code> и <code>rebase -i</code> уже подготовили текст за вас и выполнятся. Слияние после <code>:cq</code> останется незаконченным: вернуть всё назад — <code>git merge --abort</code>.</p>
 <h4>Как не допустить</h4><p><code>git config --global core.editor "code --wait"</code> — тогда сообщения будут открываться во вкладке VS Code; закройте вкладку, чтобы git продолжил.</p></div></details>
 
 <details class="inc" data-k="commit"><summary><span class="lv l1">легко</span><b>Коммиты подписаны чужим или личным адресом почты</b></summary><div class="body">
@@ -1989,7 +2020,7 @@ flowchart LR
 
 <h3>Pipelines (только Cloud)</h3>
 <pre><span class="c"># bitbucket-pipelines.yml — проверка Markdown в репозитории требований</span>
-image: node:20
+image: node:24
 pipelines:
   pull-requests:
     '**':
@@ -2011,7 +2042,7 @@ pipelines:
 <section class="mod wide" id="github" data-title="GitHub" data-group="Часть 2. Платформы">
 <h2>GitHub</h2>
 <p class="lead">Крупнейшая платформа для хостинга кода, принадлежит Microsoft. Центр open source: почти все публичные библиотеки и инструменты живут здесь. Корпоративно используется в облаке (GitHub Team, GitHub Enterprise Cloud) или как своя установка (GitHub Enterprise Server).</p>
-<div class="warn"><b>Ситуация в России</b>С мая 2026 года пользователи в России сообщают о проблемах с доступом к GitHub; Роскомнадзор заявлял, что не блокирует сервис. Число отдельных заблокированных страниц GitHub в 2026 году резко выросло, а мировой суд Москвы назначил на 21 декабря 2026 года рассмотрение административного дела к GitHub о локализации персональных данных (итог на момент подготовки курса неизвестен). Кроме того, с 2022 года GitHub ограничивает приватные функции для аккаунтов, связанных с санкционными организациями. Для рабочих репозиториев российские компании обычно используют внутренние Bitbucket или GitLab, а GitHub — как источник открытых библиотек. Прежде чем строить на нём процессы, проверьте политику компании.</div>
+<div class="warn"><b>Ситуация в России</b>С мая 2026 года пользователи в России сообщают о проблемах с доступом к GitHub; Роскомнадзор заявлял, что не блокирует сервис. Число отдельных заблокированных страниц GitHub в 2026 году резко выросло, а мировой суд Москвы назначил на 21 декабря 2026 года рассмотрение административного дела к GitHub о локализации персональных данных (на 23 декабря сообщений об итоге найти не удалось; штраф по этой статье — от 1 до 6 млн рублей, и сам по себе он не означает блокировку). Кроме того, с 2022 года GitHub ограничивает приватные функции для аккаунтов, связанных с санкционными организациями. Для рабочих репозиториев российские компании обычно используют внутренние Bitbucket или GitLab, а GitHub — как источник открытых библиотек. Прежде чем строить на нём процессы, проверьте политику компании.</div>
 
 <div class="fun"><b>Код в вечной мерзлоте</b>2 февраля 2020 года GitHub сделал снимок всех активных публичных репозиториев — около 21 ТБ — и записал его на 186 катушек специальной архивной плёнки, рассчитанной на 1000 лет. Плёнку отвезли на Шпицберген и заложили в Арктический всемирный архив — бывшую угольную шахту на глубине 250 метров в вечной мерзлоте, примерно в полутора километрах от знаменитого Всемирного хранилища семян. Участники проекта получили в профиле значок «Arctic Code Vault Contributor».<small>Источники: archiveprogram.github.com; GitHub Blog, 2022.</small></div>
 
@@ -2081,7 +2112,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: npx markdownlint-cli2 "docs/**/*.md"</pre>
 
 <h3>Доступ и инструменты</h3>
@@ -2129,6 +2160,7 @@ flowchart TD
 <tr><td>Guest</td><td>Видеть проект, создавать issues</td></tr>
 <tr><td>Planner</td><td>Управлять задачами и планированием без доступа к коду на запись</td></tr>
 <tr><td>Reporter</td><td>Читать код, клонировать, управлять issues</td></tr>
+<tr><td>Security Manager</td><td>Разбирать уязвимости и вести политики безопасности. Появилась в новых версиях, в вашей может не быть</td></tr>
 <tr><td>Developer</td><td>Пушить в незащищённые ветки, создавать MR, запускать пайплайны</td></tr>
 <tr><td>Maintainer</td><td>Сливать в защищённые ветки, настраивать проект, CI, защиту веток</td></tr>
 <tr><td>Owner</td><td>Всё, включая удаление и передачу проекта</td></tr>
@@ -2166,7 +2198,7 @@ stages: [lint]
 
 docs-lint:
   stage: lint
-  image: node:20
+  image: node:24
   script:
     - npx markdownlint-cli2 "docs/**/*.md"
   rules:
@@ -2174,7 +2206,7 @@ docs-lint:
 
 openapi-validate:
   stage: lint
-  image: node:20
+  image: node:24
   script:
     - npx @redocly/cli lint api/openapi.yaml</pre>
 <p>Статус пайплайна виден прямо в MR, логи задач — по клику. Build → Pipelines показывает историю запусков, Operate → Environments — что и куда выкачено.</p>
