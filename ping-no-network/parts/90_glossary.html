@@ -1,0 +1,52 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, курсы и видео по теме, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Пишу о поломке</h4><p>Откуда пробовали · имя или адрес · время до минуты · ошибка дословно.</p></div>
+<div class="card"><h4>Ищу участок</h4><p>Имя нашлось? → Соединились? → Сертификат принят? → Кто прислал код?</p></div>
+<div class="card"><h4>Читаю скорость ошибки</h4><p>Мгновенно — кто-то ответил отказом. После ожидания — отбросили молча или никого нет.</p></div>
+<div class="card"><h4>Прошу доступ</h4><p>Кто начинает · откуда · куда · порт · среда · зачем · до какой даты · владелец.</p></div>
+<div class="card"><h4>Расставляю сроки</h4><p>Приложение ждёт дольше балансировщика, балансировщик — дольше сервиса, сервис — дольше базы.</p></div>
+<div class="card"><h4>Готовлю переезд</h4><p>Уменьшить TTL заранее → сменить адрес → держать старый сервер, пока на него идут → вернуть TTL.</p></div>
+<div class="card"><h4>Смотрю схему</h4><p>Направление · порт · границы · где кончается шифрование · что в одном экземпляре · что чужое · чего нет.</p></div>
+<div class="card"><h4>Веду аварию</h4><p>Один ведущий · четыре факта · что меняли · вернуть · проверить снаружи · записать хронологию.</p></div></div>
+<h3>Коды ответа</h3><p><span class="tag"><b>413</b> запрос слишком большой</span> <span class="tag"><b>429</b> слишком часто</span> <span class="tag"><b>500</b> сломался сервис</span> <span class="tag"><b>502</b> экземпляр ответил отказом</span> <span class="tag"><b>503</b> отдать некому</span> <span class="tag"><b>504</b> сервис не успел</span></p>
+<h3>Номера ошибок curl</h3><p><span class="tag"><b>6</b> имя не нашлось</span> <span class="tag"><b>7</b> порт никто не слушает</span> <span class="tag"><b>28</b> не дождались</span> <span class="tag"><b>60</b> сертификат</span></p>
+<h3>Порты</h3><p><span class="tag"><b>443</b> HTTPS</span> <span class="tag"><b>80</b> HTTP</span> <span class="tag"><b>53</b> DNS</span> <span class="tag"><b>22</b> SSH</span> <span class="tag"><b>5432</b> PostgreSQL</span> <span class="tag"><b>1521</b> Oracle</span> <span class="tag"><b>9092</b> Kafka</span> <span class="tag"><b>5672</b> RabbitMQ</span></p>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> видеокурс Андрея Созыкина, на русском и короткими роликами. Если времени мало, прочитайте историю о письмах на 500 миль: она учит слушать пользователей.</p>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.labirint.ru/books/737421/" target="_blank" rel="noopener">Компьютерные сети. Принципы, технологии, протоколы</a><br><small>Виктор и Наталия Олифер, 6-е юбилейное издание · на русском · платно</small></td><td>Главный русский учебник по сетям. Читать подряд не нужно: берите как справочник по нужной главе</td><td><a href="#addr">Адреса и порты</a>, <a href="#tcp">Соединение, задержки</a></td></tr>
+<tr><td><a href="https://litres.com/book/endru-tanenbaum/komputernye-seti-42227980/" target="_blank" rel="noopener">Компьютерные сети</a><br><small>Эндрю Таненбаум и соавторы, 6-е издание, перевод 2023 года · на русском · платно</small></td><td>Почти тысяча страниц о том, почему сети устроены именно так. Для системных аналитиков, которым мало блоков «Глубже»</td><td><a href="#tcp">Соединение, задержки</a>, <a href="#tls">HTTPS и сертификаты</a></td></tr>
+<tr><td><a href="https://hpbn.co/" target="_blank" rel="noopener">High Performance Browser Networking</a><br><small>Илья Григорик, 2013 · на английском · бесплатно</small></td><td>Почему задержка важнее ширины канала и как от неё страдают сайты. Книга старая, но физика не изменилась</td><td><a href="#tcp">Соединение, задержки</a>, <a href="#tls">HTTPS и сертификаты</a></td></tr>
+</table>
+<h3>Курсы</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/articles/315116/" target="_blank" rel="noopener">Компьютерные сети, курс Андрея Созыкина</a><br><small>статья автора о курсе · видео на русском · бесплатно</small></td><td>Короткие ролики по 5–15 минут от университетского преподавателя. Видео лежат на YouTube, ищите по имени автора</td><td><a href="#path">Путь запроса</a>, <a href="#addr">Адреса и порты</a>, <a href="#dns">DNS</a></td></tr>
+<tr><td><a href="https://stepik.org/course/253165" target="_blank" rel="noopener">Компьютерные сети: практический курс (введение)</a><br><small>Stepik · на русском · бесплатно</small></td><td>Для тех, кто хочет настраивать сеть своими руками. Рассчитывайте на десятки часов</td><td><a href="#addr">Адреса и порты</a>, <a href="#zones">Контуры</a></td></tr>
+<tr><td><a href="https://stepik.org/course/99188" target="_blank" rel="noopener">Kubernetes для пользователей</a><br><small>Stepik · на русском · бесплатно</small></td><td>Восемь часов о том, как запускать приложения, а не строить кластеры</td><td><a href="#k8s">Docker и Kubernetes</a></td></tr>
+<tr><td><a href="https://yandex.cloud/ru/training/kubernetes" target="_blank" rel="noopener">Yandex Managed Service for Kubernetes</a><br><small>Yandex Cloud · на русском · бесплатно, около 24 часов</small></td><td>Есть отдельная тема о сети и видах Service в настоящем облаке</td><td><a href="#k8s">Docker и Kubernetes</a></td></tr>
+</table>
+<h3>Видео и лекции</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://jvns.ca/blog/2023/05/08/new-talk-learning-dns-in-10-years/" target="_blank" rel="noopener">Learning DNS in 10 years</a><br><small>Джулия Эванс · на английском · видео и расшифровка</small></td><td>О DNS и о том, как вообще учиться сложному: смотреть на настоящие запросы, а не на теорию</td><td><a href="#dns">DNS</a>, <a href="#tools">Команды</a></td></tr>
+<tr><td><a href="https://www.freecodecamp.org/news/computer-networking-fundamentals/" target="_blank" rel="noopener">Computer Networking Fundamentals</a><br><small>freeCodeCamp · на английском · 12 часов · бесплатно</small></td><td>Полный курс одним видео. Удобно смотреть кусками по оглавлению</td><td><a href="#path">Путь запроса</a>, <a href="#tcp">Соединение, задержки</a></td></tr>
+</table>
+<h3>Статьи и разборы аварий</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://ibiblio.org/harris/500milemail.html" target="_blank" rel="noopener">The case of the 500-mile email</a><br><small>Трей Харрис, 2002 · на английском</small></td><td>Лучшая история о том, что странная жалоба бывает точной</td><td><a href="#tcp">Соединение, задержки</a></td></tr>
+<tr><td><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank" rel="noopener">More details about the October 4 outage</a><br><small>Meta Engineering, 2021 · на английском</small></td><td>Как компания сама описывает свою аварию: честно и по шагам</td><td><a href="#dns">DNS</a>, <a href="#lead">Что решает руководитель</a></td></tr>
+<tr><td><a href="https://blog.cloudflare.com/october-2021-facebook-outage" target="_blank" rel="noopener">Understanding How Facebook Disappeared from the Internet</a><br><small>Cloudflare, 2021 · на английском</small></td><td>Та же авария снаружи: что увидел остальной интернет</td><td><a href="#dns">DNS</a>, <a href="#lead">Что решает руководитель</a></td></tr>
+<tr><td><a href="https://habr.com/ru/post/683256" target="_blank" rel="noopener">Основные принципы работы сети в Kubernetes</a><br><small>перевод команды VK Cloud, «Хабр» · на русском</small></td><td>Путь запроса внутри кластера, подробнее нашего модуля</td><td><a href="#k8s">Docker и Kubernetes</a></td></tr>
+</table>
+<h3>Потрогать руками</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://jvns.ca/blog/2021/12/15/mess-with-dns/" target="_blank" rel="noopener">Mess with DNS</a><br><small>Джулия Эванс, статья со ссылкой на песочницу · на английском · бесплатно</small></td><td>Настоящий сервер DNS, где можно создавать записи и ломать их без последствий</td><td><a href="#dns">DNS</a></td></tr>
+<tr><td><b>Сети для самых маленьких</b><br><small>команда linkmeup · на русском · бесплатно</small></td><td>Цикл статей о том, как строят сеть вымышленной компании. Название обманчиво: дальше первых глав становится сложно</td><td><a href="#zones">Контуры</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору. Где указано «бесплатно», платить не нужно; у остальных цену смотрите на странице.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>

@@ -1,0 +1,57 @@
+<section class="mod wide" id="tools" data-title="Команды на своём компьютере" data-group="Часть 3. Когда сломалось" data-desc="ping, nslookup, проверка порта, curl и DevTools: что спросить и как прочитать ответ">
+<style>.os{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.os button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}</style>
+<h2>Команды на своём компьютере</h2>
+<p class="lead">Пять проверок, которые не требуют прав администратора. За три минуты вы узнаете, на какой остановке застрял запрос.</p>
+<div class="warn"><b>Осторожно: проверяйте только своё</b>Одна проверка адреса своей компании или партнёра, с которым вы работаете, — обычное дело. Перебирать чужие адреса и порты нельзя: защита увидит в этом подготовку к атаке, и будет права. Для тренировки подойдёт <code>example.com</code>: этот домен отдан под примеры.</div>
+<p>Откройте терминал. В Windows: клавиша Windows, напишите <code>powershell</code>, Enter. На Mac: Cmd + пробел, <code>terminal</code>, Enter.</p>
+<div class="os" id="osB"><button type="button" class="on" data-os="w">Windows</button><button type="button" data-os="m">Mac и Linux</button></div>
+<h3>1. Нашлось ли имя</h3>
+<pre data-w="nslookup example.com" data-m="nslookup example.com"></pre>
+<table class="stack"><tr><th>Ответ</th><th>Что значит</th></tr>
+<tr><td>Строки <code>Name</code> и <code>Address</code> с числами</td><td>имя работает. Сравните адрес с тем, который ждёте</td></tr>
+<tr><td><code>Non-existent domain</code> или <code>NXDOMAIN</code></td><td>такого имени нет. Проверьте опечатку и VPN</td></tr>
+<tr><td><code>Non-authoritative answer</code></td><td>не ошибка: ответ взят из памяти, а не у хозяина имени</td></tr></table>
+<h3>2. Отвечает ли машина</h3>
+<pre data-w="ping example.com" data-m="ping -c 4 example.com"></pre>
+<table class="stack"><tr><th>Ответ</th><th>Что значит</th></tr>
+<tr><td><code>время=12мс</code> или <code>time=12 ms</code></td><td>машина отвечает, дорога туда и обратно 12 мс. О самом сервисе это не говорит ничего</td></tr>
+<tr><td>«Превышен интервал ожидания» или <code>Request timeout</code></td><td><b>тоже ничего не доказывает:</b> на многих серверах ответ на пинг выключен</td></tr></table>
+<p>Итого: удачный пинг говорит «машина есть», неудачный не говорит ничего. Поэтому следующий шаг обязателен.</p>
+<h3>3. Открыт ли порт</h3>
+<pre data-w="Test-NetConnection example.com -Port 443" data-m="nc -vz example.com 443"></pre>
+<table class="stack"><tr><th>Ответ</th><th>Что значит</th></tr>
+<tr><td><code>TcpTestSucceeded : True</code> или <code>succeeded</code></td><td>экран пустил, программа на порту есть</td></tr>
+<tr><td>Быстрый отказ, <code>refused</code></td><td>машина есть, программы на порту нет</td></tr>
+<tr><td>Долгое ожидание, потом <code>False</code> или <code>timed out</code></td><td>скорее всего, экран</td></tr></table>
+<h3>4. Что ответил сервис</h3>
+<pre data-w="curl.exe -v https://example.com" data-m="curl -v https://example.com"></pre>
+<p><code>curl</code> отправляет запрос, как браузер, но показывает всё, что было по дороге. Ключ <code>-v</code> значит «подробно». В старой оболочке Windows слово <code>curl</code> без <code>.exe</code> запускает другую команду, поэтому окончание важно.</p>
+<p>Ищите первую строку с ошибкой. Номер в скобках надёжнее текста: текст меняется от версии к версии.</p>
+<table class="stack"><tr><th>Ошибка curl</th><th>Участок</th></tr>
+<tr><td><code>(6) Could not resolve host</code></td><td>DNS</td></tr>
+<tr><td><code>(7) Failed to connect … Couldn't connect to server</code></td><td>соединение отклонено: порт никто не слушает</td></tr>
+<tr><td><code>(28) … timed out</code></td><td>не дождались: экран, маршрут или медленный сервис</td></tr>
+<tr><td><code>(60) SSL certificate problem</code></td><td>сертификат, причина написана рядом</td></tr>
+<tr><td>Строка <code>&lt; HTTP/2 502</code> или другой код</td><td>дорога исправна, смотрите код</td></tr></table>
+<h3>5. На что ушло время</h3>
+<pre data-w="curl.exe -s -o NUL -w &quot;DNS %{time_namelookup}  TCP %{time_connect}  TLS %{time_appconnect}  first byte %{time_starttransfer}  total %{time_total}\n&quot; https://example.com" data-m="curl -s -o /dev/null -w &quot;DNS %{time_namelookup}  TCP %{time_connect}  TLS %{time_appconnect}  first byte %{time_starttransfer}  total %{time_total}\n&quot; https://example.com"></pre>
+<p>Числа — секунды <b>от начала</b>, а не длительность каждого этапа. Чтобы узнать этап, вычитайте предыдущее. Разберём пример:</p>
+<pre>DNS 0.021  TCP 0.085  TLS 0.151  first byte 2.347  total 2.351</pre>
+<table class="stack"><tr><th>Этап</th><th>Вычитаем</th><th>Длительность</th><th>Вывод</th></tr>
+<tr><td>Поиск адреса</td><td>0,021</td><td>21 мс</td><td>нормально</td></tr>
+<tr><td>Приветствие TCP</td><td>0,085 − 0,021</td><td>64 мс</td><td>это длина дороги туда и обратно</td></tr>
+<tr><td>Шифрование</td><td>0,151 − 0,085</td><td>66 мс</td><td>ещё одна поездка</td></tr>
+<tr><td><b>Ожидание первого байта</b></td><td>2,347 − 0,151</td><td><b>2196 мс</b></td><td>думал сервис, сеть ни при чём</td></tr>
+<tr><td>Получение ответа</td><td>2,351 − 2,347</td><td>4 мс</td><td>ответ маленький</td></tr></table>
+<h3>То же самое в браузере</h3>
+<ol class="steps"><li><div>Откройте страницу и нажмите <b>F12</b>, на Mac — <b>Cmd + Option + I</b>. Перейдите на вкладку <b>Network</b> («Сеть»).</div></li>
+<li><div>Обновите страницу. Каждая строка — один запрос. Красные — с ошибкой.</div></li>
+<li><div>Нажмите на строку и откройте <b>Timing</b> («Время»). Длинная полоса <b>Waiting for server response</b> — думает сервис. Длинная <b>Content Download</b> — большой ответ или узкий канал.</div></li>
+<li><div>Посчитайте строки. Сорок запросов к одному сервису подряд — находка сама по себе.</div></li></ol>
+<div class="warn"><b>Осторожно: в журнале браузера — пропуска</b>Файл HAR, который просит поддержка, содержит заголовки с пропуском в ваш аккаунт. Не отправляйте его в общий чат: сначала уберите <code>Authorization</code> и <code>Cookie</code>.</div>
+<div class="deep"><b>Глубже: дорога по шагам</b>Команда <code>tracert example.com</code> (Windows) или <code>traceroute example.com</code> (Mac, Linux) показывает маршрутизаторы по дороге. Звёздочки посередине не поломка: многие узлы просто не отвечают на такие вопросы. Настораживает, если после какого-то места звёздочки до самого конца. Но и это не доказательство, проверьте порт.</div>
+<div class="note"><b>Что приложить к задаче</b>Команда, её полный ответ, время с часовым поясом и откуда проверяли: офис, VPN или мобильный интернет.</div>
+<div class="quiz" data-q="tools"></div>
+<script>{const s=document.getElementById('tools');const set=o=>{s.querySelectorAll('#osB button').forEach(b=>b.classList.toggle('on',b.dataset.os===o));s.querySelectorAll('pre[data-w]').forEach(p=>{const b=p.querySelector('.cp');p.textContent=p.dataset[o];if(b)p.append(b)})};
+s.querySelectorAll('#osB button').forEach(b=>b.onclick=()=>set(b.dataset.os));set(/Win/.test(navigator.platform)?'w':/Mac|Linux/.test(navigator.platform)?'m':'w')}</script>
+</section>

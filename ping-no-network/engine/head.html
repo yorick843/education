@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" data-course="{{id}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} — {{subtitle}}</title>
+<meta name="claude:search" content="{{search}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<header class="top"><b>{{title}}</b><span class="sub">{{subtitle}}</span><span class="prog" id="progTxt"></span><div class="bar"><span id="progBar"></span></div>
+<div class="zm" role="group" aria-label="Масштаб страницы"><button type="button" id="zOut" aria-label="Уменьшить масштаб">A−</button><button type="button" id="zRst" aria-label="Сбросить масштаб до 100%">100%</button><button type="button" id="zIn" aria-label="Увеличить масштаб">A+</button></div></header>
+<div class="wrap">
+<nav class="side" id="nav" aria-label="Модули курса"></nav>
+<main id="main">

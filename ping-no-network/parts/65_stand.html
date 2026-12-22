@@ -1,0 +1,99 @@
+<section class="mod wide" id="stand" data-title="Стенд «Проследи запрос»" data-group="Часть 3. Когда сломалось" data-desc="Двенадцать поломок на дороге от телефона до базы: предскажите, что увидит инвестор" data-min="45-60" data-noterms>
+<style>
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:16px}html.narrow .sg{grid-template-columns:minmax(0,1fr)}
+.sb{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}.sb h4{margin:0 0 8px}.sl{display:grid;gap:5px}.sl button{text-align:left;font-size:15px;background:var(--bg)}.sl button.on{border-color:var(--acc);background:var(--soft)}.sl .mk{float:right;font-weight:700}.mk.y{color:var(--ok)}.mk.n{color:var(--warn)}
+.sb select{font:15px var(--txt);width:100%;min-height:44px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.sb label{display:block;font-size:14.5px;margin:0 0 9px}
+.sn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}@media(max-width:760px){.sn{grid-template-columns:repeat(3,minmax(0,1fr))}}.sn>div{border:2px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-size:14px;line-height:1.25;min-height:62px}.sn b{display:block}.sn .y{border-color:var(--ok)}.sn .x{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.sph{border:2px solid var(--ink);border-radius:16px;padding:14px;text-align:center;font-size:17px;min-height:58px;margin:10px 0;overflow-wrap:anywhere}
+.sb pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font-size:13.5px;min-height:60px}.sb pre .cp{display:none}.sb .bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tl{margin:6px 0 0;padding:0;list-style:none;font-size:15px}.tl li{display:grid;grid-template-columns:74px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}.tl span{font-family:var(--mono);font-size:13.5px;color:var(--mut)}.mis{list-style:none;padding:0;margin:0;font-size:15px}.mis li{padding:4px 0}.mis b{color:var(--mut)}.mis .d b{color:var(--ok)}
+</style>
+<h2>Стенд «Проследи запрос»</h2>
+<p class="lead">Перед вами вся дорога «Тихой гавани». Сломайте один участок, предскажите, что увидит инвестор, и отправьте запрос.</p>
+<div class="note"><b>Чем стенд отличается от жизни</b>Запрос здесь считается честно, участок за участком, но сеть упрощена: одна поломка за раз, дорога всегда 64 мс, балансировщик не повторяет неудачный запрос на соседнем экземпляре. Настоящий часто повторяет. Команды внизу показывают сокращённые ответы.</div>
+<ol class="steps"><li><div>Выберите поломку и сделайте прогноз.</div></li><li><div>Отправьте запрос: стенд покажет, где он остановился и через сколько секунд.</div></li><li><div>Нажмите «Проверить командами» и сравните, что видно с вашего компьютера. Потом выполните пять заданий.</div></li></ol>
+<div class="widget sg"><div>
+<div class="sb"><h4>Поломки <span id="sN" style="font-weight:400;color:var(--mut)"></span></h4><div class="sl" id="sL"></div></div>
+<div class="sb"><h4>Настройки</h4><label>Что делает инвестор<select id="sO"><option value="read">Открывает портфель</option><option value="order">Отправляет заявку на покупку</option></select></label>
+<label>Приложение ждёт ответа<select id="sA"><option value="2">2 секунды</option><option value="10" selected>10 секунд</option><option value="60">60 секунд</option></select></label>
+<label>Балансировщик ждёт сервис<select id="sB"><option value="5" selected>5 секунд</option><option value="60">60 секунд</option></select></label><p style="font-size:14.5px;margin:0">Сервис всегда ждёт базу 3 секунды.</p></div></div>
+<div><div class="sb"><h4 id="sH"></h4><p id="sD" style="margin:0 0 10px"></p><label>Что увидит инвестор?<select id="sP"></select></label><div class="bt"><button type="button" class="pri" id="sGo">Отправить запрос</button><button type="button" id="sC">Проверить командами</button></div>
+<div class="sn" id="sW"></div><div class="sph" id="sS" aria-live="polite"></div><ul class="tl" id="sT"></ul><p id="sV" style="font-weight:600;margin:10px 0 0" aria-live="polite"></p><p id="sX" style="margin:4px 0 0"></p></div>
+<div class="sb" id="sK" hidden><h4>Что видно с вашего компьютера</h4><pre id="sQ"></pre><p id="sY" style="margin:0"></p></div>
+<div class="sb"><h4>Задания</h4><ul class="mis" id="sM"></ul><div class="bt" style="margin-bottom:0"><button type="button" id="sR">Начать заново</button></div></div></div></div>
+<h3>Что унести со стенда</h3>
+<ul><li><b>Пинг дважды обманул.</b> Он отвечал, когда портфель был закрыт, и молчал, когда всё работало.</li><li><b>Скорость ошибки — диагноз.</b> Мгновенный отказ и долгая тишина ведут к разным командам.</li><li><b>Сообщает не виноватый, а нетерпеливый.</b> Одна и та же медленная работа сервиса выглядит как 504 или как «нет ответа» — смотря чей срок короче.</li><li><b>Ошибка на экране не отменяет заявку.</b> Повторять без ключа повтора опасно.</li></ul>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const OKC={dns:'ok',fw:'open',ping:1,port:1,cert:'ok',clock:0,a:1,b:1,hc:1,slow:.2,db:1};
+const M=[
+{t:'Ничего не сломано',d:'Начните с исправной дороги, чтобы было с чем сравнивать.',c:{},w:'Почти всё время ушло на поездки: приветствие, шифрование, сам запрос. Сервис думал 0,2 секунды.'},
+{t:'Удалили запись DNS',d:'Чистили старые записи и убрали лишнюю.',c:{dns:'none'},w:'Телефон не узнал адреса и никуда не пошёл. На балансировщике и в журнале сервиса пусто. Звонить тому, кто ведёт домен.'},
+{t:'DNS ведёт на старый адрес',d:'Сервер переехал и выключен по старому адресу, а запись забыли.',c:{dns:'old'},w:'Имя нашлось, но по этому адресу никого нет. Выглядит как закрытый экран, а виноват DNS. Поэтому найденный адрес всегда сверяют с ожидаемым.'},
+{t:'Экран закрыл порт 443',d:'После обновления правил порт 443 молча отбрасывается. Пинг разрешён.',c:{fw:'drop'},w:'Вот оно, название курса: машина на пинг отвечает, а к программе не пускают. Звонить сетевой команде: откуда, куда, порт 443, время.'},
+{t:'Остановлен балансировщик',d:'Сервер включён, но программа, которая слушает 443, не запустилась.',c:{port:0},w:'Машина на месте и сразу сказала: «на этом порту никого». Быстрый отказ отличает эту поломку от закрытого экрана. Звонить платформенной команде.'},
+{t:'Истёк сертификат',d:'Срок кончился сегодня в полночь.',c:{cert:'expired'},w:'Дорога исправна, но приложение отказалось разговаривать с тем, у кого просрочен паспорт. Запрос портфеля так и не отправлен.'},
+{t:'Сертификат на другое имя',d:'Новый сертификат выпустили для www, а про api забыли.',c:{cert:'name'},w:'Срок в порядке, имя чужое. В заявке на сертификат перечисляют все имена, под которыми сервис открывают.'},
+{t:'На телефоне сбиты часы',d:'Телефон сел, и после зарядки на нём январь 2020 года.',c:{clock:-1},w:'Для этого телефона сертификат ещё не начал действовать. Сломано у одного человека, у остальных всё работает.'},
+{t:'Оба экземпляра остановлены',d:'Релиз не поднялся. Проверка здоровья это заметила.',c:{a:0,b:0},w:'Балансировщик жив и честно говорит: отдавать некому. Звонить команде сервиса.'},
+{t:'Упал один из двух',d:'Экземпляр 1 не отвечает, а проверка здоровья выключена.',c:{a:0,hc:0},w:'Отправьте запрос ещё раз: ошибка будет через раз. С включённой проверкой здоровья больной экземпляр исключили бы, и инвестор ничего не заметил.'},
+{t:'Сервис думает 8 секунд',d:'Экземпляры живы, но отчёт считается долго.',c:{slow:8},w:'Сервис не сломан, он медленный. Об ошибке сообщает тот, чьё терпение кончилось первым. Поменяйте сроки ожидания слева и сравните.'},
+{t:'Экран закрыл базу',d:'Сервис переехал в новую подсеть, а правило для базы осталось старым.',c:{db:0},w:'Снаружи всё исправно: ошибку прислал сам сервис, подождав базу 3 секунды. Экраны бывают не только на входе.'},
+{t:'Выключили ответ на пинг',d:'Безопасность запретила пинг снаружи.',c:{ping:0},w:'Портфель открывается, а пинг молчит. Неудачный пинг не доказывает ничего.'}];
+const P=[['','Ваш прогноз…'],['ok','Всё получится'],['dns','Сразу: «Сервер не найден»'],['ref','Сразу: «Не удалось подключиться»'],['wait','После ожидания: «Нет ответа»'],['cert','Предупреждение о сертификате'],['500','Ошибка 500'],['502','Ошибка 502'],['503','Ошибка 503'],['504','Ошибка 504']];
+const NM=['Телефон','DNS','Экран','Баланси- ровщик','Сервис','База'],IP='203.0.113.10',OLD='203.0.113.77',HOST='api.tihaya-gavan.example';
+const TASK=[['ping','Найти поломку, при которой пинг отвечает, а портфель не открывается. Докажите командами.'],['noping','Найти случай, когда пинг молчит, а всё работает. Докажите командами.'],['half','Получить ошибку 502 через раз: один запрос удачный, следующий нет.'],['ghost','Поймать заявку-призрак: на экране ошибка, а заявка создана.'],['slow','Дождаться ответа от сервиса, который думает 8 секунд.']];
+let cur=0,n=0,done={},task={},last=null,ran=null;
+const cfg=()=>({...OKC,...M[cur].c,ta:+$('sA').value,tl:+$('sB').value,op:$('sO').value});
+/* Запрос идёт по участкам, время накапливается. at — последняя остановка, до которой дошли */
+function send(c,k){const g=[],L=(t,x)=>g.push([t,x]),end=(r,at,t,x,made)=>{L(t,x);return{r,at,t,g,made:!!made}};let t=0;
+ const gaveUp=(at,made)=>end('wait',at,c.ta,'приложение устало ждать и показало ошибку',made);
+ L(0,'телефон спрашивает адрес '+HOST);t=.02;
+ if(c.dns==='none')return end('dns',1,t,'DNS: такого имени нет');
+ L(t,'DNS: адрес '+(c.dns==='old'?OLD:IP));
+ if(c.dns==='old'){L(t,'стучимся на '+OLD+':443, тишина');return gaveUp(1)}
+ if(c.fw==='drop'){L(t,'стучимся на '+IP+':443, экран молча отбросил');return gaveUp(2)}
+ t+=.064;if(!c.port)return end('ref',3,t,'сервер: на порту 443 никого нет');
+ L(t,'соединились с балансировщиком');t+=.064;
+ if(c.cert==='expired')return end('cert',3,t,'сертификат истёк, приложение прервало разговор');
+ if(c.cert==='name')return end('cert',3,t,'сертификат выдан на www.tihaya-gavan.example, а не на api');
+ if(c.clock)return end('cert',3,t,'по часам телефона сертификат ещё не действует');
+ L(t,'сертификат в порядке, отправляем запрос');t+=.032;
+ const all=[c.a,c.b],pool=[0,1].filter(i=>!c.hc||all[i]);
+ if(!pool.length)return end('503',3,t+.032,'балансировщик: живых экземпляров нет, 503');
+ const i=pool[k%pool.length];L(t,'балансировщик выбрал экземпляр '+(i+1));
+ if(!all[i])return end('502',4,t+.032,'экземпляр '+(i+1)+' не отвечает, балансировщик вернул 502');
+ const work=c.db?c.slow:3,made=c.db&&c.op==='order',lim=Math.min(work,c.tl);
+ if(!c.db)L(t,'сервис стучится в базу 10.20.3.5:5432, тишина');
+ if(t+lim+.032>c.ta)return gaveUp(c.db?4:5,made);
+ if(work>c.tl)return end('504',4,t+c.tl+.032,'балансировщик ждал сервис '+c.tl+' с и вернул 504',made);
+ if(!c.db)return end('500',5,t+work+.032,'сервис ждал базу 3 с и вернул 500');
+ L(t+work,c.op==='order'?'сервис записал заявку в базу':'сервис прочитал портфель из базы');
+ return end('ok',5,t+work+.032,'ответ 200 на телефоне',made)}
+const SCR=(r,c)=>({ok:c.op==='order'?'Заявка принята':'Портфель: 3 бумаги, 128 400,00 ₽',dns:'Сервер не найден',ref:'Не удалось подключиться',wait:'Нет ответа. Проверьте интернет',cert:'Подключение не защищено','500':'Ошибка 500. Мы уже разбираемся','502':'Ошибка 502','503':'Ошибка 503. Сервис временно недоступен','504':'Ошибка 504'})[r];
+const sec=t=>t.toFixed(2).replace('.',',')+' с';
+const pingOk=c=>c.dns==='ok'&&!!c.ping;
+function cmds(c){const x=send({...c,clock:0,op:'read'},n),o=[];
+ o.push('> nslookup '+HOST,c.dns==='none'?'Non-existent domain':'Address: '+(c.dns==='old'?OLD:IP),'');
+ o.push('> ping '+HOST,c.dns==='none'?'Не удалось обнаружить узел':pingOk(c)?'Ответ от '+IP+': время=64мс':'Превышен интервал ожидания для запроса','');
+ o.push('> проверка порта 443',c.dns==='none'?'Имя не найдено':c.dns==='old'||c.fw==='drop'?'долгое ожидание… порт недоступен':c.port?'порт открыт':'отказ сразу: порт закрыт','');
+ const E={dns:'curl: (6) Could not resolve host: '+HOST,ref:"curl: (7) Failed to connect to "+HOST+" port 443: Couldn't connect to server",wait:'curl: (28) Operation timed out after '+c.ta+'000 milliseconds',cert:c.cert==='expired'?'curl: (60) SSL certificate problem: certificate has expired':'curl: (60) SSL: no alternative certificate subject name matches target host name'};
+ o.push('> curl -v --max-time '+c.ta+' https://'+HOST+'/v1/portfolio',E[x.r]||'< HTTP/2 '+(x.r==='ok'?'200':x.r));return[o.join('\n'),x]}
+function hit(k){if(!task[k]){task[k]=1;drawT()}}
+function drawT(){$('sM').innerHTML=TASK.map(([k,t])=>`<li class="${task[k]?'d':''}"><b>${task[k]?'✓':'○'}</b> ${t}</li>`).join('')}
+function drawL(){$('sL').innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}">${m.t}${done[i]===undefined?'':`<span class="mk ${done[i]?'y':'n'}">${done[i]?'✓':'иначе'}</span>`}</button>`).join('');
+ const k=Object.keys(done).length;$('sN').textContent=k?`· проверено ${k} из ${M.length}, угадано ${Object.values(done).filter(Boolean).length}`:'';$('sL').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;clear();drawL()})}
+function nodes(x){$('sW').innerHTML=NM.map((a,i)=>{const s=!x?'':i<x.at||x.r==='ok'?'y':i===x.at?'x':'';return`<div class="${s}"><b>${a}</b>${!x?'':s==='y'?'пройден':s==='x'?'стоп':'не дошли'}</div>`}).join('')}
+function clear(){n=0;last=ran=null;$('sH').textContent=M[cur].t;$('sD').textContent=M[cur].d;$('sP').value='';nodes();$('sS').textContent='Экран инвестора';$('sT').innerHTML='';$('sV').textContent=$('sX').textContent='';$('sK').hidden=true}
+$('sP').innerHTML=P.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');
+$('sGo').onclick=()=>{const g=$('sP').value;if(!g){$('sV').textContent='Сначала сделайте прогноз: без него стенд ничему не научит.';return}
+ const c=cfg(),x=send(c,n++),good=g===x.r||(cur===9&&(g==='ok'||g==='502'));nodes(x);$('sS').textContent=SCR(x.r,c);
+ $('sT').innerHTML=x.g.map(([t,s])=>`<li><span>${sec(t)}</span>${esc(s)}</li>`).join('')+(x.made&&x.r!=='ok'?'<li><span>потом</span><b>сервис всё равно записал заявку в базу</b></li>':'');
+ if(done[cur]===undefined)done[cur]=good;$('sV').textContent=good?'Прогноз верный.':'Вышло иначе, чем вы ожидали.';$('sX').textContent=M[cur].w;
+ if(last&&ran===cur&&((last==='502'&&x.r==='ok')||(last==='ok'&&x.r==='502')))hit('half');if(x.made&&x.r!=='ok')hit('ghost');if(x.r==='ok'&&c.slow===8)hit('slow');last=x.r;ran=cur;drawL()};
+$('sC').onclick=()=>{const c=cfg(),[o,x]=cmds(c),p=pingOk(c);$('sK').hidden=false;$('sQ').textContent=o;
+ $('sY').textContent=p&&x.r!=='ok'?'Пинг отвечает, а сервис нет.':!p&&x.r==='ok'?'Пинг молчит, а сервис работает.':c.clock?'С вашего компьютера всё исправно: часы сбиты только на телефоне.':p?'Все проверки прошли.':'Не отвечает никто, начните с верхней строки.';
+ if(p&&x.r!=='ok')hit('ping');if(!p&&x.r==='ok')hit('noping')};
+['sO','sA','sB'].forEach(i=>$(i).onchange=()=>{const g=$('sP').value;clear();$('sP').value=g});
+$('sR').onclick=()=>{cur=0;done={};task={};$('sO').value='read';$('sA').value='10';$('sB').value='5';clear();drawL();drawT()};
+clear();drawL();drawT()}</script>
+</section>

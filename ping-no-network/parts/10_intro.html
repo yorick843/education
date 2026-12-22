@@ -1,0 +1,43 @@
+<section class="mod wide" id="intro" data-title="Как устроен курс" data-group="Старт">
+<div class="hero"><div class="t">
+<h1>{{title}}</h1>
+<p><b>{{subtitle}}.</b> После курса вы проследите запрос от кнопки до базы, прочитаете сетевую схему и поймёте, на каком участке он застрял.</p>
+{{byline}}
+<button class="go" type="button" data-go="path">Проследить первый запрос →</button>
+</div>
+<figure><svg viewBox="0 0 600 400" role="img" aria-label="Запрос идёт от телефона через балансировщик к сервису и базе. Телефон получает ответ на пинг, но дальше дорога оборвана">
+<g fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="28" y="130" width="84" height="150" rx="14"/><path d="M58 258h24"/>
+<path d="M112 205H206"/><rect x="206" y="160" width="92" height="90" rx="12"/><path d="M232 205h40M258 191l14 14-14 14"/>
+<path d="M298 205H352"/><path d="M412 205H462" stroke-dasharray="2 15"/>
+<rect x="462" y="130" width="108" height="44" rx="8"/><rect x="462" y="184" width="108" height="44" rx="8"/><rect x="462" y="238" width="108" height="44" rx="8"/></g>
+<g fill="#fff"><circle cx="484" cy="152" r="6"/><circle cx="484" cy="206" r="6"/><circle cx="484" cy="260" r="6"/></g>
+<path d="M366 187l32 36M398 187l-32 36" stroke="#ffc65c" stroke-width="9" stroke-linecap="round"/>
+<path d="M70 116C92 52 228 52 252 146" fill="none" stroke="#9fe3f3" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/><path d="M240 132l12 16 14-14" fill="none" stroke="#9fe3f3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="JetBrains Mono,monospace" font-size="18" fill="#fff"><text x="116" y="46">ping: 12 мс, ответ есть</text><text x="300" y="330" fill="#ffc65c">портфель: нет ответа</text></g></svg></figure></div>
+<h2 style="margin-top:34px">Карта курса</h2>
+<p id="mapTotal" style="font-weight:600"></p>
+<div id="courseMap"></div>
+<h3>Почему так называется</h3>
+<p>Самая частая фраза при разборе: «Да пингуется же!» Пинг проверяет, отвечает ли машина. Работает ли на ней нужная программа и пустят ли вас к ней, он не знает. Между «машина отвечает» и «портфель открылся» — ещё целая цепочка участков, и сломаться может каждый.</p>
+<h3>О чём примеры</h3>
+<p>Все примеры — про вымышленного брокера «Тихая гавань». Инвестор открывает портфель в телефоне, и запрос идёт по одной и той же дороге через весь курс:</p>
+<div class="cards"><div class="card"><h4>Снаружи</h4><p>Телефон инвестора и партнёр «Компас», который забирает портфели по API.</p></div>
+<div class="card"><h4>На границе</h4><p>Сетевой экран и балансировщик с адресом <code>203.0.113.10</code> и именем <code>api.tihaya-gavan.example</code>.</p></div>
+<div class="card"><h4>Внутри</h4><p>Два экземпляра сервиса портфеля и база данных. Снаружи их не видно.</p></div></div>
+<h3>Кому что читать</h3>
+<table class="stack"><tr><th>Вы</th><th>С чего начать</th><th>Что можно пропустить</th></tr>
+<tr><td>Бизнес-аналитик</td><td>Путь запроса, DNS, сертификаты, «Что означает ошибка», требования к связи</td><td>Блоки «Глубже», Docker и Kubernetes при первом чтении</td></tr>
+<tr><td>Системный аналитик</td><td>Всё по порядку, затем стенд и детектив</td><td>Ничего: блоки «Глубже» написаны для вас</td></tr>
+<tr><td>Руководитель группы</td><td>Путь запроса, контуры, «Что решает руководитель»</td><td>Команды на компьютере, маски подсетей</td></tr></table>
+<h3>Как читать</h3>
+<div class="legend">
+<div class="ana"><b>Аналогия</b>Упрощение из жизни. Помечено, где она перестаёт работать.</div>
+<div class="note"><b>Заметка</b>Практический совет или уточнение.</div>
+<div class="deep"><b>Глубже</b>Для тех, кому нужны подробности. Можно пропустить.</div>
+<div class="warn"><b>Осторожно</b>Здесь теряют время, деньги или доступ.</div>
+</div>
+<p>Слова с пунктиром — термины: нажмите, и откроется определение. Между модулями можно переходить стрелками ← и →. Прогресс хранится только в этом браузере. Время на карте — время изучения, а не чтения.</p>
+<div class="card" style="font-size:14.5px"><p><b>Цвета в схемах</b></p><span class="tag" style="background:var(--acc);color:var(--onacc)">узел или шаг системы</span> <span class="tag">человек или чужая сторона</span> <span class="tag" style="background:var(--soft);border-color:var(--acc)">развилка или граница</span> <span class="tag" style="background:var(--ok);color:var(--bg)">хороший исход</span> <span class="tag" style="background:var(--bad);color:var(--bg)">плохой исход</span></div>
+<div class="note"><b>Что в других курсах</b>Как устроены сами запросы и ответы, разобрано в курсе «Контракт дороже денег», атаки и защита — в курсе «Доверяй, но валидируй». Этот курс — о дороге между программами. На ней держится и следующая тема, очереди и события.</div>
+</section>
