@@ -1,0 +1,25 @@
+<section class="mod wide" id="exelab" data-title="Исполни сам: биржа" data-group="Часть 2. Алгоритмы" data-desc="Тренажёр: пять заявок, стакан и вы вместо машины" data-min="10" data-noterms>
+<h2>Исполни сам: биржа</h2>
+<p class="lead">Сегодня вы — программа, которая сводит покупателей с продавцами. Думать не надо, надо исполнять. Это труднее, чем кажется.</p>
+<pre>пришла заявка:
+  пока она не исполнена целиком:
+    найти встречные, у которых цена подходит
+    если таких нет: поставить остаток в очередь, закончить
+    из подходящих взять с лучшей ценой
+    при равной цене взять ту, что пришла раньше
+    свести, сколько получится, по цене той, что уже стояла</pre>
+<p>«Лучшая» — для того, кто пришёл: покупателю дешевле, продавцу дороже. Нажимайте на встречную заявку, с которой сводите, или отправляйте остаток в очередь.</p>
+<div class="gw" id="exW"></div>
+<h3>Что вы сейчас сделали</h3>
+<p>Прошли цикл с условием выхода, сортировку по двум признакам и частичное исполнение. Заметьте три места, где обычно спорят: время важнее величины, цена берётся у того, кто <b>стоял</b>, а остаток не пропадает. Каждое — отдельная строка требований.</p>
+<div class="note"><b>Настоящая биржа сложнее</b>Есть заявки «исполнить сразу или снять», скрытые объёмы, аукционы открытия и закрытия. Но сердцевина у многих бирж такая: лучшая цена, потом время.</div>
+<script>{const R=document.getElementById('exW');let B,k,q,msg,c,err,tr;const z=()=>{B=EX0.map(x=>x.slice());k=0;q=EXI[0].slice();msg='';c='';err=0;tr=[]};
+const side=s=>B.filter(x=>x[1]===s&&x[3]>0).sort((a,b)=>(s==='s'?a[2]-b[2]:b[2]-a[2])||(a[4]<b[4]?-1:1));
+const col=(s,t,act)=>`<div><b>${t}</b><div style="display:grid;gap:8px;margin-top:8px">${side(s).map(x=>act?`<button type="button" data-n="${x[0]}" style="text-align:left">${x[0]}: ${x[3]} шт. по <b>${rub(x[2])}</b><br><small>${x[4]}</small></button>`:`<div style="border:1px dashed var(--line);border-radius:8px;padding:6px 14px">${x[0]}: ${x[3]} шт. по <b>${rub(x[2])}</b><br><small>${x[4]}</small></div>`).join('')||'<span>пусто</span>'}</div></div>`;
+const d=()=>{const end=k>=EXI.length;R.innerHTML=`${end?`<div class="out y"><b>Все пять заявок обработаны.</b> ${err?'Лишних нажатий: '+err+'. Машина не ошибается, зато она не догадается, что правило странное.':'Ни одной ошибки. Вас можно подключать к торгам.'}</div>`:`<p class="st">Заявка ${k+1} из 5: ${q[0]} ${q[1]==='b'?'покупает':'продаёт'} ${q[3]} шт., ${q[1]==='b'?'не дороже':'не дешевле'} ${rub(q[2])}. Пришла в ${q[4]}</p>`}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">${col('b','Хотят купить',!end&&q[1]==='s')}${col('s','Хотят продать',!end&&q[1]==='b')}</div><div class="row">${end?'':'<button type="button" class="pri" data-a="q">Подходящих нет: остаток в очередь</button>'}<button type="button" data-a="r">Начать заново</button></div><div aria-live="polite">${msg?`<div class="out ${c}">${msg}</div>`:''}</div>${tr.length?`<p class="st">Сделки</p><ul style="margin:0;padding-left:20px">${tr.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`};
+const next=()=>{k++;if(k<EXI.length)q=EXI[k].slice()};
+R.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset;if(!t)return;const b=k<EXI.length?exBest(B,q):null;if(t.a==='r')z();else if(t.a==='q'){if(b){err++;c='n';msg=`Рано. ${b[0]} ${b[1]==='s'?'продаёт по':'покупает по'} ${rub(b[2])}, и эта цена подходит.`}else{c='y';msg=`Верно: подходящих нет. ${q[3]} шт. встают в очередь по ${rub(q[2])}.`;B.push(q);next()}}
+else if(t.n){const x=B.find(y=>y[0]===t.n&&y[3]>0);if(x===b){const n=Math.min(q[3],x[3]);x[3]-=n;q[3]-=n;tr.push(`${q[0]} и ${x[0]}: ${n} шт. по ${rub(x[2])}`);c='y';msg=`Сделка: ${n} шт. по ${rub(x[2])}. ${q[3]?`${q[0]}: осталось ${q[3]} шт., ищем дальше.`:`${q[0]}: всё исполнено.`}`;if(!q[3])next()}
+else{err++;c='n';msg=!b||(q[1]==='b'?x[2]>q[2]:x[2]<q[2])?`Не подходит: ${q[0]} ${q[1]==='b'?'не заплатит дороже':'не отдаст дешевле'} ${rub(q[2])}.`:x[2]!==b[2]?`Цена подходит, но есть лучше: ${rub(b[2])}.`:`Цена равная, но ${b[0]} раньше: ${b[4]} против ${x[4]}.`}}
+const y=scrollY;d();scrollTo(0,y)});z();d()}</script>
+</section>

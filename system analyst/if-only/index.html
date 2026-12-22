@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru" data-course="if-only">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Если бы да кабы — логика и алгоритмы для аналитиков</title>
+<meta name="claude:search" content="Краткий интерактивный курс на русском по логике и алгоритмам для бизнес- и системных аналитиков и новичков без технического образования. И, или, не, законы де Моргана, если — то, необходимое и достаточное условие, все и некоторые, контрпример, ошибки в рассуждениях, парадокс Симпсона, шаги, развилки и циклы, псевдокод, распределение копеек, деление пополам, сортировка, структуры данных, О-запись, графы, рекурсия, жадный выбор, сведение биржевых заявок. Тренажёры, логические задачи, квизы и итоговый тест.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Палитра и шрифты курса. Меняются под тему курса; остальной CSS берёт цвета только отсюда.
+   Шрифт обязан поддерживать язык курса: у многих шрифтов Google нет кириллицы. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e151b);--ink:light-dark(#14202b,#e8f0f6);--mut:light-dark(#4f6373,#a3b6c5);
+--acc:light-dark(#0a5a9c,#8fd0ff);--acc2:light-dark(#07345c,#c3e5ff);--onacc:light-dark(#ffffff,#06243d);
+--soft:light-dark(#e6f1fa,#17324a);--line:light-dark(#cfdfec,#34495a);--panel:light-dark(#f5f9fc,#152029);
+--code:#10212f;--codeink:#e3eff8;--ok:light-dark(#2f7a1c,#93d46a);--warn:light-dark(#8a5200,#f0b14a);
+--bad:light-dark(#b3261e,#ff7a70);--blue:light-dark(#5a3bb0,#b9a4ff);--hero:#07345c;--heroink:#ffffff;
+--txt:"Golos Text",system-ui,sans-serif;--hd:"Sofia Sans Condensed","Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--txt);overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(32px,5vw,46px);font-weight:800}h3{font-size:26px;font-weight:700;margin-top:1.6em}h4{font-size:18px;margin:1.3em 0 .3em}
+p{margin:.6em 0}a{color:var(--acc2)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:6px 14px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* шапка и меню: шапка закреплена, меню разделов прокручивается вместе со страницей */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 20px}
+.top b{font-family:var(--hd);font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sub,.top .prog{font-size:14px;color:var(--mut)}.top .prog{margin-left:auto;white-space:nowrap}
+.top .bar{flex:none;width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.top .bar span{display:block;height:100%;background:var(--acc);width:0}
+.zm{flex:none;display:flex;gap:4px}.zm button{min-width:44px;padding:2px 8px;font-weight:600}.zm #zRst{min-width:62px;font-size:14px;color:var(--mut)}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav.side{border-right:1px solid var(--line);padding:18px 14px 40px}
+nav.side h5{font:600 13px/1.2 var(--txt);color:var(--mut);margin:18px 8px 6px}
+nav.side a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:7px 8px;border-radius:7px;font-size:15px;line-height:1.3}
+nav.side a:hover{background:var(--panel)}nav.side a.on{background:var(--soft);color:var(--acc2);font-weight:600}
+nav.side .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mut)}
+nav.side a.done .n{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+html.narrow .wrap{display:block}html.narrow nav.side{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
+html.narrow nav.side h5{display:none}html.narrow nav.side a{flex:none;white-space:nowrap;font-size:14px}
+@media(max-width:900px){.top .sub,.top .bar{display:none}}@media(max-width:520px){.top{padding:8px 10px;gap:8px}.top b{font-size:18px}.top .prog{font-size:13px}.zm{gap:2px}.zm #zRst{display:none}}
+main{padding:28px clamp(16px,4vw,48px) 80px}
+.mod{display:none;max-width:900px}.mod.on{display:block}.mod.wide{max-width:1240px}.lead{font-size:19px;color:var(--mut);max-width:70ch}
+/* обложка и карта курса */
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--hero);color:var(--heroink);border-radius:18px;overflow:hidden;min-height:360px}
+.hero .t{padding:34px;display:flex;flex-direction:column;justify-content:flex-end}.hero h1{font-size:clamp(38px,6vw,62px);font-weight:800;margin:0 0 12px}.hero p{font-size:18px;max-width:46ch;margin:0 0 18px}
+.hero .by{font-size:15px;line-height:1.4;padding-left:12px;border-left:3px solid currentColor}.hero .by b{display:block;font-size:17px}
+.hero figure{margin:0;display:flex}.hero svg{width:100%;height:auto;display:block;margin:auto}
+.hero .go{align-self:flex-start;background:var(--heroink);color:var(--hero);border:0;font-weight:700;padding:10px 20px;position:relative;overflow:hidden}
+.hero .go::after{content:"";position:absolute;inset:-20% auto -20% 0;width:45%;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--hero) 35%,transparent),transparent);transform:translateX(-160%) skewX(-18deg);animation:shine 4.2s ease-in-out 1s infinite;pointer-events:none}
+@keyframes shine{40%,100%{transform:translateX(330%) skewX(-18deg)}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .t{padding:24px}}
+.mg{margin:22px 0}.mg h3{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:24px;margin:0 0 4px}.mg h3 span{font:500 14.5px var(--txt);color:var(--mut)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px;margin:10px 0 0}
+.map a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.map a:hover{border-color:var(--acc)}
+.map b{display:block;font-family:var(--hd);font-size:22px;margin-bottom:2px}.map span{font-size:14.5px;color:var(--mut)}.map em{display:block;font-style:normal;font-weight:600;font-size:13.5px;color:var(--acc2);margin-top:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.legend>*{margin:0!important;font-size:14.5px}
+/* учебные блоки */
+.ana{background:var(--soft);border-radius:12px;padding:14px 16px;margin:16px 0}.ana>b:first-child{display:block}.ana small{display:block;color:var(--mut);margin-top:6px;font-size:14px}
+.note,.warn,.deep{border-left:4px solid var(--blue);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}.warn{border-color:var(--bad)}.deep{border-color:var(--warn)}
+.note>b:first-child,.warn>b:first-child,.deep>b:first-child{display:block;margin-bottom:2px}
+.fun{border-left:3px solid var(--ink);padding:4px 0 4px 16px;margin:20px 0;font-size:15.5px;max-width:72ch}.fun>b:first-child{display:block;font-family:var(--hd);font-size:19px}.fun small{display:block;color:var(--mut);margin-top:4px;font-size:13.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px;margin:14px 0}.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.card h4{margin:0 0 6px;color:var(--acc2)}.card p{margin:4px 0;font-size:15px}
+.ex{font-family:var(--mono);font-size:13.5px;background:var(--panel);border-radius:6px;padding:6px 8px;margin-top:8px;overflow-x:auto;white-space:pre}
+.steps{counter-reset:s;list-style:none;padding:0}.steps>li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;margin:10px 0}.steps>li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{font-weight:600;background:var(--panel)}
+@media(max-width:600px){.stack tr:first-child{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mut);font-size:13px}.stack td[data-l=""]::before{display:none}}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px 16px;font:14px/1.55 var(--mono);position:relative;margin:12px 0}
+pre .cp{position:absolute;top:6px;right:6px;min-height:32px;padding:2px 10px;font-size:13px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}.filt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.filt .on{background:var(--acc);color:var(--onacc)}
+.lv{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;color:var(--bg);margin-right:6px}.l1{background:var(--ok)}.l2{background:var(--warn)}.l3{background:var(--bad)}
+/* схемы: своя подложка, чтобы стиль блока кода не затемнял схему в светлой теме */
+.fig{border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0}.fig .cap{font-weight:600;margin-bottom:8px}.fig .how{font-size:14.5px;color:var(--mut);margin:8px 0 0}
+pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;border-radius:0;text-align:center;overflow-x:auto}.mermaid svg{max-width:100%;height:auto}.mermaid:not([data-done]){color:transparent;min-height:120px}
+@media(max-width:700px){.mermaid svg.big{min-width:620px}}
+.stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
+/* термины */
+.tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
+#tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
+#tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
+#glq{font:16px var(--txt);padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)}
+/* квизы и переходы */
+.quiz{border:2px solid var(--acc);border-radius:14px;padding:18px;margin:30px 0}.quiz h3{margin-top:0}.qq{margin:18px 0}.qq>p{font-weight:600}.qq button{display:block;width:100%;text-align:left;margin:6px 0;background:var(--bg)}
+.qq button.y{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border-color:var(--ok)}.qq button.n{background:color-mix(in srgb,var(--bad) 15%,var(--bg));border-color:var(--bad)}.qq .why{font-size:14.5px;color:var(--mut);display:none}.qq.ans .why{display:block}.qscore{font-weight:600}
+.done-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:18px}
+footer{border-top:1px solid var(--line);padding:18px;font-size:14.5px;color:var(--mut);text-align:center}
+@media(max-width:520px){.top b{flex:0 1 auto;min-width:0}.top .prog{flex:none}}
+.more small{color:var(--mut)}.more td:first-child{width:36%}.more td:last-child{width:22%}@media(max-width:600px){.more td:first-child,.more td:last-child{width:auto}}
+
+.tag{display:inline-block;padding:3px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);margin:3px 2px}
+
+/* дифф и дерево папок */
+.df{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 0;font:14.5px/1.6 var(--mono);margin:12px 0}.df>div{padding:2px 14px 2px 30px;position:relative;overflow-wrap:anywhere}.df>div::before{content:"";position:absolute;left:13px}.df .p{background:#3f7d2a55}.df .p::before{content:"+"}.df .m{background:#b2304a55}.df .m::before{content:"−"}.df .h{color:#c9a797;padding-left:14px}.df .m b{background:#e0536e88;font-weight:600;border-radius:3px}.df .p b{background:#5fae4588;font-weight:600;border-radius:3px}.df .c{color:#d0b7ab}
+/* строки журнала */
+.lz{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 0;font:14px/1.55 var(--mono);overflow-x:auto}.lz>div{padding:2px 14px;white-space:pre;min-width:max-content}.lz .E{color:#ff9b93}.lz .W{color:#ffd27a}.lz .hl{background:#ffd27a26}.lz .dim{opacity:.55}.lz b{color:#fff}
+
+</style>
+</head>
+<body>
+<header class="top"><b>Если бы да кабы</b><span class="sub">логика и алгоритмы для аналитиков</span><span class="prog" id="progTxt"></span><div class="bar"><span id="progBar"></span></div>
+<div class="zm" role="group" aria-label="Масштаб страницы"><button type="button" id="zOut" aria-label="Уменьшить масштаб">A−</button><button type="button" id="zRst" aria-label="Сбросить масштаб до 100%">100%</button><button type="button" id="zIn" aria-label="Увеличить масштаб">A+</button></div></header>
+<div class="wrap">
+<nav class="side" id="nav" aria-label="Модули курса"></nav>
+<main id="main">
+<section class="mod wide" id="intro" data-title="Как устроен курс" data-group="Старт">
+<style>.an{border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}html.narrow .an{grid-template-columns:minmax(0,1fr)}.an .cd{margin:0;padding:10px 0 10px 34px;background:var(--code);color:var(--codeink);border-radius:10px;font:14.5px/1.55 var(--mono);align-self:start}.an .cd li{padding:3px 10px;border-radius:0}.an .cd li::marker{color:#8fa9c0}.an .cd li.on{background:#ffd27a;color:#14202b}.an .ct{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:14px}.an .bx{min-height:7.5em}.an .tx{min-height:4.5em;margin:8px 0 0}
+.cl{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.cl span{min-width:40px;text-align:center;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:600 15px var(--mono);background:var(--bg)}.cl .h{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.cl .g{border-color:var(--ok);color:var(--ok)}.cl .o{opacity:.35}.cl .b{border-color:var(--bad);color:var(--bad)}
+.gw{border:2px solid var(--acc);border-radius:14px;padding:16px;margin:18px 0}.gw .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.gw .on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.gw .out{background:var(--panel);border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}.gw .out.y{border-color:var(--ok)}.gw .out.n{border-color:var(--bad)}.gw pre{white-space:pre-wrap;overflow-wrap:anywhere}.gw .st{font-weight:600}</style>
+<script>/*@al_lib.js*/
+/* Пошаговый показ: слева псевдокод с подсветкой строки, справа состояние. F: [строка, html, пояснение] */
+const AN=(id,code,F)=>{const R=document.getElementById(id);let i=0;R.classList.add('an','widget');R.innerHTML=`<ol class="cd">${code.map(l=>`<li style="padding-left:${10+l.search(/\S/)*8}px">${l.trim()}</li>`).join('')}</ol><div class="vw"><div class="bx"></div><p class="tx" aria-live="polite"></p></div><div class="ct"><button type="button">← Назад</button><button type="button" class="pri">Дальше →</button><button type="button">С начала</button><span></span></div>`;
+const L=[...R.querySelectorAll('li')],[a,b,c]=R.querySelectorAll('button'),d=()=>{const f=F[i],on=[].concat(f[0]);L.forEach((x,k)=>x.classList.toggle('on',on.includes(k+1)));R.querySelector('.bx').innerHTML=f[1];R.querySelector('.tx').innerHTML=f[2];a.disabled=!i;b.disabled=i===F.length-1;R.querySelector('.ct span').textContent=`шаг ${i+1} из ${F.length}`};
+a.onclick=()=>{i--;d()};b.onclick=()=>{i++;d()};c.onclick=()=>{i=0;d()};d()};
+const CL=(A,o={})=>`<div class="cl">${A.map((x,i)=>`<span class="${o[i]||''}">${x}</span>`).join('')}</div>`;
+/*@end*/
+/*@al_defs.js*/
+/* Данные тренажёров «Если бы да кабы» */
+const rub=k=>(k/100).toFixed(2).replace('.',',');const num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
+/* условие: [тема, задумка, запись, случаи [подпись, данные], по записи, как надо, разбор] */
+const CD=[
+['Бесплатный вывод','Вывод бесплатный, если тариф «Премиум» или сумма от 100 000 ₽.','если тариф = Премиум и сумма ≥ 100 000: бесплатно',[['Премиум, 150 000 ₽',{p:1,s:150000}],['Обычный, 200 000 ₽',{p:0,s:200000}],['Обычный, 50 000 ₽',{p:0,s:50000}]],x=>!!(x.p&&x.s>=1e5),x=>!!(x.p||x.s>=1e5),'«Или» превратилось в «и». Хватало одного условия, а запись требует оба.'],
+['Возраст','Открывать счёт можно с 18 лет.','если возраст > 18: открыть счёт',[['17 лет',{a:17}],['18 лет',{a:18}],['19 лет',{a:19}],['40 лет',{a:40}]],x=>x.a>18,x=>x.a>=18,'«С 18» — это вместе с 18. Нужен знак ≥.'],
+['Кнопка','Кнопку видят все, кроме заблокированных и тех, кто не подтвердил почту.','если не заблокирован или почта подтверждена: показать кнопку',[['Не заблокирован, почта подтверждена',{b:0,m:1}],['Заблокирован, почта не подтверждена',{b:1,m:0}],['Заблокирован, почта подтверждена',{b:1,m:1}]],x=>!!(!x.b||x.m),x=>!!(!x.b&&x.m),'Чтобы пройти, нужно оба: не заблокирован <b>и</b> подтвердил. С «или» заблокированный проходит по второй половине.'],
+['Без скобок','Подарок — VIP и новым клиентам, если покупка меньше 10 000 ₽.','если VIP или новый и сумма < 10 000: подарок',[['VIP, 5 000 ₽',{v:1,n:0,s:5000}],['Новый, 50 000 ₽',{v:0,n:1,s:50000}],['VIP, 50 000 ₽',{v:1,n:0,s:50000}],['Обычный, 5 000 ₽',{v:0,n:0,s:5000}]],x=>!!(x.v||(x.n&&x.s<1e4)),x=>!!((x.v||x.n)&&x.s<1e4),'«И» выполняется раньше «или», как умножение раньше сложения. Условие про сумму досталось только новым. Нужны скобки: (VIP или новый) и сумма < 10 000.'],
+['Порядок проверок','Комиссия: от миллиона — 0,05 %, от 100 000 — 0,1 %, остальным — 0,3 %.','если сумма ≥ 100 000: 0,1 %\nиначе если сумма ≥ 1 000 000: 0,05 %\nиначе: 0,3 %',[['50 000 ₽',{s:5e4}],['100 000 ₽',{s:1e5}],['999 999 ₽',{s:999999}],['2 000 000 ₽',{s:2e6}]],x=>x.s>=1e5?.1:x.s>=1e6?.05:.3,x=>x.s>=1e6?.05:x.s>=1e5?.1:.3,'Два миллиона остановились на первой же строке: они тоже больше ста тысяч. До второй не дойдёт никто. Сначала проверяют самое узкое.'],
+['Письмо «Всё исполнено»','Написать клиенту, когда исполнены все его заявки.','если все заявки клиента исполнены: отправить письмо',[['3 заявки, исполнены 3',{n:3,k:3}],['3 заявки, исполнены 2',{n:3,k:2}],['Заявок нет',{n:0,k:0}]],x=>x.k===x.n,x=>x.n>0&&x.k===x.n,'«Все из ничего» — правда: нет ни одной неисполненной. Письмо получит тот, кто ничего не заказывал. Добавляют: и заявок больше нуля.'],
+['Пустое поле','Клиентам из других стран — другой налог. Страну нужно уточнить, если она неизвестна.','если страна ≠ Россия: налог для нерезидентов\nиначе: обычный налог',[['Россия',{c:'r'}],['Сербия',{c:'s'}],['Поле не заполнено',{c:''}]],x=>x.c!=='r'?'n':'o',x=>x.c===''?'ask':x.c!=='r'?'n':'o','Пустое поле тоже «не Россия». Машина не знает слова «неизвестно», пока вы его не назовёте.'],
+['Только если','Вывод возможен, только если анкета заполнена. Арестованный счёт закрыт всегда.','если анкета заполнена: разрешить вывод',[['Анкеты нет',{f:0,a:0}],['Анкета есть, счёт обычный',{f:1,a:0}],['Анкета есть, счёт арестован',{f:1,a:1}]],x=>!!x.f,x=>!!(x.f&&!x.a),'«Только если» называет то, без чего нельзя. Оно не обещает, что этого хватит.']];
+/* рыцари и лжецы: утверждения — функции от расклада (1 — рыцарь) */
+const KN=[
+{who:['А','Б'],say:[['А','Мы с Б оба лжецы.',s=>!s[0]&&!s[1],0]],why:'Рыцарь не скажет «мы оба лжецы»: это была бы неправда. Значит, А лжёт, и они не оба лжецы. Лжец один, это сам А.'},
+{who:['А','Б','В'],say:[['А','Б — лжец.',s=>!s[1],0],['Б','В — лжец.',s=>!s[2],1],['В','А и Б — оба лжецы.',s=>!s[0]&&!s[1],2]],why:'Пусть А рыцарь. Тогда Б лжёт, и В рыцарь. Но рыцарь В говорит, что А лжец. Не сошлось. Значит, А лжец, остальное вытекает само.'}];
+/* инцидент: виноват один, правду сказал один */
+const IN={who:['База','Сервис','Сеть'],say:['Это сервис.','Это не я.','Это не я.'],t:[g=>g===1,g=>g!==1,g=>g!==2],why:'Проверяем каждого. Виновата база — правду сказали двое. Виноват сервис — снова двое. Виновата сеть — правду сказал только сервис. Подходит одна.'};
+/* собери алгоритм */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const BL=[
+{t:'Разделить сбор до копейки',d:'Сбор 10,00 ₽ делим на три сделки, веса 3, 2 и 2. Сумма частей должна дать ровно 10,00 ₽. Лишнюю копейку получает тот, у кого отбросили больше.',
+s:()=>({fee:1000,w:[3,2,2],x:null,p:null,r:null}),
+o:[['Посчитать точную долю каждой сделки',z=>{const S=z.w.reduce((a,b)=>a+b);z.x=z.w.map(w=>z.fee*w/S);z.p=z.x.slice()}],
+['Отбросить всё, что мельче копейки',z=>{if(!z.p)return'Отбрасывать пока нечего: долей ещё нет.';z.p=z.p.map(Math.floor)}],
+['Остаток = сбор минус сумма частей',z=>{if(!z.p)return'Частей ещё нет, вычитать нечего.';z.r=Math.round(z.fee-z.p.reduce((a,b)=>a+b))}],
+['Раздать остаток по копейке, начиная с самого большого хвоста',z=>{if(z.r===null)return'Остаток ещё не посчитан.';const T=z.x.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]);for(let k=0;z.r>0;k++,z.r--)z.p[T[k%T.length][1]]++}],
+['Округлить каждую долю до ближайшей копейки',z=>{if(!z.p)return'Округлять пока нечего: долей ещё нет.';z.p=z.p.map(Math.round)}],
+['Отдать весь остаток последней сделке',z=>{if(z.r===null)return'Остаток ещё не посчитан.';z.p[z.p.length-1]+=z.r;z.r=0}]],
+show:z=>z.p?'Части: '+z.p.map(x=>Number.isInteger(x)?rub(x):(x/100).toFixed(4).replace('.',',')+'…').join(' · '):'Частей ещё нет',
+ck:z=>{if(!z.p)return'Доли так и не посчитаны.';if(!z.p.every(Number.isInteger))return'В частях остались доли копейки. Такую сумму не списать.';const S=z.p.reduce((a,b)=>a+b);if(S!==z.fee)return`Сумма частей ${rub(S)} ₽, а сбор ${rub(z.fee)} ₽. ${S<z.fee?'Копейки пропали.':'Взяли лишнее.'}`;if(z.p.join()!=='428,286,286')return'Сумма сошлась, но копейки получил не тот, у кого отбросили больше.';return''}},
+{t:'Найти дубли клиентов',d:'Пять анкет. Одинаковый телефон — вероятный дубль. Телефоны пишут как попало, а у двоих их нет совсем.',
+s:()=>({a:[['Анна','8 916 000-11-22'],['Борис',''],['Вера','8 903 555-00-01'],['Котова А.','+79160001122'],['Глеб','']],d:null}),
+o:[['Привести телефоны к одному виду: +7 и десять цифр',z=>{z.a=z.a.map(([n,p])=>[n,p?'+7'+p.replace(/\D/g,'').slice(-10):p])}],
+['Убрать анкеты без телефона в отдельный список',z=>{z.a=z.a.filter(x=>x[1])}],
+['Отсортировать по телефону',z=>{z.a=z.a.map((x,i)=>[x,i]).sort((a,b)=>a[0][1]<b[0][1]?-1:a[0][1]>b[0][1]?1:a[1]-b[1]).map(x=>x[0])}],
+['Сравнить каждую анкету со следующей, равные отметить',z=>{z.d=[];for(let i=1;i<z.a.length;i++)if(z.a[i][1]===z.a[i-1][1])z.d.push([z.a[i-1][0],z.a[i][0]].sort().join(' и '))}],
+['Отсортировать по имени',z=>{z.a=z.a.slice().sort((a,b)=>a[0]<b[0]?-1:1)}]],
+show:z=>z.a.map(([n,p])=>`${n}: ${p||'нет'}`).join(' · ')+(z.d?`<br>Дубли: ${z.d.join('; ')||'не нашлись'}`:''),
+ck:z=>{if(!z.d)return'Анкеты никто не сравнил.';if(z.d.includes('Борис и Глеб'))return'Борис и Глеб стали дублями, потому что у обоих нет телефона. Пусто и пусто — не одно и то же.';if(z.d.join()!=='Анна и Котова А.')return'У Анны и Котовой А. один телефон, а пара не найдена.';return''}},
+{t:'Сверить два списка',d:'Наши платежи и выписка банка. Нужно найти: чего нет у банка, чего нет у нас и где не совпала сумма. Отменённые у нас платежи банк не присылает.',
+s:()=>({u:[['П1',500,1],['П2',300,1],['П3',700,0],['П4',900,1]],b:[['П1',500],['П4',950],['П9',350]],m:null,seen:{},r:[],T:0}),
+o:[['Убрать наши отменённые платежи',z=>{z.u=z.u.filter(x=>x[2])}],
+['Сложить выписку банка в словарь по номеру',z=>{z.m=Object.fromEntries(z.b)}],
+['Пройти наш список: найти номер в словаре, сравнить сумму, отметить найденное',z=>{if(!z.m)return'Искать негде: словаря ещё нет.';for(const[n,s]of z.u){if(!(n in z.m))z.r.push(n+': нет у банка');else{z.seen[n]=1;if(z.m[n]!==s)z.r.push(n+': суммы разные')}}z.T=1}],
+['Всё, что в словаре осталось без отметки, — нет у нас',z=>{if(!z.m)return'Словаря ещё нет.';for(const n in z.m)if(!z.seen[n])z.r.push(n+': нет у нас')}],
+['Сравнить итоги двух списков, совпали — закончить',z=>{const a=z.u.reduce((s,x)=>s+x[1],0),b=z.b.reduce((s,x)=>s+x[1],0);z.I=[a,b]}]],
+show:z=>`Наши: ${z.u.map(x=>x[0]+' '+x[1]).join(', ')} · банк: ${z.b.map(x=>x[0]+' '+x[1]).join(', ')}`+(z.r.length?`<br>Найдено: ${z.r.join('; ')}`:'')+(z.I?`<br>Итоги: ${z.I[0]} и ${z.I[1]}`:''),
+ck:z=>{const w=['П2: нет у банка','П4: суммы разные','П9: нет у нас'],have=new Set(z.r);if(have.has('П3: нет у банка'))return'П3 отменён, и банк о нём не знает. Это не расхождение, а лишняя тревога.';if(z.r.includes('П1: нет у нас')||z.r.includes('П4: нет у нас'))return'Банковские платежи объявлены чужими, хотя их ещё не искали. Порядок важен.';const L=w.filter(x=>!have.has(x));if(L.length)return`Не найдено: ${L.join('; ')}.${z.I&&!z.r.length?' А сравнение итогов не говорит, где ошибка'+(z.I[0]===z.I[1]?', и к тому же сошлось.':'.'):''}`;return z.r.length>w.length?'Одно и то же найдено дважды.':''}}];
+/* биржа: заявки [имя, сторона b|s, цена в копейках, штук, время] */
+const EX0=[['Ира','s',10100,30,'10:00:01'],['Семён','s',10050,40,'10:00:02'],['Марк','b',10000,50,'10:00:03'],['Лев','b',9950,30,'10:00:04'],['Оля','s',10050,20,'10:00:05']];
+const EXI=[['Вы: Дина','b',10050,30,'10:00:06'],['Вы: Егор','b',10100,50,'10:00:07'],['Вы: Зоя','s',10020,40,'10:00:08'],['Вы: Кира','s',9950,60,'10:00:09'],['Вы: Пётр','b',10010,10,'10:00:10']].map(x=>[x[0].slice(4),...x.slice(1)]);
+const exBest=(B,q)=>{const o=B.filter(x=>x[1]!==q[1]&&x[3]>0&&(q[1]==='b'?x[2]<=q[2]:x[2]>=q[2]));o.sort((x,y)=>(q[1]==='b'?x[2]-y[2]:y[2]-x[2])||(x[4]<y[4]?-1:1));return o[0]||null};
+/*@end*/</script>
+<div class="hero"><div class="t">
+<h1>Если бы да кабы</h1>
+<p><b>Логика и алгоритмы для аналитиков.</b> Коротко и без программирования. После курса ваше «если» поймут одинаково и человек, и машина, а слово «алгоритм» перестанет пугать.</p>
+<p class="by"><b>Автор: Игорь Козик</b>руководитель управления бизнес и системного анализа, к.ф.-м.н.</p>
+<button class="go" type="button" data-go="andor">Если — то →</button>
+</div>
+<figure><svg viewBox="0 0 600 400" role="img" aria-label="Развилка: дорога от вопроса «если?» расходится на «то» и «иначе», а «иначе» возвращается к началу">
+<g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M300 40V96" stroke="#fff"/><path d="M382 170H470V262" stroke="#8fd0ff"/><path d="M218 170H128V262" stroke="#ffd27a"/><path d="M128 318V360H40V70H266" stroke="#ffd27a" stroke-dasharray="2 18"/></g>
+<path d="M300 96L386 170L300 244L214 170Z" fill="#fff"/>
+<g font-family="JetBrains Mono,monospace" font-weight="700" text-anchor="middle" font-size="25"><text x="300" y="179" fill="#07345c">если?</text><rect x="404" y="262" width="132" height="56" rx="10" fill="#8fd0ff"/><text x="470" y="299" fill="#07345c">то</text><rect x="58" y="262" width="140" height="56" rx="10" fill="#ffd27a"/><text x="128" y="299" fill="#07345c">иначе</text></g>
+<circle cx="300" cy="40" r="13" fill="#fff"/><path d="M252 56L272 70L252 84" fill="none" stroke="#ffd27a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></figure></div>
+<h2 style="margin-top:34px">Карта курса</h2>
+<p id="mapTotal" style="font-weight:600"></p>
+<div id="courseMap"></div>
+<h3>О чём примеры</h3>
+<p>Часть примеров — из жизни вымышленного брокера «Тихая гавань»: выводы, комиссии, заявки на бирже. Часть — из обычной жизни: карты, монеты, дорога домой. Тарифы придуманы, истории с источником настоящие.</p>
+<h3>Кому что читать</h3>
+<table class="stack"><tr><th>Вы</th><th>Обязательно</th><th>Можно отложить</th></tr>
+<tr><td>Системный аналитик</td><td>Всё по порядку</td><td>«И, или, не», если это ваш хлеб</td></tr>
+<tr><td>Бизнес-аналитик</td><td>Часть 1, «Шаги, развилки, циклы», «Собери алгоритм»</td><td>«Маршруты, вложенность, жадность»</td></tr>
+<tr><td>Новичок без технического образования</td><td>Всё по порядку. Тренажёры важнее текста</td><td>Таблицу «Как называют рост» в модуле о скорости</td></tr></table>
+<h3>Как читать</h3>
+<div class="legend"><div class="ana"><b>Аналогия</b>Упрощение из жизни. Помечено, где она перестаёт работать.</div><div class="note"><b>Заметка</b>Практический совет.</div><div class="warn"><b>Осторожно</b>Здесь ошибаются чаще всего.</div></div>
+<p>Алгоритмы записаны <b>псевдокодом</b>: это обычный русский язык, только строгий, по одному действию на строку. Слова с пунктиром — термины, нажмите на них. Между модулями можно ходить стрелками ← и →.</p>
+<div class="note"><b>Что в других курсах</b>Таблицы решений, границы и критерии приёмки — в «Работает как написано». Запросы к базе — в «Ключ от всех таблиц». Здесь — то, на чём стоят оба.</div>
+</section>
+
+<section class="mod wide" id="andor" data-title="И, или, не" data-group="Часть 1. Логика" data-desc="Почему машина понимает буквально и как правильно отрицать">
+<h2>И, или, не</h2>
+<p class="lead">Жена просит программиста: «Купи батон. Если будут яйца — возьми десяток». Он приносит десять батонов: яйца были.</p>
+<p>Анекдот старый, а ошибка свежая. Человек достраивает смысл, машина делает что сказано. Поэтому в требованиях три маленьких слова — <b>и</b>, <b>или</b>, <b>не</b> — весят больше целых абзацев.</p>
+<table class="stack"><tr><th>Слово</th><th>Когда правда</th><th>Пример</th></tr>
+<tr><td><b>А и Б</b></td><td>Верны оба</td><td>Анкета заполнена и телефон подтверждён</td></tr>
+<tr><td><b>А или Б</b></td><td>Верно хотя бы одно. <b>Оба — тоже да</b></td><td>Тариф «Премиум» или сумма от 100 000 ₽</td></tr>
+<tr><td><b>Либо А, либо Б</b></td><td>Верно ровно одно</td><td>Либо карта, либо счёт, но не всё сразу</td></tr>
+<tr><td><b>Не А</b></td><td>А неверно</td><td>Счёт не арестован</td></tr></table>
+<div class="warn"><b>«Или» в разговоре и в системе</b>«Чай или кофе?» — выберите одно. В условии «или» пропускает и тех, у кого верно и то и другое. Если нужно ровно одно, так и пишите: «только одно из двух».</div>
+<h3>Как отрицать пару</h3>
+<p>«Не (анкета заполнена и телефон подтверждён)». Что это значит? Первая мысль: нет ни того ни другого. Неверно. Достаточно, чтобы не было <b>одного</b>. Включайте А и Б и смотрите, какие лампы горят вместе:</p>
+<div class="gw" id="lmW"></div>
+<p>Две пары ламп всегда горят одинаково. Это <b>законы де Моргана</b>:</p>
+<ul><li>не (А <b>и</b> Б) — это не А <b>или</b> не Б;</li><li>не (А <b>или</b> Б) — это не А <b>и</b> не Б.</li></ul>
+<p>Коротко: «не» заходит в скобки и меняет «и» на «или».</p>
+<h3>Скобки</h3>
+<pre>VIP или новый и сумма &lt; 10 000
+(VIP или новый) и сумма &lt; 10 000</pre>
+<p>Это разные правила. «И» выполняется раньше «или», как умножение раньше сложения. В первой строке ограничение суммы касается только новых. Если во фразе есть и «и», и «или», ставьте скобки или пишите списком: «Подарок, если верны оба пункта: 1) клиент VIP или новый; 2) сумма меньше 10 000 ₽».</p>
+<div class="note"><b>Два «не» подряд</b>«Не показывать кнопку, если клиент не отказался от неуведомления». Переверните в утвердительную фразу. Не получается — значит, вы и сами не уверены.</div>
+<div class="ana"><b>Аналогия</b>Два выключателя и одна лампа. Подряд — нужны оба, это «и». Рядом — хватит любого, это «или».<small>Где аналогия хромает: у выключателя два положения. У данных бывает третье: неизвестно. Пустое поле — не «нет», и правило для него пишут отдельно.</small></div>
+<div class="quiz" data-q="andor"></div>
+<script>{const R=document.getElementById('lmW');let a=1,b=0;const L=[['А и Б',()=>a&&b],['А или Б',()=>a||b],['либо А, либо Б',()=>a!==b],['не (А и Б)',()=>!(a&&b)],['не А или не Б',()=>!a||!b],['не (А или Б)',()=>!(a||b)],['не А и не Б',()=>!a&&!b]];
+R.innerHTML='<style>#lmW .lp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:8px}#lmW .lp div{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mut)}#lmW .lp div::before{content:"○ "}#lmW .lp .l{background:#ffd27a;border-color:#c98a00;color:#14202b;font-weight:600}#lmW .lp .l::before{content:"● "}</style><div class="row"><button type="button" data-k="a"></button><button type="button" data-k="b"></button></div><div class="lp" aria-live="polite"></div>';
+const d=()=>{const[x,y]=R.querySelectorAll('button');x.textContent='А: анкета '+(a?'заполнена':'пуста');y.textContent='Б: телефон '+(b?'подтверждён':'не подтверждён');x.className=a?'on':'';y.className=b?'on':'';x.setAttribute('aria-pressed',!!a);y.setAttribute('aria-pressed',!!b);R.querySelector('.lp').innerHTML=L.map(([t,f])=>`<div class="${f()?'l':''}">${t}</div>`).join('')};
+R.onclick=e=>{const k=e.target.dataset.k;if(!k)return;k==='a'?a=1-a:b=1-b;d()};d()}</script>
+</section>
+
+<section class="mod wide" id="ifthen" data-title="Если… то" data-group="Часть 1. Логика" data-desc="Что из чего следует, что нет и почему это путают девять человек из десяти">
+<h2>Если… то</h2>
+<p class="lead">«Если счёт арестован, вывод закрыт». Вывод закрыт. Значит, счёт арестован? Поддержка так и ответила клиенту. А у него просто не была заполнена анкета.</p>
+<p>«Если А, то Б» обещает одно: <b>когда есть А, будет и Б</b>. Что происходит без А, фраза не говорит.</p>
+<table class="stack"><tr><th>Как повернули</th><th>Пример</th><th>Следует?</th></tr>
+<tr><td>Если А, то Б</td><td>Счёт арестован — вывод закрыт</td><td>Это и есть правило</td></tr>
+<tr><td>Если Б, то А <small>(обратное)</small></td><td>Вывод закрыт — счёт арестован</td><td><b>Нет.</b> Причины бывают другие</td></tr>
+<tr><td>Если не А, то не Б</td><td>Счёт не арестован — вывод открыт</td><td><b>Нет.</b> По той же причине</td></tr>
+<tr><td>Если не Б, то не А <small>(контрапозиция)</small></td><td>Вывод открыт — счёт не арестован</td><td><b>Да, всегда</b></td></tr></table>
+<h3>Проверьте себя</h3>
+<p>Правило: <b>если вывод больше 600 000 ₽, нужна подпись руководителя</b>. Четыре заявки, на каждой видна одна сторона: или сумма, или подпись. Какие надо перевернуть, чтобы узнать, соблюдают ли правило? Лишних не трогайте.</p>
+<div class="gw" id="wsW"></div>
+<div class="fun"><b>Задача, на которой спотыкаются почти все</b>В 1966 году психолог Питер Уэйсон дал людям такие же четыре карточки, только с буквами и цифрами. Верно ответили меньше 10 %. В 1982 году Ричард Григгс и Джеймс Кокс переодели задачу: вы полицейский в баре, кто здесь пьёт пиво, не доросши до него? Справились уже около 75 %. Логика та же, помог знакомый сюжет.<small>Источник: Nautilus, «The Simple Logical Puzzle That Shows How Illogical People Are». Проверено 23.12.2026.</small></div>
+<p>Отсюда практический приём: непонятное правило пересказывайте <b>историей про конкретного человека</b>. «Дина выводит 750 000, подписи нет. Что будет?»</p>
+<h3>Нужно и достаточно</h3>
+<table class="stack"><tr><th>Говорят</th><th>Что это значит</th></tr>
+<tr><td>«Вывод возможен, <b>если</b> анкета заполнена»</td><td>Анкеты <b>достаточно</b>. Больше ничего не проверяем</td></tr>
+<tr><td>«Вывод возможен, <b>только если</b> анкета заполнена»</td><td>Анкета <b>необходима</b>, но может понадобиться что-то ещё</td></tr>
+<tr><td>«Вывод возможен <b>тогда и только тогда, когда</b>…»</td><td>И то и другое: перечислено всё</td></tr></table>
+<div class="warn"><b>Самая дорогая пропажа</b>Слово «только» легко теряется при пересказе. Было «без анкеты нельзя», стало «с анкетой можно всем», и арестованный счёт прошёл. Встретили «если» — спросите: «Этого хватит или бывает что-то ещё?»</div>
+<div class="note"><b>И не забудьте «иначе»</b>У каждого «если» есть вторая дорога. Не написали её — разработчик придумает сам.</div>
+<div class="ana"><b>Аналогия</b>Дождь и мокрый асфальт. Был дождь — асфальт мокрый. Но мокрый асфальт бывает и после поливальной машины.<small>Где аналогия хромает: дождь мочит асфальт сам. Правило в системе само не сработает, его кто-то должен запрограммировать.</small></div>
+<div class="quiz" data-q="ifthen"></div>
+<script>{const R=document.getElementById('wsW'),C=[['750 000 ₽',1,'Да. Сумма большая: если подписи нет, правило нарушено.'],['200 000 ₽',0,'Не нужно. Про небольшие суммы правило молчит.'],['Подпись есть',0,'Не нужно, хотя рука тянется. Подписать могли и маленькую сумму, это не запрещено.'],['Подписи нет',1,'Да. На обороте может оказаться 750 000 ₽. Её-то обычно и пропускают.']];let S=[0,0,0,0],ck=0;
+const d=()=>{const n=C.every((c,i)=>c[1]===S[i]);R.innerHTML=`<div class="row">${C.map((c,i)=>`<button type="button" data-i="${i}" class="${S[i]?'on':''}" aria-pressed="${!!S[i]}" style="min-height:76px;min-width:130px;font-weight:600">${c[0]}</button>`).join('')}</div><div class="row"><button type="button" class="pri" data-a="1">Проверить</button></div><div aria-live="polite">${ck?`<div class="out ${n?'y':'n'}"><b>${n?'Верно: первая и последняя.':'Пока нет.'}</b><ul style="margin:6px 0 0;padding-left:20px">${C.map(c=>`<li><b>${c[0]}.</b> ${c[2]}</li>`).join('')}</ul></div>`:''}</div>`};
+R.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){S[b.dataset.i]=1-S[b.dataset.i];ck=0}else ck=1;d()};d()}</script>
+</section>
+
+<section class="mod wide" id="all" data-title="Все, некоторые, ни один" data-group="Часть 1. Логика" data-desc="Как опровергнуть правило одним примером и почему «все из ничего» — правда">
+<h2>Все, некоторые, ни один</h2>
+<p class="lead">«Все клиенты подтвердили почту». Проверили тысячу — подтвердили. Тысяча первый — Геннадий, 2014 год, почты нет. И рассылка упала на Геннадии.</p>
+<p>Слово «все» — самое смелое в требованиях. Чтобы его <b>доказать</b>, надо проверить каждого. Чтобы <b>опровергнуть</b>, хватит одного Геннадия. Такой пример зовут <b>контрпримером</b>, и искать его полезнее, чем собирать подтверждения.</p>
+<table class="stack"><tr><th>Утверждение</th><th>Отрицание</th><th>Частая ошибка</th></tr>
+<tr><td><b>Все</b> заявки исполнены</td><td><b>Хотя бы одна</b> не исполнена</td><td>«Ни одна не исполнена»</td></tr>
+<tr><td><b>Есть</b> неподписанный документ</td><td><b>Все</b> документы подписаны</td><td>«Есть подписанный документ»</td></tr>
+<tr><td><b>Ни один</b> счёт не арестован</td><td><b>Хотя бы один</b> арестован</td><td>«Все арестованы»</td></tr></table>
+<p>Правило то же, что с «и» и «или»: «не» меняет «все» на «хотя бы один» и обратно. Ведь «все» — это длинное «и», а «хотя бы один» — длинное «или».</p>
+<div class="warn"><b>«Все не» и «не все»</b>«Все заявки не исполнены» — то ли ни одна, то ли не каждая. Не используйте этот оборот совсем. Пишите «ни одна» или «не каждая».</div>
+<h3>Все из ничего</h3>
+<p>У клиента нет ни одной заявки. Верно ли, что <b>все</b> его заявки исполнены? По логике — да: попробуйте найти неисполненную. Программа ответит так же и отправит письмо «Все ваши заявки исполнены!» человеку, который ничего не заказывал.</p>
+<p>Поэтому после слова «все» спрашивайте: <b>а если их ноль?</b> То же с «максимальная сумма», «последний вывод», «средний чек»: у пустого списка их нет.</p>
+<h3>Один, хотя бы один, ровно один</h3>
+<table class="stack"><tr><th>Написали</th><th>Поняли по-разному</th><th>Лучше</th></tr>
+<tr><td>«У клиента есть карта»</td><td>Одна? Можно ли пять?</td><td>«Хотя бы одна карта» или «ровно одна»</td></tr>
+<tr><td>«Выбрать счёт клиента»</td><td>А если их три? А если ни одного?</td><td>«Счёт, открытый раньше других. Нет счетов — сообщение»</td></tr>
+<tr><td>«Некоторые тарифы»</td><td>Какие именно?</td><td>Список</td></tr></table>
+<div class="note"><b>Кто для кого</b>«У каждого клиента есть менеджер» — у каждого свой. «Есть менеджер, который ведёт каждого клиента» — один на всех. Слова те же, порядок другой, и штат отличается раз в сто.</div>
+<div class="ana"><b>Аналогия</b>«Все лебеди белые». Можно встретить десять тысяч белых и быть уверенным. Потом кто-то едет в Австралию и видит чёрного.<small>Где аналогия хромает: всех лебедей не пересчитать. А всех клиентов в базе — можно, одним запросом. Не гадайте, проверьте.</small></div>
+<div class="quiz" data-q="all"></div>
+</section>
+
+<section class="mod wide" id="fallacy" data-title="Ошибки в рассуждениях" data-group="Часть 1. Логика" data-desc="Шесть ловушек, в которые попадают на обычных рабочих встречах">
+<h2>Ошибки в рассуждениях</h2>
+<p class="lead">«В среду выпустили новую форму, в четверг выросли жалобы. Откатываем». Откатили. Жалобы не упали: в четверг у банка-партнёра сломались переводы.</p>
+<p>Каждое слово здесь было правдой. Неправдой был переход между ними. Вот шесть переходов, на которых поскальзываются чаще всего.</p>
+<table class="stack"><tr><th>Ловушка</th><th>Как звучит</th><th>Вопрос, который спасает</th></tr>
+<tr><td><b>После — значит из-за</b></td><td>«Выпустили форму, и пошли жалобы»</td><td>Что ещё случилось в тот же день? У кого формы не было, те жалуются?</td></tr>
+<tr><td><b>Вместе — значит причина</b></td><td>«Кто включил уведомления, торгует чаще. Включим всем!»</td><td>А может, включают те, кто и так торгует чаще?</td></tr>
+<tr><td><b>Выжившие</b></td><td>«Спросили клиентов: форма удобная»</td><td>А тех, кто бросил на середине и ушёл, спросили?</td></tr>
+<tr><td><b>Ложный выбор</b></td><td>«Либо выпускаем в пятницу, либо теряем рынок»</td><td>Какие есть ещё варианты? Назовите третий</td></tr>
+<tr><td><b>Подмена</b></td><td>«Предлагаете проверять документы? То есть не доверяете людям?»</td><td>Что было сказано дословно?</td></tr>
+<tr><td><b>Круг</b></td><td>«Так надо, потому что так в требованиях». — «А там почему?» — «Потому что так надо»</td><td>На чём это стоит, кроме самого себя?</td></tr></table>
+<h3>Когда все выросли, а всего меньше</h3>
+<p>Поменяли страницу. Доля клиентов, которые открыли счёт, выросла и у новых посетителей, и у вернувшихся. А общая упала почти втрое. Ошибка в расчётах?</p>
+<table class="stack"><tr><th>Кто</th><th>Было</th><th>Стало</th></tr>
+<tr><td>Новые</td><td>10 из 100 — <b>10 %</b></td><td>108 из 900 — <b>12 %</b></td></tr>
+<tr><td>Вернувшиеся</td><td>450 из 900 — <b>50 %</b></td><td>55 из 100 — <b>55 %</b></td></tr>
+<tr><td>Все вместе</td><td>460 из 1000 — <b>46 %</b></td><td>163 из 1000 — <b>16,3 %</b></td></tr></table>
+<p>Всё верно. Изменился <b>состав</b>: реклама привела толпу новых, а они открывают счёт реже. Это <b>парадокс Симпсона</b>. Поэтому, увидев одно общее число, спросите, из каких групп оно сложено и не поменялись ли их размеры.</p>
+<h3>Как проверить вывод за минуту</h3>
+<ol class="steps">
+<li><div>Запишите его как «если… то…». Половина ошибок видна уже здесь.</div></li>
+<li><div>Придумайте другую причину. Хотя бы одну.</div></li>
+<li><div>Спросите: что мы увидели бы, если бы были <b>неправы</b>? И поищите именно это.</div></li>
+</ol>
+<div class="warn"><b>Не превращайте в дубинку</b>Фраза «у вас логическая ошибка» закрывает разговор. Вопрос «а что ещё было в тот день?» его продолжает. И помните: вывод с кривым доказательством всё ещё может оказаться верным.</div>
+<div class="ana"><b>Аналогия</b>Петух кричит, и восходит солнце. Каждый день, без исключений.<small>Где аналогия хромает: про петуха все всё понимают. На работе петуха зовут «новая форма», и у него есть график.</small></div>
+<div class="quiz" data-q="fallacy"></div>
+</section>
+
+<section class="mod wide" id="condlab" data-title="Где условие врёт" data-group="Часть 1. Логика" data-desc="Тренажёр: восемь правил, в каждом один случай идёт не туда" data-min="10-15" data-noterms>
+<h2>Где условие врёт</h2>
+<p class="lead">Задумали одно, записали почти то же самое. Найдите, кто пострадает от слова «почти».</p>
+<p>Для каждого правила даны задумка, запись и несколько случаев. Ровно в одном из них запись отвечает не так, как задумано. Проведите каждый случай по записи сверху вниз, как машина, и укажите его.</p>
+<div class="gw" id="cdW"></div>
+<script>{const R=document.getElementById('cdW'),A=CD.map(()=>null),F=CD.map(()=>null);let i=0;
+const bad=c=>c[3].findIndex(k=>c[4](k[1])!==c[5](k[1]));
+const d=()=>{const c=CD[i],b=bad(c),ok=A[i]===b,n=F.filter((x,j)=>x===bad(CD[j])).length;R.innerHTML=`<div class="row">${CD.map((_,j)=>`<button type="button" data-p="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}">${j+1}${A[j]===bad(CD[j])?' ✓':''}</button>`).join('')}</div><h3 style="margin:.3em 0">${c[0]}</h3><p><b>Задумано:</b> ${c[1]}</p><pre>${c[2].replace(/</g,'&lt;')}</pre><p class="st">Где запись ошибётся?</p><div class="row">${c[3].map((k,j)=>`<button type="button" data-k="${j}" class="${A[i]===j?'on':''}">${k[0]}</button>`).join('')}</div><div aria-live="polite">${A[i]===null?'':`<div class="out ${ok?'y':'n'}">${ok?'<b>Нашли.</b> '+c[6]:'Здесь запись и задумка отвечают одинаково. Проверьте следующий.'}</div>`}</div><div class="row">${ok&&i<7?'<button type="button" class="pri" data-a="1">Следующее →</button>':''}<span class="st">С первой попытки: ${n} из 8</span></div>`};
+R.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset;if(!t)return;if(t.p)i=+t.p;else if(t.k){A[i]=+t.k;if(F[i]===null)F[i]=+t.k}else i++;const y=scrollY;d();scrollTo(0,y)});d()}</script>
+</section>
+
+<section class="mod wide" id="riddles" data-title="Логические задачи" data-group="Часть 1. Логика" data-desc="Тренажёр: рыцари и лжецы, взвешивание, переправа и один инцидент" data-min="15-20" data-noterms>
+<h2>Логические задачи</h2>
+<p class="lead">Зачем взрослому человеку рыцари и лжецы? Затем, что в среду придут база, сервис и сеть, и каждый скажет «это не я».</p>
+<h3>1. Рыцари и лжецы</h3>
+<p>Рыцарь всегда говорит правду, лжец всегда лжёт. Нажимайте на имена и назначайте, кто есть кто. Приём простой: <b>предположите и идите до противоречия</b>.</p>
+<div class="gw" id="knW"></div>
+<h3>2. Тот же приём на работе</h3>
+<p>Сбой. Виноват ровно один, и правду сказал тоже ровно один. Кто виноват?</p>
+<div class="gw" id="inW"></div>
+<h3>3. Девять монет</h3>
+<p>Одна монета фальшивая, она легче. Есть чашечные весы и <b>два взвешивания</b>. Нажимайте на монету: первый раз — на левую чашу, второй — на правую, третий — убрать. Весы здесь вредные: они всегда отвечают так, чтобы вам осталось больше работы.</p>
+<div class="gw" id="wgW"></div>
+<h3>4. Волк, коза и капуста</h3>
+<p>В лодку помещаетесь вы и кто-то один. Без вас волк съест козу, а коза — капусту. Перевезите всех.</p>
+<div class="gw" id="rvW"></div>
+<div class="note"><b>Что тренировали</b>Первая и вторая — перебор вариантов до противоречия: так ищут причину сбоя. Третья — выбор вопроса, который делит неизвестное на равные части: так работает быстрый поиск. Четвёртая — состояния и запреты: так описывают процессы. И в ней пришлось сделать шаг назад, чтобы пройти вперёд.</div>
+<script>{const q=i=>document.getElementById(i);
+// рыцари
+{const R=q('knW');let i=0,s=KN.map(k=>k.who.map(()=>0)),c=0;const d=()=>{const k=KN[i],v=k.say.map(x=>!!x[2](s[i])===!!s[i][x[3]]),ok=v.every(Boolean);R.innerHTML=`<div class="row">${KN.map((_,j)=>`<button type="button" data-p="${j}" class="${j===i?'on':''}">Остров ${j+1}</button>`).join('')}</div>${k.say.map(x=>`<p style="margin:4px 0"><b>${x[0]}:</b> «${x[1]}»</p>`).join('')}<div class="row">${k.who.map((w,j)=>`<button type="button" data-k="${j}" class="${s[i][j]?'on':''}">${w}: ${s[i][j]?'рыцарь':'лжец'}</button>`).join('')}<button type="button" class="pri" data-a="1">Проверить</button></div><div aria-live="polite">${c?`<div class="out ${ok?'y':'n'}">${ok?'<b>Сошлось.</b> '+k.why:k.say.map((x,j)=>v[j]?'':`${x[0]} назначен ${s[i][x[3]]?'рыцарем, а его слова при таком раскладе — ложь':'лжецом, а сказал правду'}.`).filter(Boolean).join(' ')}</div>`:''}</div>`};R.onclick=e=>{const t=e.target.closest('button')?.dataset;if(!t)return;if(t.p){i=+t.p;c=0}else if(t.k){s[i][t.k]=1-s[i][t.k];c=0}else c=1;d()};d()}
+// сбой
+{const R=q('inW');let a=-1;const d=()=>{const tr=a<0?[]:IN.t.map(f=>f(a)),n=tr.filter(Boolean).length;R.innerHTML=IN.who.map((w,j)=>`<p style="margin:4px 0"><b>${w}:</b> «${IN.say[j]}»</p>`).join('')+`<div class="row">${IN.who.map((w,j)=>`<button type="button" data-k="${j}" class="${a===j?'on':''}">${w==='Сервис'?'Виноват':'Виновата'} ${w.toLowerCase()}</button>`).join('')}</div><div aria-live="polite">${a<0?'':`<div class="out ${n===1?'y':'n'}">${n===1?'<b>Верно.</b> '+IN.why:`Тогда правду сказали двое: ${IN.who.filter((_,j)=>tr[j]).join(' и ').toLowerCase()}. А должен один.`}</div>`}</div>`};R.onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;a=+k;d()};d()}
+// монеты
+{const R=q('wgW');let P,C,n,log;const z=()=>{P=Array(9).fill(0);C=[...Array(9).keys()];n=0;log=[]};const d=()=>{const L=P.map((x,i)=>x===1?i+1:0).filter(Boolean),r=P.map((x,i)=>x===2?i+1:0).filter(Boolean),win=C.length===1;R.innerHTML=`<div class="row">${P.map((x,i)=>`<button type="button" data-k="${i}" class="${x?'on':''}" style="border-radius:50%;width:52px;height:52px;padding:0;${C.includes(i)?'':'opacity:.4'}" aria-label="Монета ${i+1}, ${x===1?'слева':x===2?'справа':'на столе'}">${i+1}</button>`).join('')}</div><p>Левая чаша: <b>${L.join(', ')||'пусто'}</b> · правая: <b>${r.join(', ')||'пусто'}</b></p><div class="row"><button type="button" class="pri" data-a="w" ${n>1||win||!L.length||L.length!==r.length?'disabled':''}>Взвесить</button><button type="button" data-a="r">Начать заново</button><span>${L.length!==r.length?'На чашах должно быть поровну':''}</span></div><div aria-live="polite">${log.length?`<div class="out ${win?'y':n>1?'n':''}">${log.join('<br>')}${win?`<br><b>Фальшивая — монета ${C[0]+1}.</b> По три, потом по одной: каждое взвешивание оставляет треть.`:n>1?`<br><b>Взвешивания кончились,</b> а под подозрением ещё ${C.length}. Какое деление оставит меньше всего при любом ответе?`:''}</div>`:''}</div>`};
+R.onclick=e=>{const t=e.target.closest('button')?.dataset;if(!t)return;if(t.k!==undefined)P[t.k]=(P[t.k]+1)%3;else if(t.a==='r')z();else{const g=[C.filter(i=>P[i]===1),C.filter(i=>P[i]===2),C.filter(i=>!P[i])],m=Math.max(...g.map(x=>x.length)),w=[2,0,1].find(j=>g[j].length===m);C=g[w];n++;log.push(`Взвешивание ${n}: ${['легче левая','легче правая','поровну'][w]}. Под подозрением: ${C.map(i=>i+1).join(', ')}.`);P=Array(9).fill(0)}d()};z();d()}
+// переправа
+{const R=q('rvW'),N=['Волк','Коза','Капуста'];let s,m,n,msg,st;const z=()=>{s=[0,0,0];m=0;n=0;msg='';st=''};const d=()=>{const won=s.every(Boolean)&&m;R.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[0,1].map(b=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px;min-height:96px"><b>${b?'Тот берег':'Этот берег'}</b><br>${[m===b?'Вы с лодкой':'',...N.filter((_,i)=>s[i]===b)].filter(Boolean).join(', ')||'пусто'}</div>`).join('')}</div><div class="row">${st||won?'':[...N.map((x,i)=>s[i]===m?`<button type="button" data-k="${i}">Везу: ${x.toLowerCase()}</button>`:''),'<button type="button" data-k="3">Плыву один</button>'].join('')}<button type="button" data-a="r">Начать заново</button></div><div aria-live="polite">${won?`<div class="out y"><b>Все на месте, рейсов: ${n}.</b> ${n===7?'Меньше нельзя.':'Можно за семь.'}</div>`:st?`<div class="out n">${st}</div>`:n?`Рейсов: ${n}`:''}</div>`};
+R.onclick=e=>{const t=e.target.closest('button')?.dataset;if(!t)return;if(t.a)z();else{const k=+t.k;m=1-m;if(k<3)s[k]=m;n++;const a=1-m;if(s[1]===a&&s[0]===a)st='Волк съел козу. Они остались вдвоём.';else if(s[1]===a&&s[2]===a)st='Коза съела капусту. Они остались вдвоём.'}d()};z();d()}}</script>
+</section>
+
+<section class="mod wide" id="steps" data-title="Шаги, развилки, циклы" data-group="Часть 2. Алгоритмы" data-desc="Из чего собран любой алгоритм и как описать его словами и схемой">
+<h2>Шаги, развилки, циклы</h2>
+<p class="lead">Сто рублей на троих. По 33,33 каждому. Сложили — 99,99. Копейка пропала, и бухгалтерия ищет её третий день.</p>
+<p><b>Алгоритм</b> — это порядок действий, который двое выполнят одинаково и получат одно и то же. «Разделить поровну» — не алгоритм: непонятно, куда деть копейку. Любой алгоритм собран из трёх деталей:</p>
+<table class="stack"><tr><th>Деталь</th><th>Словами</th><th>На схеме</th></tr>
+<tr><td><b>Шаг</b></td><td>Посчитать, записать, отправить</td><td>Прямоугольник</td></tr>
+<tr><td><b>Развилка</b></td><td>Если… иначе…</td><td>Ромб с вопросом</td></tr>
+<tr><td><b>Цикл</b></td><td>Для каждого… / Пока верно…</td><td>Стрелка назад</td></tr></table>
+<h3>Делим 10 рублей честно</h3>
+<p>Сбор 10,00 ₽ делим между тремя сделками с весами 1, 2 и 4. Нажимайте «Дальше» и следите, какая строка работает.</p>
+<div id="stA"></div>
+<p>То же самое схемой. Сравните: каждому прямоугольнику отвечает строка, а стрелке назад — слово «пока».</p>
+<div class="fig"><div class="cap">Раздача остатка</div><pre class="mermaid">flowchart LR
+  A[Отбросить<br/>доли копейки] --> B[Остаток = сбор<br/>минус сумма частей]
+  B --> C{Остаток<br/>больше нуля?}
+  C -- да --> D[Копейка тому, у кого<br/>отбросили больше всех]
+  D --> E[Остаток меньше<br/>на копейку]
+  E --> C
+  C -- нет --> F([Готово])</pre>
+<p class="how">Как читать: слева направо. Ромб задаёт вопрос. Пока ответ «да», ходим по кругу, и каждый круг остаток меньше. Поэтому круг когда-нибудь закончится.</p></div>
+<h3>Четыре вопроса к любому циклу</h3>
+<ol class="steps">
+<li><div><b>С чего начали?</b> Счётчик, сумма, пустой список — чему они равны до первого круга.</div></li>
+<li><div><b>Что меняется на каждом круге?</b> Если ничего, он вечный.</div></li>
+<li><div><b>Когда остановимся?</b> И остановимся ли, если банк так и не ответит. «Повторять, пока не ответит» — это ловушка. Нужен предел: пять попыток.</div></li>
+<li><div><b>Что при нуле?</b> Список пуст: сделаем ноль кругов или упадём?</div></li>
+</ol>
+<div class="warn"><b>Ошибка на единицу</b>«Списывать с 1-го по 30-е» — это 30 раз, а разница между числами 29. «Не больше трёх попыток»: первая считается? Проверяйте на пальцах, на самом коротком примере: один элемент, два элемента.</div>
+<h3>Как написать, чтобы не додумывали</h3>
+<ul><li>Одно действие на строку, глагол в начале.</li><li>Вложенное — с отступом: видно, что внутри цикла, а что после.</li><li>Имена — слова, а не буквы: «остаток», а не «x».</li><li>В конце — пример с числами. Он ловит больше ошибок, чем вычитка.</li></ul>
+<div class="note"><b>Как читать чужой алгоритм</b>Возьмите маленькие данные и лист бумаги. Нарисуйте столбик для каждой величины и пройдите строку за строкой, записывая, что изменилось. Это называется <b>трассировка</b>. Скучно и безотказно.</div>
+<div class="ana"><b>Аналогия</b>Рецепт. Шаги, развилка «если тесто липнет — добавьте муки», цикл «месить, пока не станет гладким».<small>Где аналогия хромает: повар знает, что такое «гладкое» и «щепотка». Машине нужны число и единица.</small></div>
+<div class="quiz" data-q="steps"></div>
+<script>{const T=(a,r,h={})=>`<table style="margin:0"><tr><th>Сделка</th><th>Доля</th><th>Часть</th><th>Хвост</th></tr>${a.map((x,i)=>`<tr${h.i===i?' style="background:var(--soft)"':''}><td>${i+1}, вес ${[1,2,4][i]}</td>${[0,1,2].map(k=>`<td>${x[k]??'—'}</td>`).join('')}</tr>`).join('')}</table><p style="margin:6px 0 0"><b>Остаток:</b> ${r}</p>`;
+const d=['1,42857…','2,85714…','5,71428…'];
+AN('stA',['для каждой сделки:','  доля = сбор × вес ÷ сумма весов','  часть = доля, отбросить всё мельче копейки','  хвост = то, что отбросили','остаток = сбор − сумма частей','пока остаток > 0:','  найти сделку с самым большим хвостом','  добавить ей копейку, хвост забыть','  остаток = остаток − копейка'],[
+[1,T([[],[],[]],'—'),'Сбор 10,00 ₽, сумма весов 7. Начинаем с первой сделки.'],
+[[2,3,4],T([[d[0],'1,42','0,857 коп.'],[],[]],'—',{i:0}),'10 × 1 ÷ 7. Берём 1,42, а 0,857 копейки запоминаем как хвост.'],
+[[2,3,4],T([[d[0],'1,42','0,857 коп.'],[d[1],'2,85','0,714 коп.'],[]],'—',{i:1}),'Второй круг, та же строка, другие числа.'],
+[[2,3,4],T([[d[0],'1,42','0,857 коп.'],[d[1],'2,85','0,714 коп.'],[d[2],'5,71','0,429 коп.']],'—',{i:2}),'Третий круг. Сделки кончились, цикл тоже.'],
+[5,T([[d[0],'1,42','0,857 коп.'],[d[1],'2,85','0,714 коп.'],[d[2],'5,71','0,429 коп.']],'0,02'),'1,42 + 2,85 + 5,71 = 9,98. Не хватает двух копеек.'],
+[[6,7,8,9],T([[d[0],'<b>1,43</b>','забыт'],[d[1],'2,85','0,714 коп.'],[d[2],'5,71','0,429 коп.']],'0,01',{i:0}),'Остаток больше нуля. Самый большой хвост у первой, копейка ей.'],
+[[6,7,8,9],T([[d[0],'1,43','забыт'],[d[1],'<b>2,86</b>','забыт'],[d[2],'5,71','0,429 коп.']],'0,00',{i:1}),'Ещё круг. Теперь самый большой хвост у второй.'],
+[6,T([[d[0],'1,43','забыт'],[d[1],'2,86','забыт'],[d[2],'5,71','0,429 коп.']],'0,00'),'Остаток ноль, «пока» больше не верно. 1,43 + 2,86 + 5,71 = <b>10,00</b>. Копейка нашлась.']])}</script>
+</section>
+
+<section class="mod wide" id="search" data-title="Поиск и сортировка" data-group="Часть 2. Алгоритмы" data-desc="Как найти одно из миллиона за двадцать шагов и почему порядок при равных — это требование">
+<h2>Поиск и сортировка</h2>
+<p class="lead">Загадайте число от 1 до миллиона. Я угадаю за двадцать вопросов, если вы будете отвечать «больше» или «меньше». Это не фокус, это алгоритм.</p>
+<h3>Перебор и деление пополам</h3>
+<p><b>Перебор</b> смотрит всё подряд. Работает всегда, в худшем случае проверит каждого. <b>Деление пополам</b> смотрит в середину и выбрасывает половину. Но у него есть условие: список <b>отсортирован</b>. Ищем заявку № 62:</p>
+<div id="seA"></div>
+<p>Было 15 — хватило четырёх взглядов. Для миллиона хватит 20, для миллиарда — 30. Каждый новый взгляд <b>удваивает</b> список, с которым вы справитесь.</p>
+<div class="fun"><b>Простой алгоритм, в котором ошибались все</b>Деление пополам впервые описали в 1946 году, а версия, верная для любых размеров списка, появилась только в 1962-м. Джон Бентли давал эту задачу опытным программистам, и около 90 % ошибались. А в 2006 году Джошуа Блох нашёл ошибку в версии, которая девять лет жила в стандартной библиотеке Java: на огромных списках ломалось сложение двух чисел при поиске середины.<small>Источник: блог Google Research, 2 июня 2006 года; Джон Бентли, «Жемчужины программирования». Проверено 23.12.2026.</small></div>
+<p>Мораль не про Java. Идея может быть простой, а края — нет: пустой список, один элемент, искомого нет, слишком много всего.</p>
+<h3>Сортировка</h3>
+<p>Способов десятки, программист возьмёт готовый. Но один стоит увидеть. Так раскладывают карты в руке: берут следующую и вставляют на место. Здесь пять заявок на покупку. Число — цена, буква — порядок прихода: А, Б, В, Г, Д. Нужны <b>самые дорогие вперёд</b>.</p>
+<div id="srA"></div>
+<p>Посмотрите на 101Б и 101Г. Цена равная, и Б осталась впереди: она пришла раньше. Сортировка, которая не переставляет равных, называется <b>устойчивой</b>. Не всякая готовая сортировка такая.</p>
+<div class="warn"><b>Порядок при равных — это требование</b>«Отсортировать по цене» — половина правила. Не сказали, что делать при равной цене, — порядок окажется случайным и завтра другим. На бирже это чьи-то деньги, на экране — строка, которая прыгает между страницами. Пишите: «по цене по убыванию, при равной — по времени, при равном времени — по номеру».</div>
+<h3>О чём ещё спросить</h3>
+<table class="stack"><tr><th>Вопрос</th><th>Почему важен</th></tr>
+<tr><td>Что считать меньшим: «10» или «9»?</td><td>Как число меньше 9. Как текст меньше «10»: сравнивают первую букву</td></tr>
+<tr><td>Где стоят пустые?</td><td>В начале или в конце — решаете вы</td></tr>
+<tr><td>Нужны все или первые десять?</td><td>Десять самых больших находят, не сортируя остальных</td></tr>
+<tr><td>Что если не нашли?</td><td>«Ничего» — тоже ответ, и его надо показать</td></tr></table>
+<div class="ana"><b>Аналогия</b>Телефонный справочник. Никто не читает его с буквы А: открывают посередине и смотрят, куда дальше.<small>Где аналогия хромает: справочник уже отсортировали. Ваш список, возможно, ещё нет, а сортировка ради одного поиска дороже, чем просто посмотреть всё.</small></div>
+<div class="quiz" data-q="search"></div>
+<script>{const A=[3,8,12,17,21,29,34,40,47,55,62,70,78,85,91],F=[[1,CL(A),'15 номеров по возрастанию. Искомый может быть где угодно.']];let l=0,r=14;while(l<=r){const m=(l+r)>>1,o={};A.forEach((_,i)=>{if(i<l||i>r)o[i]='o'});if(A[m]===62){o[m]='g';F.push([[3,4],CL(A,o),`Середина — ${A[m]}. Нашли на ${F.length}-м взгляде.`]);break}o[m]='h';const up=A[m]<62;F.push([[3,up?5:6],CL(A,o),`Середина — ${A[m]}. Это ${up?'меньше 62, значит, искомый правее. Левую половину забываем':'больше 62, значит, искомый левее. Правую половину забываем'}.`]);up?l=m+1:r=m-1}
+AN('seA',['начать со всего списка','пока в списке что-то осталось:','  посмотреть в середину','  если это она: нашли, закончить','  если она меньше: оставить правую половину','  иначе: оставить левую половину','сообщить: такого номера нет'],F);
+const B=[[100,'А'],[101,'Б'],[99,'В'],[101,'Г'],[100,'Д']],N=x=>x[0]+x[1],G=[[1,CL(B.map(N),{0:'g'}),'Одна карта в руке всегда по порядку.']],H=[B[0]];for(let i=1;i<5;i++){let k=H.length;while(k&&H[k-1][0]<B[i][0])k--;const eq=k&&H[k-1][0]===B[i][0];const before=[...H.map(N),...B.slice(i).map(N)];G.push([2,CL(before,{...Object.fromEntries(H.map((_,j)=>[j,'g'])),[i]:'h'}),`Берём ${N(B[i])}.`]);H.splice(k,0,B[i]);G.push([[3,4],CL([...H.map(N),...B.slice(i+1).map(N)],{...Object.fromEntries(H.map((_,j)=>[j,'g'])),[k]:'h'}),eq?`Дошли до ${N(H[k-1])}: цена такая же. Встаём <b>после</b> неё: она раньше.`:k===H.length-1?'Все слева дороже. Остаётся на месте.':k?`Дешёвые сдвинулись. Встала после ${N(H[k-1])}.`:'Дороже всех. Встала первой.'])}G.push([5,CL(H.map(N),{0:'g',1:'g',2:'g',3:'g',4:'g'}),'Готово. При равной цене порядок прихода сохранился.']);
+AN('srA',['первую карту взять в руку','для каждой следующей карты:','  двигаться влево, пока сосед дешевле','  вставить на это место','закончить'],G)}</script>
+</section>
+
+<section class="mod wide" id="speed" data-title="Структуры данных и скорость" data-group="Часть 2. Алгоритмы" data-desc="Почему на ста записях мгновенно, а на миллионе — до обеда">
+<h2>Структуры данных и скорость</h2>
+<p class="lead">Сверка с банком на тестовых ста платежах — мгновение. В первый рабочий день пришёл миллион. Кончилась сверка к обеду.</p>
+<p>Код не меняли, машину тоже. Выросли данные, а время выросло <b>не так же, а гораздо сильнее</b>. Почему, видно без программирования: надо посчитать, сколько раз алгоритм во что-нибудь заглянет.</p>
+<h3>Сверяем два списка</h3>
+<table class="stack"><tr><th>Способ</th><th>Как идёт</th><th>Сколько взглядов</th></tr>
+<tr><td><b>Каждый с каждым</b></td><td>Для каждого нашего платежа пролистать весь список банка</td><td>Строк × строк</td></tr>
+<tr><td><b>Сначала отсортировать оба</b></td><td>Потом идти по двум спискам рядом, как двумя пальцами</td><td>Строк × немножко</td></tr>
+<tr><td><b>Словарь</b></td><td>Разложить банк по ячейкам с номерами. Для каждого нашего открыть одну ячейку</td><td>Примерно две на строку</td></tr></table>
+<div class="gw" id="spW"></div>
+<h3>Как называют рост</h3>
+<table class="stack"><tr><th>Запись</th><th>Данных вдвое больше — времени…</th><th>Пример</th></tr>
+<tr><td>O(1)</td><td>Столько же</td><td>Открыть ячейку словаря</td></tr>
+<tr><td>O(log n)</td><td>На один шаг больше</td><td>Деление пополам</td></tr>
+<tr><td>O(n)</td><td>Вдвое больше</td><td>Пролистать список</td></tr>
+<tr><td>O(n log n)</td><td>Чуть больше, чем вдвое</td><td>Хорошая сортировка</td></tr>
+<tr><td><b>O(n²)</b></td><td><b>Вчетверо</b></td><td>Каждый с каждым</td></tr></table>
+<p>Произносится «о от эн». Буква говорит не о секундах, а о том, <b>что будет, когда вырастете</b>.</p>
+<div class="fun"><b>Шесть минут ради списка покупок</b>Игра GTA Online годами загружалась по шесть минут. В 2021 году игрок под именем t0st разобрал программу. Она читала список на 63 000 предметов и перед добавлением каждого сверяла его со всеми прежними: почти два миллиарда проверок. Повторов в списке не было. Вместе со второй похожей ошибкой исправление сократило загрузку до 1 минуты 50 секунд. Компания внесла правку в игру и заплатила ему 10 000 долларов.<small>Источник: PC Gamer и Game Developer, март 2021 года. Проверено 23.12.2026.</small></div>
+<h3>Пять полок для данных</h3>
+<table class="stack"><tr><th>Полка</th><th>Умеет быстро</th><th>Где встретите</th></tr>
+<tr><td><b>Список</b></td><td>Пройти подряд, взять десятый</td><td>История операций</td></tr>
+<tr><td><b>Словарь</b></td><td>Найти по ключу</td><td>Клиент по номеру, сверка</td></tr>
+<tr><td><b>Очередь</b></td><td>Взять того, кто пришёл первым</td><td>Заявки, сообщения</td></tr>
+<tr><td><b>Стопка (стек)</b></td><td>Взять того, кто пришёл последним</td><td>Кнопка «Отменить», «Назад»</td></tr>
+<tr><td><b>Дерево</b></td><td>Найти, что лежит между А и Б</td><td>Индекс в базе, папки</td></tr></table>
+<p>Выбирает полку разработчик. От вас ему нужны три ответа: <b>сколько данных сейчас и через год, что с ними делают чаще всего и по какому признаку ищут</b>.</p>
+<div class="warn"><b>«Быстро» — не всегда надо</b>Если строк всегда двадцать, подойдёт любой способ, и лучший из них — самый понятный. Беспокоиться стоит там, где данные растут сами: платежи, клиенты, журнал событий.</div>
+<div class="ana"><b>Аналогия</b>Гардероб. Без номерков гардеробщик ходит вдоль всех пальто. С номерком идёт прямо к крючку.<small>Где аналогия хромает: номерок помогает, только если спросили по номеру. «Найдите синее пальто» — и он снова идёт вдоль всех.</small></div>
+<div class="quiz" data-q="speed"></div>
+<script>{const R=document.getElementById('spW'),V=[100,1000,10000,100000,1000000];R.innerHTML='<label style="font-weight:600">Строк в каждом списке: <output></output><input type="range" min="0" max="4" value="0" style="width:100%;accent-color:var(--acc);min-height:36px"></label><div class="o"></div><p style="font-size:14.5px;color:var(--mut);margin:6px 0 0">Считаем, что машина делает 100 миллионов взглядов в секунду. Настоящая может быть быстрее или медленнее, но соотношение останется.</p>';
+const t=s=>s<.001?'мгновенно':s<1?'доли секунды':s<60?Math.round(s)+' с':s<3600?'около '+Math.round(s/60)+' мин':'около '+(s/3600).toFixed(1).replace('.',',')+' ч',r=R.querySelector('input'),d=()=>{const n=V[r.value],L=[['Каждый с каждым',n*n],['Отсортировать оба',Math.round(2*n*Math.log2(n)+2*n)],['Словарь',2*n]],m=Math.log10(1e12);R.querySelector('output').textContent=num(n);R.querySelector('.o').innerHTML=L.map(([a,x])=>`<div style="margin:12px 0"><b>${a}</b>: ${num(x)} взглядов, <b>${t(x/1e8)}</b><div style="height:12px;border-radius:6px;background:var(--line);margin-top:4px"><div style="height:100%;border-radius:6px;background:var(${x>1e10?'--bad':'--acc'});width:${Math.max(1,Math.log10(x)/m*100)}%"></div></div></div>`).join('')+'<p style="font-size:14.5px;color:var(--mut);margin:0">Длина полосок сжата: в честном масштабе верхняя не поместилась бы на экран.</p>'};r.oninput=d;d()}</script>
+</section>
+
+<section class="mod wide" id="graph" data-title="Маршруты, вложенность, жадность" data-group="Часть 2. Алгоритмы" data-desc="Три приёма, которые прячутся в обычных задачах: графы, рекурсия и жадный выбор">
+<h2>Маршруты, вложенность, жадность</h2>
+<p class="lead">Портфель внутри портфеля, перевод через три банка, сдача мелочью. Задачи разные, а приёмов на них всего три.</p>
+<h3>Граф: точки и связи</h3>
+<p>Нарисуйте кружки и соедините линиями. Готово, это <b>граф</b>. Метро, статусы заявки, друзья друзей, кто кому платит — всё он. Как найти путь с наименьшим числом пересадок? Идти <b>волной</b>: сначала все соседи, потом соседи соседей.</p>
+<div id="grA"></div>
+<p>Здесь работает очередь с прошлой страницы. И главное правило: <b>отмечайте, где уже были</b>. Без этого волна вечно ходит по кругу.</p>
+<p>Если у линий разная цена, километры или комиссия, волны мало. Тогда берут алгоритм Дейкстры: каждый раз идти из самой дешёвой точки, до которой уже добрались.</p>
+<div class="fun"><b>Изобретение за чашкой кофе</b>В 1956 году Эдсгер Дейкстра с невестой ходил по магазинам в Амстердаме. Устали, сели на террасе кафе. Там, за двадцать минут и без карандаша, он придумал, как искать кратчайший путь. Опубликовал через три года. Потомки этого алгоритма строят маршруты и в навигаторах, и в сетях.<small>Источник: интервью Дейкстры, Communications of the ACM, август 2010 года. Проверено 23.12.2026.</small></div>
+<h3>Рекурсия: матрёшка</h3>
+<p>Сколько стоит портфель, если в нём акции и ещё один портфель, а в том — третий? Правило короткое, потому что ссылается само на себя. Такой приём и зовут рекурсией:</p>
+<pre>стоимость(портфель):
+  сложить всё, что лежит в нём:
+    акция     → её цена
+    портфель  → стоимость(этого портфеля)</pre>
+<div class="fig stepper"><div class="cap">Считаем «Общий»: акции на 100, внутри «Дом» и пустой «Запас»</div>
+<div class="st"><b>1.</b> стоимость(Общий) = 100 + стоимость(Дом) + стоимость(Запас). Числа ещё нет, ждём ответов.</div>
+<div class="st"><b>2.</b> стоимость(Дом) = 50 + 30 = <b>80</b>. Внутри одни акции, ответ готов.</div>
+<div class="st"><b>3.</b> стоимость(Запас) = <b>0</b>. Пусто — это тоже ответ.</div>
+<div class="st"><b>4.</b> Возвращаемся: 100 + 80 + 0 = <b>180</b>.</div>
+<p class="how">Как читать: сначала спускаемся до дна, потом собираем ответы по дороге наверх.</p></div>
+<div class="warn"><b>Два вопроса к вложенности</b>Где дно? И может ли что-то оказаться внутри самого себя? Если портфель А лежит в Б, а Б в А, программа будет спускаться, пока не упадёт. Запретите такое в требованиях или попросите отмечать пройденное.</div>
+<h3>Жадный выбор</h3>
+<p>Жадный алгоритм на каждом шаге берёт то, что лучше <b>прямо сейчас</b>, и не передумывает. Сдача рублями: сначала крупные монеты. С нашими 1, 2, 5, 10 это даёт меньше всего монет. А если монеты 1, 3 и 4, и сдать надо 6?</p>
+<table class="stack"><tr><th>Способ</th><th>Монеты</th><th>Сколько</th></tr>
+<tr><td>Жадный: берём 4, остаётся 2</td><td>4 + 1 + 1</td><td>3</td></tr>
+<tr><td>Подумав</td><td>3 + 3</td><td><b>2</b></td></tr></table>
+<p>Жадность быстра, понятна и часто хороша. Но «лучшее сейчас» не обязано складываться в «лучшее всего». Поэтому в требованиях пишут не «выбрать оптимально», а <b>что именно считать лучшим и годится ли почти лучшее</b>.</p>
+<div class="ana"><b>Аналогия</b>Грибник идёт от гриба к ближайшему грибу. Корзина полна, а поляна осталась за холмом.<small>Где аналогия хромает: грибник может вернуться завтра. Жадный алгоритм назад не ходит.</small></div>
+<div class="quiz" data-q="graph"></div>
+<script>{const P={А:[50,95],Б:[165,40],В:[165,150],Г:[285,40],Д:[285,150],Е:[405,95]},E=['АБ','АВ','БГ','ВД','БВ','ГЕ','ДЕ'],G=(s,c)=>`<svg viewBox="0 0 455 190" style="width:100%;height:auto;display:block" role="img" aria-label="Граф из шести точек, пройдены: ${s.join(', ')}">${E.map(e=>`<path d="M${P[e[0]]}L${P[e[1]]}" stroke="var(--mut)" stroke-width="3"/>`).join('')}${Object.entries(P).map(([k,[x,y]])=>`<circle cx="${x}" cy="${y}" r="25" fill="var(${k===c?'--acc':s.includes(k)?'--soft':'--bg'})" stroke="var(${s.includes(k)?'--acc':'--mut'})" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="var(${k===c?'--onacc':'--ink'})">${k}</text>`).join('')}</svg>`,Q=(s,c,q)=>G(s,c)+`<p style="margin:4px 0 0"><b>Очередь:</b> ${q||'пусто'}</p>`;
+AN('grA',['поставить начало в очередь','пока очередь не пуста:','  взять первого из очереди','  если это цель: закончить','  для каждого соседа, где ещё не были:','    отметить и поставить в конец очереди'],[
+[1,Q(['А'],'','А'),'Едем из А в Е.'],
+[[3,5,6],Q(['А','Б','В'],'А','Б, В'),'Соседи А — Б и В. До них одна поездка.'],
+[[3,5,6],Q(['А','Б','В','Г'],'Б','В, Г'),'Из Б видны А, В и Г. А и В уже отмечены, добавляем только Г.'],
+[[3,5,6],Q(['А','Б','В','Г','Д'],'В','Г, Д'),'Из В новый только Д. До Г и Д две поездки.'],
+[[3,5,6],Q(['А','Б','В','Г','Д','Е'],'Г','Д, Е'),'Из Г виден Е. Отмечаем: сюда пришли через Г.'],
+[3,Q(['А','Б','В','Г','Д','Е'],'Д','Е'),'У Д новых соседей нет.'],
+[[3,4],Q(['А','Б','В','Г','Д','Е'],'Е',''),'Это цель. Путь: А → Б → Г → Е, три поездки. Короче нет: иначе волна дошла бы раньше.']])}</script>
+</section>
+
+<section class="mod wide" id="buildlab" data-title="Собери алгоритм" data-group="Часть 2. Алгоритмы" data-desc="Тренажёр: три задачи, шаги вразброс, и ваш алгоритм честно выполняется" data-min="10-15" data-noterms>
+<h2>Собери алгоритм</h2>
+<p class="lead">Шаги верные, порядок потерян, а два-три шага сюда затесались зря.</p>
+<p>Нажимайте на шаги в том порядке, в каком их надо выполнить. Потом запустите: машина сделает ровно то, что вы собрали, и покажет, что получилось после каждого шага. Верных порядков бывает несколько.</p>
+<div class="gw" id="blW"></div>
+<script>{const R=document.getElementById('blW'),O=[[3,0,5,2,4,1],[3,2,0,4,1],[3,4,1,0,2]],ok=new Set();let i=0,p=[],log=null,res='';
+const d=()=>{const b=BL[i];R.innerHTML=`<div class="row">${BL.map((x,j)=>`<button type="button" data-p="${j}" class="${i===j?'on':''}" aria-pressed="${i===j}">${j+1}. ${x.t}${ok.has(j)?' ✓':''}</button>`).join('')}</div><p>${b.d}</p><p class="st">Шаги</p><div style="display:grid;gap:8px">${O[i].map(k=>p.includes(k)?'':`<button type="button" data-k="${k}" style="text-align:left">${b.o[k][0]}</button>`).join('')||'<span>Все шаги взяты</span>'}</div><p class="st">Ваш алгоритм</p>${p.length?`<ol style="margin:0;padding-left:26px">${p.map((k,j)=>`<li style="margin:8px 0">${b.o[k][0]} <button type="button" data-x="${j}" aria-label="Убрать шаг ${j+1}" style="min-height:34px;padding:2px 10px">убрать</button>${log&&log[j]?`<div style="font-size:14.5px;color:var(--mut);margin-top:4px">${log[j]}</div>`:''}</li>`).join('')}</ol>`:'<p style="color:var(--mut)">Пока пусто</p>'}<div class="row"><button type="button" class="pri" data-a="go" ${p.length?'':'disabled'}>Запустить</button><button type="button" data-a="r">Очистить</button></div><div aria-live="polite">${log?`<div class="out ${res?'n':'y'}">${res||'<b>Работает.</b> '+['Сумма сошлась до копейки, и никто не обижен.','Один дубль найден, люди без телефона не склеились.','Найдены все три расхождения и ни одного лишнего.'][i]+(ok.size===3?' <b>Все три собраны.</b>':'')}</div>`:''}</div>`};
+R.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset;if(!t)return;if(t.p){i=+t.p;p=[];log=null}else if(t.k){p.push(+t.k);log=null}else if(t.x){p.splice(+t.x,1);log=null}else if(t.a==='r'){p=[];log=null}else{const b=BL[i],z=b.s();log=[];res='';for(const k of p){const er=b.o[k][1](z);log.push(er?'Остановка: '+er:b.show(z));if(er){res='Шаг выполнить нельзя: '+er;break}}if(!res)res=b.ck(z);if(!res)ok.add(i)}const y=scrollY;d();scrollTo(0,y)});d()}</script>
+</section>
+
+<section class="mod wide" id="exelab" data-title="Исполни сам: биржа" data-group="Часть 2. Алгоритмы" data-desc="Тренажёр: пять заявок, стакан и вы вместо машины" data-min="10" data-noterms>
+<h2>Исполни сам: биржа</h2>
+<p class="lead">Сегодня вы — программа, которая сводит покупателей с продавцами. Думать не надо, надо исполнять. Это труднее, чем кажется.</p>
+<pre>пришла заявка:
+  пока она не исполнена целиком:
+    найти встречные, у которых цена подходит
+    если таких нет: поставить остаток в очередь, закончить
+    из подходящих взять с лучшей ценой
+    при равной цене взять ту, что пришла раньше
+    свести, сколько получится, по цене той, что уже стояла</pre>
+<p>«Лучшая» — для того, кто пришёл: покупателю дешевле, продавцу дороже. Нажимайте на встречную заявку, с которой сводите, или отправляйте остаток в очередь.</p>
+<div class="gw" id="exW"></div>
+<h3>Что вы сейчас сделали</h3>
+<p>Прошли цикл с условием выхода, сортировку по двум признакам и частичное исполнение. Заметьте три места, где обычно спорят: время важнее величины, цена берётся у того, кто <b>стоял</b>, а остаток не пропадает. Каждое — отдельная строка требований.</p>
+<div class="note"><b>Настоящая биржа сложнее</b>Есть заявки «исполнить сразу или снять», скрытые объёмы, аукционы открытия и закрытия. Но сердцевина у многих бирж такая: лучшая цена, потом время.</div>
+<script>{const R=document.getElementById('exW');let B,k,q,msg,c,err,tr;const z=()=>{B=EX0.map(x=>x.slice());k=0;q=EXI[0].slice();msg='';c='';err=0;tr=[]};
+const side=s=>B.filter(x=>x[1]===s&&x[3]>0).sort((a,b)=>(s==='s'?a[2]-b[2]:b[2]-a[2])||(a[4]<b[4]?-1:1));
+const col=(s,t,act)=>`<div><b>${t}</b><div style="display:grid;gap:8px;margin-top:8px">${side(s).map(x=>act?`<button type="button" data-n="${x[0]}" style="text-align:left">${x[0]}: ${x[3]} шт. по <b>${rub(x[2])}</b><br><small>${x[4]}</small></button>`:`<div style="border:1px dashed var(--line);border-radius:8px;padding:6px 14px">${x[0]}: ${x[3]} шт. по <b>${rub(x[2])}</b><br><small>${x[4]}</small></div>`).join('')||'<span>пусто</span>'}</div></div>`;
+const d=()=>{const end=k>=EXI.length;R.innerHTML=`${end?`<div class="out y"><b>Все пять заявок обработаны.</b> ${err?'Лишних нажатий: '+err+'. Машина не ошибается, зато она не догадается, что правило странное.':'Ни одной ошибки. Вас можно подключать к торгам.'}</div>`:`<p class="st">Заявка ${k+1} из 5: ${q[0]} ${q[1]==='b'?'покупает':'продаёт'} ${q[3]} шт., ${q[1]==='b'?'не дороже':'не дешевле'} ${rub(q[2])}. Пришла в ${q[4]}</p>`}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">${col('b','Хотят купить',!end&&q[1]==='s')}${col('s','Хотят продать',!end&&q[1]==='b')}</div><div class="row">${end?'':'<button type="button" class="pri" data-a="q">Подходящих нет: остаток в очередь</button>'}<button type="button" data-a="r">Начать заново</button></div><div aria-live="polite">${msg?`<div class="out ${c}">${msg}</div>`:''}</div>${tr.length?`<p class="st">Сделки</p><ul style="margin:0;padding-left:20px">${tr.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`};
+const next=()=>{k++;if(k<EXI.length)q=EXI[k].slice()};
+R.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset;if(!t)return;const b=k<EXI.length?exBest(B,q):null;if(t.a==='r')z();else if(t.a==='q'){if(b){err++;c='n';msg=`Рано. ${b[0]} ${b[1]==='s'?'продаёт по':'покупает по'} ${rub(b[2])}, и эта цена подходит.`}else{c='y';msg=`Верно: подходящих нет. ${q[3]} шт. встают в очередь по ${rub(q[2])}.`;B.push(q);next()}}
+else if(t.n){const x=B.find(y=>y[0]===t.n&&y[3]>0);if(x===b){const n=Math.min(q[3],x[3]);x[3]-=n;q[3]-=n;tr.push(`${q[0]} и ${x[0]}: ${n} шт. по ${rub(x[2])}`);c='y';msg=`Сделка: ${n} шт. по ${rub(x[2])}. ${q[3]?`${q[0]}: осталось ${q[3]} шт., ищем дальше.`:`${q[0]}: всё исполнено.`}`;if(!q[3])next()}
+else{err++;c='n';msg=!b||(q[1]==='b'?x[2]>q[2]:x[2]<q[2])?`Не подходит: ${q[0]} ${q[1]==='b'?'не заплатит дороже':'не отдаст дешевле'} ${rub(q[2])}.`:x[2]!==b[2]?`Цена подходит, но есть лучше: ${rub(b[2])}.`:`Цена равная, но ${b[0]} раньше: ${b[4]} против ${x[4]}.`}}
+const y=scrollY;d();scrollTo(0,y)});z();d()}</script>
+</section>
+
+<section class="mod" id="exam" data-title="Итоговый тест" data-group="Итог" data-desc="15 ситуаций по всему курсу с разбором по темам" data-min="15-20" data-noterms>
+<h2>Итоговый тест</h2>
+<p class="lead">15 ситуаций с обычной работы. Определений не спросят.</p>
+<div class="note"><b>Как читать результат</b>13 и больше — можно объяснять другим. 10–12 — перечитайте темы с ошибками, ссылки будут под тестом. Меньше 10 — вернитесь к тренажёрам: здесь руки учат быстрее глаз.</div>
+<div class="quiz" data-q="exam"></div>
+</section>
+
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, курсы, словарь терминов" data-min="10" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>И, или, не</h4><p>«Или» пропускает и тех, у кого верно оба. «И» выполняется раньше «или»: ставьте скобки.</p></div>
+<div class="card"><h4>Отрицание</h4><p>«Не» меняет «и» на «или», а «все» на «хотя бы один».</p></div>
+<div class="card"><h4>Если… то</h4><p>Обратное не следует. Безопасно только: нет Б — значит, нет А.</p></div>
+<div class="card"><h4>Только если</h4><p>Необходимо, но может не хватить. Спросите: «Этого достаточно?»</p></div>
+<div class="card"><h4>Все</h4><p>А если их ноль? Опровергает один пример.</p></div>
+<div class="card"><h4>Вывод</h4><p>Другая причина? Кого не спросили? Что увидели бы, если бы были неправы?</p></div>
+<div class="card"><h4>Алгоритм</h4><p>Одно действие на строку, отступы, слова вместо букв, пример с числами.</p></div>
+<div class="card"><h4>Цикл</h4><p>С чего начали · что меняется · когда остановимся · что при нуле.</p></div>
+<div class="card"><h4>Копейки</h4><p>Отбросить → посчитать остаток → раздать по копейке большим хвостам.</p></div>
+<div class="card"><h4>Сортировка</h4><p>По чему, в какую сторону, что при равных, где пустые.</p></div>
+<div class="card"><h4>Скорость</h4><p>Каждый с каждым: данных ×2 — времени ×4. Найти по ключу: словарь.</p></div>
+<div class="card"><h4>Вложенность</h4><p>Где дно? Может ли оказаться внутри себя?</p></div>
+<div class="card"><h4>Лучшее</h4><p>Что считать лучшим и годится ли почти лучшее.</p></div></div>
+<div class="more" data-checked="2026-12-23">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> если понравилась вторая часть, возьмите «Грокаем алгоритмы». Если первая — Смаллиана, и не читайте его перед сном.</p>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><b>Адитья Бхаргава. Грокаем алгоритмы</b><br><small>На русском · платно</small></td><td>Лучшая первая книга: с картинками и без математики. Код на Python, но его можно пропускать</td><td><a href="#search">Поиск</a>, <a href="#speed">Скорость</a>, <a href="#graph">Маршруты</a></td></tr>
+<tr><td><b>Джон Бентли. Жемчужины программирования</b><br><small>На русском · платно</small></td><td>Короткие истории о том, как думают над задачей. Для тех, кому понравилось</td><td><a href="#search">Поиск</a>, <a href="#speed">Скорость</a></td></tr>
+<tr><td><b>Рэймонд Смаллиан. Как же называется эта книга?</b><br><small>На русском · платно</small></td><td>Рыцари, лжецы и сотни задач от простых до безумных</td><td><a href="#riddles">Задачи</a>, <a href="#ifthen">Если… то</a></td></tr>
+<tr><td><b>Даниэль Канеман. Думай медленно… решай быстро</b><br><small>На русском · платно</small></td><td>Почему голова ошибается в логике и что с этим делать</td><td><a href="#fallacy">Ошибки</a>, <a href="#ifthen">Если… то</a></td></tr>
+</table>
+<h3>Курсы и статьи</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/course/180830/promo" target="_blank" rel="noopener">Алгоритмы и структуры данных: ознакомительный курс</a><br><small>Stepik · на русском · бесплатно</small></td><td>Следующая ступень. Понадобится немного Python</td><td><a href="#search">Поиск</a>, <a href="#speed">Скорость</a>, <a href="#graph">Маршруты</a></td></tr>
+<tr><td><a href="https://stepik.org/100575" target="_blank" rel="noopener">Поколение Python: алгоритмы и структуры данных</a><br><small>Stepik · на русском · условия уточните на странице</small></td><td>24 модуля с задачами. Нужен начальный Python</td><td><a href="#search">Поиск</a>, <a href="#speed">Скорость</a></td></tr>
+<tr><td><a href="https://habr.com/ru/post/203398/" target="_blank" rel="noopener">Почти все реализации двоичного поиска сломаны</a><br><small>Хабр, перевод статьи Джошуа Блоха · бесплатно</small></td><td>История из модуля о поиске от первого лица</td><td><a href="#search">Поиск</a></td></tr>
+<tr><td><a href="https://nautil.us/the-simple-logical-puzzle-that-shows-how-illogical-people-are-235449/" target="_blank" rel="noopener">Загадка, которая показывает, как мы нелогичны</a><br><small>Nautilus · на английском · бесплатно</small></td><td>О карточках Уэйсона и о том, почему пиво помогает думать</td><td><a href="#ifthen">Если… то</a></td></tr>
+<tr><td><a href="https://cacm.acm.org/news/an-interview-with-edsger-w-dijkstra" target="_blank" rel="noopener">Интервью с Эдсгером Дейкстрой</a><br><small>Communications of the ACM · на английском</small></td><td>Про кафе, кратчайший путь и красоту простых решений</td><td><a href="#graph">Маршруты</a></td></tr>
+</table>
+<h3>Попробовать руками</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><b>VisuAlgo</b><br><small>visualgo.net · на английском · бесплатно</small></td><td>Анимации сортировок, поиска и графов со своими числами</td><td><a href="#search">Поиск</a>, <a href="#graph">Маршруты</a></td></tr>
+<tr><td><b>Своё последнее требование</b><br><small>У вас уже есть</small></td><td>Найдите в нём «все», «или» и «если». К каждому задайте вопрос из курса</td><td><a href="#andor">И, или, не</a>, <a href="#ifthen">Если… то</a>, <a href="#all">Все</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 23 декабря 2026 года, открывались не все. Книги и материалы без ссылки ищите по названию.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>
+
+</main></div>
+<footer>Автор курса: <b>Игорь Козик</b>, руководитель управления бизнес и системного анализа, к.ф.-м.н. Подготовлено совместно с Claude. «Тихая гавань», её клиенты и тарифы вымышлены. Декабрь 2026</footer>
+<script type="application/json" id="quiz-data">{"andor": [{"q": "«Скидка, если клиент новый или купил на 5 000 ₽». Новый клиент купил на 7 000 ₽. Скидка будет?", "a": ["Да: «или» верно и когда верны оба", "Нет: «или» значит только одно из двух", "Да, но двойная: выполнены два условия", "Непонятно: нужно спросить клиента"], "e": "Если нужно ровно одно, так и пишут: «только одно из двух»."}, {"q": "Что значит «не (анкета заполнена и телефон подтверждён)»?", "a": ["Не хватает хотя бы одного из двух", "Нет ни анкеты, ни телефона", "Анкеты нет, а телефон подтверждён", "Анкета есть, а телефона нет"], "e": "«Не» входит в скобки и меняет «и» на «или»."}, {"q": "«VIP или новый и сумма меньше 10 000». К кому относится ограничение суммы?", "a": ["Только к новым: «и» выполняется раньше", "К обоим: оно стоит в самом конце", "Только к VIP: они названы первыми", "Ни к кому: такую запись не выполнить"], "e": "Хотели к обоим — нужны скобки."}, {"q": "Поле «согласие» пустое. Как понимать?", "a": ["Неизвестно: для пустого нужно своё правило", "Как «нет»: согласия ведь не давали", "Как «да»: клиент ведь не отказался", "Как ошибку: такого поля быть не должно"], "e": "Пусто — третий случай, и его надо назвать."}, {"q": "Как лучше написать «не показывать, если клиент не отказался»?", "a": ["«Показывать только тем, кто отказался»", "«Не показывать не отказавшимся клиентам»", "«Показывать, если не верно, что не отказался»", "«Не отказавшимся показывать не нужно»"], "e": "Два «не» переворачивают в одно утверждение."}], "ifthen": [{"q": "«Если счёт арестован, вывод закрыт». Вывод закрыт. Что известно о счёте?", "a": ["Ничего: причина могла быть другой", "Он точно арестован", "Он точно не арестован", "Он был арестован раньше"], "e": "Обратное утверждение из правила не следует."}, {"q": "Из «если А, то Б» всегда следует…", "a": ["Если не Б, то не А", "Если Б, то А", "Если не А, то не Б", "А и Б случаются вместе"], "e": "Это контрапозиция. Вывод открыт — значит, счёт не арестован."}, {"q": "«Вывод возможен, только если анкета заполнена». Анкета заполнена. Можно выводить?", "a": ["Возможно, но могут быть и другие условия", "Да: условие выполнено, больше ничего не нужно", "Нет: «только» означает запрет", "Да, если вывод первый"], "e": "«Только если» называет необходимое, а не достаточное."}, {"q": "Правило: «больше 600 000 — нужна подпись». Какую заявку без пары проверять бесполезно?", "a": ["Ту, где подпись есть", "Ту, где подписи нет", "Ту, где сумма 750 000 ₽", "Ту, где сумма 900 000 ₽"], "e": "Подписать могли и маленькую сумму, правило этого не запрещает."}, {"q": "В правиле есть «если», но нет «иначе». Что будет?", "a": ["Разработчик решит сам, что делать в остальных случаях", "Система остановится и сообщит об ошибке", "В остальных случаях ничего не произойдёт, это очевидно", "Правило сработает для всех случаев сразу"], "e": "Вторая дорога есть всегда, даже если о ней молчат."}], "all": [{"q": "Как опровергнуть «все клиенты подтвердили почту»?", "a": ["Найти одного, кто не подтвердил", "Показать, что не подтвердил никто", "Проверить половину клиентов", "Доказать, что почта бывает неверной"], "e": "Одного контрпримера достаточно."}, {"q": "Отрицание фразы «все заявки исполнены»?", "a": ["Хотя бы одна не исполнена", "Ни одна не исполнена", "Все заявки отменены", "Большинство не исполнено"], "e": "«Не» меняет «все» на «хотя бы один»."}, {"q": "У клиента нет заявок. Условие «все заявки клиента исполнены» вернёт…", "a": ["Правду: неисполненных ведь нет", "Ложь: исполнять ведь нечего", "Ошибку: список пуст", "Каждый раз по-разному"], "e": "Поэтому добавляют: «и заявок больше нуля»."}, {"q": "Чем плохо «все документы не подписаны»?", "a": ["Не ясно: ни один или не каждый", "Слишком резко для клиента", "Нельзя проверить на практике", "Документы не бывают неподписанными"], "e": "Пишите «ни один» или «не каждый»."}, {"q": "«Списать со счёта клиента». О чём спросить сначала?", "a": ["А если счетов три или ни одного?", "А если клиент против?", "А в какой валюте счёт?", "А давно ли счёт открыт?"], "e": "Единственное число часто прячет выбор."}], "fallacy": [{"q": "Выпустили форму, на следующий день выросли жалобы. Первый шаг?", "a": ["Узнать, жалуются ли те, у кого формы не было", "Откатить форму: связь очевидна", "Посчитать, на сколько процентов выросли жалобы", "Подождать неделю и посмотреть снова"], "e": "«После» ещё не значит «из-за»."}, {"q": "Опрос показал: клиентам нравится новая форма. Кого не спросили?", "a": ["Тех, кто её не прошёл и ушёл", "Тех, кто заполнил её дважды", "Тех, кто работает в компании", "Тех, кто заполнил её быстрее всех"], "e": "Опрос видит только выживших."}, {"q": "Доля выросла в каждой группе, а общая упала. Как такое возможно?", "a": ["Изменились размеры групп", "Кто-то ошибся в расчётах", "Одну группу посчитали дважды", "Такого не бывает"], "e": "Это парадокс Симпсона: общее число тянет самая большая группа."}, {"q": "«Либо переписываем всё, либо закрываем продукт». Что ответить?", "a": ["Назвать третий вариант", "Выбрать меньшее из зол", "Проголосовать за один из двух", "Согласиться: так честнее"], "e": "Вариантов почти всегда больше двух."}, {"q": "Какой вопрос лучше всего проверяет ваш собственный вывод?", "a": ["Что мы увидели бы, если бы были неправы?", "Кто ещё с нами согласен?", "Какие данные это подтверждают?", "Сколько времени ушло на анализ?"], "e": "Подтверждения найдутся для чего угодно."}], "steps": [{"q": "Чем алгоритм отличается от пожелания?", "a": ["Двое выполнят его одинаково и получат одно", "Он всегда записан на каком-нибудь языке программирования", "В нём всегда есть хотя бы один цикл", "Его выполняет машина, а не человек"], "e": "«Разделить поровну» — пожелание: копейку девать некуда."}, {"q": "«Повторять запрос, пока банк не ответит». Чего не хватает?", "a": ["Предела: сколько раз и что потом", "Точного названия банка в запросе", "Слова «немедленно» в начале", "Уведомления руководителю"], "e": "Банк может не ответить никогда."}, {"q": "100 ₽ делим на троих по 33,33. Что забыли?", "a": ["Кому достанется последняя копейка", "Проверить, у всех ли троих открыты счета", "Округлить до целых рублей", "Записать курс валюты"], "e": "Без правила копейка пропадёт или уйдёт случайному."}, {"q": "Как проще всего понять чужой алгоритм?", "a": ["Пройти его на маленьких данных, записывая каждый шаг", "Прочитать его трижды и пересказать коллеге", "Нарисовать к нему красивую схему", "Запустить на настоящих данных и посмотреть"], "e": "Это трассировка."}, {"q": "Что проверить у цикла в первую очередь?", "a": ["Что меняется на каждом круге и когда он закончится", "Сколько строк в нём записано и нет ли среди них лишних", "Как называется счётчик", "Сколько времени займёт первый круг"], "e": "Если не меняется ничего, цикл вечный."}], "search": [{"q": "Что нужно для деления пополам?", "a": ["Отсортированный список", "Список из чётного числа строк", "Список без пустых строк в конце", "Не меньше тысячи строк"], "e": "Иначе неясно, какую половину выбросить."}, {"q": "Миллион строк по порядку. Сколько примерно взглядов хватит делению пополам?", "a": ["20", "1 000", "500 000", "2"], "e": "Каждый взгляд удваивает доступный размер."}, {"q": "«Отсортировать сделки по цене». Чего не хватает?", "a": ["Порядка для сделок с равной ценой", "Названия способа сортировки", "Количества сделок в списке", "Цвета для дорогих сделок"], "e": "Без этого порядок равных случаен и будет прыгать."}, {"q": "Список сортируют как текст. Что окажется раньше: «9» или «10»?", "a": ["«10»: сравнивают первую букву", "«9»: оно меньше", "Порядок будет случайным", "Они окажутся рядом, как равные"], "e": "Числа, записанные текстом, сортируются по буквам."}, {"q": "Нужно один раз найти строку в неупорядоченном списке. Как быстрее?", "a": ["Просто просмотреть его", "Отсортировать и поделить пополам", "Отсортировать дважды", "Разбить на два списка"], "e": "Сортировка ради одного поиска дороже самого поиска."}], "speed": [{"q": "Сверка «каждый с каждым». Строк стало вдвое больше. Время?", "a": ["Вырастет примерно вчетверо", "Вырастет примерно вдвое", "Почти не изменится", "Вырастет на два шага"], "e": "Это O(n²): удвоились оба списка."}, {"q": "Нужно часто искать клиента по номеру. Какая полка подходит?", "a": ["Словарь", "Стопка", "Очередь", "Обычный список"], "e": "Открываем сразу нужную ячейку."}, {"q": "Что говорит запись O(n)?", "a": ["Как растёт время вместе с данными", "Сколько секунд займёт работа", "Сколько строк кода в программе", "Сколько памяти в машине"], "e": "О секундах она молчит."}, {"q": "Справочник из двадцати строк, он не растёт. Какой способ поиска выбрать?", "a": ["Самый понятный", "Самый быстрый из известных", "Деление пополам", "Словарь с деревом"], "e": "Беспокоиться стоит о том, что растёт."}, {"q": "Что от аналитика нужно разработчику, чтобы выбрать структуру?", "a": ["Сколько данных, что с ними делают и по чему ищут", "Название нужной структуры и ссылка на учебник", "Пример готового кода", "Срок, к которому всё должно работать"], "e": "Полку выбирает разработчик, а вы описываете жизнь данных."}], "graph": [{"q": "Что будет, если волна не отмечает, где уже была?", "a": ["Может ходить по кругу вечно", "Найдёт путь быстрее", "Пропустит половину точек", "Ничего: отметки нужны для красоты"], "e": "Отметки и делают обход конечным."}, {"q": "Портфель А лежит в Б, а Б в А. Что случится при подсчёте стоимости?", "a": ["Программа будет спускаться без конца", "Стоимость посчитается дважды и сойдётся", "Получится ноль", "Посчитается только А"], "e": "У вложенности должно быть дно."}, {"q": "Монеты 1, 3 и 4, сдача 6. Что сделает жадный алгоритм?", "a": ["Даст 4 + 1 + 1, хотя 3 + 3 короче", "Даст 3 + 3, это меньше монет", "Не сможет дать сдачу", "Переберёт все варианты"], "e": "Он берёт лучшее сейчас и не передумывает."}, {"q": "«Подобрать оптимальные лоты». Как исправить?", "a": ["Назвать, что считать лучшим и годится ли почти лучшее", "Добавить слова «максимально» и «наиболее эффективно»", "Указать имя алгоритма", "Попросить сделать как у конкурентов"], "e": "Без этого «оптимально» каждый поймёт по-своему."}, {"q": "Линии между точками стоят по-разному. Чем искать самый дешёвый путь?", "a": ["Алгоритмом Дейкстры", "Волной по соседям", "Делением пополам", "Сортировкой точек"], "e": "Волна считает пересадки, а не цену."}], "exam": [{"m": "andor", "q": "Правило: «Закрыть доступ тем, кто не сдал экзамен и не прошёл обучение». Пётр сдал экзамен, но не учился. Закроют?", "a": ["Нет: для запрета нужно, чтобы не было обоих", "Да: обучения-то у него нет, а оно тоже нужно", "Да, но временно", "Правило неполное, ответа нет"], "e": "«Не А и не Б» верно, только когда нет ни того ни другого."}, {"m": "andor", "q": "Заказчик хочет скидку «пенсионерам и студентам». В условии написали «пенсионер и студент». Кто её получит?", "a": ["Только студенты на пенсии", "Все пенсионеры и все студенты", "Никто: условие с ошибкой не запустится", "Те, кто раньше обратится"], "e": "В речи «и» перечисляет, в условии требует обоих сразу. Здесь нужно «или»."}, {"m": "ifthen", "q": "Правило: «Если клиент VIP, комиссии нет». Комиссию не взяли. Клиент VIP?", "a": ["Неизвестно: мог быть бесплатный вывод", "Да: иначе комиссию бы обязательно взяли", "Нет: VIP платят другую комиссию", "Да, если вывод был первым"], "e": "Обратное не следует."}, {"m": "ifthen", "q": "«Заявку можно отменить, если она не исполнена». Чем опасна фраза?", "a": ["Не ясно, хватает ли этого одного условия", "Слово «можно» запрещено в требованиях", "Не сказано, как выглядит кнопка отмены", "Отрицание нельзя ставить после «если»"], "e": "Спросите: «если» или «только если»?"}, {"m": "all", "q": "Тест: «У всех заявок есть номер». На стенде заявок нет, тест зелёный. Что он доказал?", "a": ["Ничего: для пустого списка «все» верно всегда", "Что номера присваиваются правильно и по порядку", "Что у каждой новой заявки будет номер", "Что стенд настроен верно"], "e": "Сначала создайте хотя бы одну заявку."}, {"m": "all", "q": "Поддержка: «Ни у кого не работает!» Проверили десять клиентов, у одного работает. Как теперь сказать верно?", "a": ["«Работает не у всех»", "«Не работает ни у кого»", "«Работает у всех»", "«Не работает у девяти из десяти клиентов компании»"], "e": "Один пример опроверг «ни у кого». А про всю компанию десять человек не говорят."}, {"m": "fallacy", "q": "«У тех, кто прошёл обучение, меньше ошибок. Обучим всех — ошибок станет меньше». Что проверить?", "a": ["Не записывались ли на обучение самые внимательные", "Сколько стоит обучение одного человека вместе с дорогой", "Сколько ошибок у руководителей", "Нравится ли людям обучение"], "e": "Может, причина в людях, а не в курсе."}, {"m": "fallacy", "q": "Средняя сумма вывода упала вдвое, а у каждой группы клиентов она выросла. Куда смотреть?", "a": ["На то, как изменились размеры групп", "На ошибку в формуле среднего значения", "На курс валюты за период", "На самого крупного клиента"], "e": "Пришло много тех, кто выводит понемногу."}, {"m": "steps", "q": "В описании: «Повторить отправку 3 раза». Сколько всего отправок?", "a": ["Непонятно: три всего или одна и ещё три", "Ровно три: так и написано в описании", "Ровно четыре", "Столько, сколько понадобится"], "e": "Пишите: «всего не больше трёх попыток, считая первую»."}, {"m": "steps", "q": "Нужно быстро проверить алгоритм раздачи копеек. На чём?", "a": ["На троих и сумме, которая не делится нацело", "На миллионе настоящих сделок за прошлый год", "На двоих и сумме 100 ₽", "На одном человеке и сумме 0 ₽"], "e": "Маленький пример, но с остатком: иначе самое трудное место не сработает."}, {"m": "search", "q": "Клиент листает историю, и одна операция видна на двух страницах подряд. Вероятная причина?", "a": ["Порядок операций с равным временем не задан", "На странице слишком много операций сразу", "Операцию провели дважды", "Клиент листает слишком быстро"], "e": "Равные каждый раз встают по-разному. Добавьте второй признак, например номер."}, {"m": "speed", "q": "На стенде сверка 1 000 строк идёт секунду. Способ «каждый с каждым». Чего ждать на 100 000?", "a": ["Около 10 000 секунд, это почти три часа", "Около 100 секунд, это меньше двух минут", "Около 10 секунд", "Той же секунды"], "e": "Данных в 100 раз больше, времени — в 100 × 100."}, {"m": "speed", "q": "Что спросить в первую очередь, когда просят «выгрузку, как сейчас, но по всем клиентам»?", "a": ["Сколько строк сейчас и сколько станет", "Какого цвета будет кнопка", "Кто делал прежнюю выгрузку и где он", "Можно ли сделать её к пятнице"], "e": "От размера зависит, подойдёт ли прежний способ."}, {"m": "graph", "q": "В справочнике отделов у отдела есть родитель. Какое правило записать обязательно?", "a": ["Отдел не может оказаться внутри самого себя", "У отдела должно быть короткое и понятное имя", "Отделов не может быть больше ста", "Родителя можно поменять раз в год"], "e": "Иначе любой обход справочника зациклится."}, {"m": "graph", "q": "Алгоритм подбора лотов: брать самый крупный, пока помещается. Что честно написать в требованиях?", "a": ["Набор может быть не лучшим из возможных", "Набор будет всегда лучшим из возможных", "Лоты берутся в случайном порядке", "Подбор занимает много времени"], "e": "Это жадный выбор: быстро и просто, но без гарантии."}]}</script>
+<script type="application/json" id="gloss-data">[{"t": "Алгоритм", "j": "", "re": "алгоритм(?:а|у|ом|е|ы|ов|ам|ах)?", "d": "Порядок действий, который двое выполнят одинаково и получат одно и то же. Записывать его можно словами, схемой или кодом."}, {"t": "Алгоритм Дейкстры", "j": "", "re": "алгоритм(?:а|ом)? Дейкстры", "d": "Ищет самый дешёвый путь, когда у связей разная цена. Каждый раз идёт из самой дешёвой точки, до которой уже добрался."}, {"t": "Волна (обход в ширину)", "j": "BFS, би-эф-эс", "re": "волн(?:а|ой|у|ы)", "d": "Обход графа: сначала все соседи, потом соседи соседей. Находит путь с наименьшим числом шагов. Обязан помнить, где уже был."}, {"t": "Граф", "j": "", "re": "граф(?:а|у|ом|е|ы|ов)?", "d": "Точки и связи между ними. Так устроены карта метро, статусы заявки, кто кому платит."}, {"t": "Деление пополам (binary search)", "j": "бинарный поиск", "re": "делени(?:е|я|ю|ем) пополам", "d": "Поиск в отсортированном списке: смотрим в середину и выбрасываем половину. Для миллиона строк хватает двадцати взглядов."}, {"t": "Дерево", "j": "", "re": "дерев(?:о|а|у|ом|е)", "d": "Данные, где у каждого есть родитель и могут быть дети. Папки, отделы, индекс в базе. Быстро находит всё, что лежит между двумя значениями."}, {"t": "Жадный алгоритм (greedy)", "j": "", "re": "жадн(?:ый|ого|ым|ость|ости) (?:алгоритм|выбор)\\w*|жадность", "d": "На каждом шаге берёт лучшее прямо сейчас и не передумывает. Быстро и просто, но итог не обязан быть лучшим."}, {"t": "Законы де Моргана", "j": "", "re": "закон(?:ы|ов|ам) де Моргана", "d": "Как отрицать пару условий. Не (А и Б) — это не А или не Б. Не (А или Б) — это не А и не Б."}, {"t": "Контрапозиция", "j": "", "re": "контрапозици(?:я|и|ю|ей)", "d": "Из «если А, то Б» всегда следует «если не Б, то не А». Единственный безопасный способ перевернуть правило."}, {"t": "Контрпример", "j": "", "re": "контрпример(?:а|ом|ы|ов)?", "d": "Один случай, который опровергает слово «все». Искать его полезнее, чем собирать подтверждения."}, {"t": "Необходимое условие", "j": "", "re": "необходим(?:а|о|ое|ого)", "d": "То, без чего нельзя. В тексте его выдаёт «только если». Одного его может не хватить."}, {"t": "Достаточное условие", "j": "", "re": "достаточн(?:ое|ого|ым)", "d": "То, чего хватает. В тексте его выдаёт простое «если». Больше ничего проверять не нужно."}, {"t": "О-запись (Big O)", "j": "о-большое, сложность", "re": "O\\((?:1|n|log n|n log n|n²)\\)", "d": "Показывает, как растёт работа вместе с данными. O(n²) — данных вдвое больше, работы вчетверо. О секундах молчит.", "cs": true}, {"t": "Очередь (queue)", "j": "", "re": "очеред(?:ь|и|ью)", "d": "Кто первый пришёл, того первым и берут. Заявки, сообщения, касса в магазине."}, {"t": "Парадокс Симпсона", "j": "", "re": "парадокс(?:а|ом)? Симпсона", "d": "В каждой группе доля растёт, а в целом падает. Причина в том, что изменились размеры групп."}, {"t": "Перебор", "j": "брутфорс", "re": "перебор(?:а|ом|у)?", "d": "Посмотреть всё подряд. Работает всегда, но на больших данных медленно."}, {"t": "Псевдокод", "j": "", "re": "псевдокод(?:а|ом|е)?", "d": "Алгоритм обычными словами, но строго: одно действие на строку, отступ показывает вложенность. Понятен и заказчику, и разработчику."}, {"t": "Рекурсия", "j": "", "re": "рекурси(?:я|и|ю|ей)", "d": "Правило, которое ссылается само на себя: стоимость портфеля складывается из стоимости вложенных портфелей. Обязано иметь дно."}, {"t": "Словарь (hash map)", "j": "мапа, хеш-таблица", "re": "словар(?:ь|я|ю|ём|е)", "d": "Данные по ячейкам с ключом. Спросили номер — открыли сразу нужную. По другому признаку искать не помогает."}, {"t": "Стопка (stack)", "j": "стек", "re": "стек(?:а|ом)?|стопк(?:а|и|у|ой)", "d": "Кто последний пришёл, того первым и берут. Так работают «Отменить» и «Назад»."}, {"t": "Трассировка", "j": "прогон руками", "re": "трассировк(?:а|и|у|ой)", "d": "Пройти алгоритм на маленьких данных и записывать, что изменилось на каждом шаге. Лучший способ понять чужое и проверить своё."}, {"t": "Устойчивая сортировка", "j": "стабильная", "re": "устойчив(?:ая|ой|ую)", "d": "Сортировка, которая не переставляет равных. Кто был раньше, раньше и останется."}, {"t": "Цикл", "j": "луп", "re": "цикл(?:а|у|ом|е|ы|ов)?", "d": "Действия, которые повторяются. Спросите: что меняется на каждом круге, когда остановимся и что будет при нуле."}]</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY=document.documentElement.dataset.course;
+const store={get(k,d){try{const v=localStorage.getItem(KEY+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}};
+const QUIZ=JSON.parse($('#quiz-data').textContent),GLOSS=JSON.parse($('#gloss-data').textContent);
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+
+/* ---------- модули, меню, карта ---------- */
+const secs=$$('section.mod'),home=secs[0],learn=secs.slice(1),TITLE=Object.fromEntries(secs.map(s=>[s.id,s.dataset.title]));
+/* Номер в заголовке тот же, что в меню. У вводного раздела, теста и справочника его нет: это не модули */
+const PLAIN=/^(Старт|Итог|Справочник)$/;secs.forEach((s,i)=>{const h=s.querySelector('h2');if(h&&!PLAIN.test(s.dataset.group))h.prepend(i+'. ')});
+let group='';$('#nav').innerHTML=secs.map((s,i)=>{const h=s.dataset.group!==group?`<h5>${esc(group=s.dataset.group)}</h5>`:'';return h+`<a href="#${s.id}" data-id="${s.id}"><span class="n">${i}</span>${esc(s.dataset.title)}</a>`}).join('');
+/* Время: чтение 160 слов в минуту (спокойное чтение технического текста) × 4 — прочитать, понять, попробовать.
+   Для тренажёра, теста и справочника время задаётся вручную в data-min: там объём текста ничего не говорит. */
+const mins=s=>{if(s.dataset.min)return s.dataset.min.split('-').map(Number);const c=s.cloneNode(true);$$('.mermaid,.quiz,script,style',c).forEach(x=>x.remove());return[Math.max(5,Math.ceil(c.textContent.split(/\s+/).filter(Boolean).length/160*4/5)*5)]};
+const T=new Map(learn.map(s=>[s,mins(s)]));
+const fmt=m=>m<60?m+' мин':Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':''),fmtR=(a,b)=>!b||a===b?fmt(a):b<60?a+'–'+fmt(b):fmt(a)+' – '+fmt(b);
+const sum=l=>l.reduce((r,s)=>{const t=T.get(s);return[r[0]+t[0],r[1]+(t[1]||t[0])]},[0,0]);
+if($('#courseMap')){const gs=[...new Set(learn.map(s=>s.dataset.group))];
+ $('#courseMap').innerHTML=gs.map(g=>{const l=learn.filter(s=>s.dataset.group===g);return`<div class="mg"><h3>${esc(g)}<span>${l.length} ${plural(l.length,'модуль','модуля','модулей')} · ≈ ${fmtR(...sum(l))}</span></h3><div class="map">${l.map(s=>`<a href="#${s.id}"><b>${esc(s.dataset.title)}</b><span>${esc(s.dataset.desc||'')}</span><em>≈ ${fmtR(...T.get(s))}</em></a>`).join('')}</div></div>`}).join('');
+ if($('#mapTotal'))$('#mapTotal').textContent=`Весь курс: ≈ ${fmtR(...sum(learn))} — с учётом того, что прочитанное нужно понять и попробовать.`}
+
+/* ---------- прогресс и переходы ---------- */
+const done=new Set(store.get('done',[]));
+learn.forEach((s,i)=>{const p=secs[i],n=secs[i+2],r=document.createElement('div');r.className='done-row';r.innerHTML=`<button type="button" data-go="${p.id}">← ${esc(p.dataset.title)}</button><button type="button" class="mk" data-id="${s.id}"></button>`+(n?`<button type="button" class="pri" data-go="${n.id}">Дальше: ${esc(n.dataset.title)} →</button>`:'');s.append(r)});
+const paint=()=>{$$('#nav a').forEach(a=>a.classList.toggle('done',done.has(a.dataset.id)));$$('.mk').forEach(b=>b.textContent=done.has(b.dataset.id)?'✓ Модуль пройден':'Отметить модуль пройденным');const n=learn.filter(s=>done.has(s.id)).length;$('#progTxt').textContent=`Пройдено ${n} из ${learn.length}`;$('#progBar').style.width=n/learn.length*100+'%'};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const b=e.target.closest('.mk');if(b){const id=b.dataset.id;done.has(id)?done.delete(id):done.add(id);store.set('done',[...done]);paint()}});
+paint();
+
+/* ---------- таблицы на телефоне, копирование, фильтр, пошаговые схемы ---------- */
+$$('table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+$$('pre:not(.mermaid)').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='cp';b.textContent='Копировать';b.onclick=async()=>{const c=p.cloneNode(true);$('.cp',c).remove();try{await navigator.clipboard.writeText(c.textContent.trim());b.textContent='Скопировано'}catch(e){b.textContent='Не удалось'}setTimeout(()=>b.textContent='Копировать',1500)};p.append(b)});
+$$('.filt').forEach(f=>f.onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('button',f).forEach(x=>x.classList.toggle('on',x===b));$$('details[data-k]',f.closest('section')).forEach(d=>d.hidden=b.dataset.f!=='all'&&d.dataset.k!==b.dataset.f)});
+$$('.stepper').forEach(w=>{const st=$$('.st',w);let i=0;const n=document.createElement('div');n.className='sn';n.innerHTML='<button type="button">← Назад</button><button type="button" class="pri">Дальше →</button><span aria-live="polite"></span>';w.append(n);const[a,b]=$$('button',n);const draw=()=>{st.forEach((s,k)=>s.classList.toggle('on',k===i));a.disabled=!i;b.disabled=i===st.length-1;$('span',n).textContent=`шаг ${i+1} из ${st.length}`};a.onclick=()=>{i--;draw()};b.onclick=()=>{i++;draw()};draw()});
+
+/* ---------- схемы Mermaid ---------- */
+/* Исходник читается через innerHTML: textContent теряет <br/>, и слова на границе строк склеиваются. */
+$$('.mermaid').forEach(el=>{const t=document.createElement('textarea');t.innerHTML=el.innerHTML.replace(/<br\s*\/?>/gi,'&lt;br/&gt;');el.dataset.src=t.value.trim()});
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const css=v=>{const p=document.createElement('i');p.style.color=`var(${v})`;document.body.append(p);const c=getComputedStyle(p).color;p.remove();const m=c.match(/[\d.]+/g).map(Number);return'#'+m.slice(0,3).map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
+let mOK=false,mSeq=0;
+function mInit(){if(!window.mermaid)return;const c=Object.fromEntries(['bg','ink','mut','acc','onacc','soft','line','panel'].map(k=>[k,css('--'+k)]));
+ mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:getComputedStyle(document.body).fontFamily,flowchart:{curve:'basis',htmlLabels:true,padding:12},sequence:{mirrorActors:false},
+ themeVariables:{darkMode:dark(),background:c.bg,primaryColor:c.soft,primaryTextColor:c.ink,primaryBorderColor:c.acc,lineColor:c.mut,textColor:c.ink,secondaryColor:c.panel,tertiaryColor:c.panel,edgeLabelBackground:c.bg,clusterBkg:c.panel,clusterBorder:c.line,actorBkg:c.soft,actorBorder:c.acc,actorTextColor:c.ink,signalColor:c.ink,signalTextColor:c.ink,noteBkgColor:c.soft,noteTextColor:c.ink,fontSize:'15px'}});mOK=true}
+/* Единая легенда блок-схем: step — действие в инструменте, act — действие человека, q — развилка, fin — результат, bad — тупик. */
+const defs=()=>`\n classDef step fill:${css('--acc')},color:${css('--onacc')},stroke:${css('--acc')}\n classDef act fill:${css('--panel')},color:${css('--ink')},stroke:${css('--mut')}\n classDef q fill:${css('--soft')},color:${css('--ink')},stroke:${css('--acc')}\n classDef fin fill:${css('--ok')},color:${css('--bg')},stroke:${css('--ok')}\n classDef bad fill:${css('--bad')},color:${css('--bg')},stroke:${css('--bad')}`;
+/* Mermaid даёт наконечникам sequenceDiagram одинаковые id во всех схемах: стрелка берёт первый на странице, а он в скрытом модуле */
+function ownIds(svg,id){for(const m of new Set([...svg.matchAll(/<marker[^>]*?\bid="([^"]+)"/g)].map(x=>x[1])))if(!m.startsWith(id))svg=svg.replaceAll(`id="${m}"`,`id="${id}-${m}"`).replaceAll(`url(#${m})`,`url(#${id}-${m})`).replaceAll(`#${id} #${m} `,`#${id} #${id}-${m} `);return svg}
+async function drawM(sec){for(const el of $$('.mermaid:not([data-done])',sec)){el.dataset.done=1;const raw=()=>{el.textContent=el.dataset.src;el.style.cssText='text-align:left;white-space:pre';el.dataset.fail=1};if(!mOK){raw();continue}
+ const src=el.dataset.src+(/^(flowchart|graph)\b/.test(el.dataset.src)?defs():''),id='mm'+(++mSeq);try{el.innerHTML=ownIds((await mermaid.render(id,src)).svg,id);const v=$('svg',el);if(v&&v.viewBox.baseVal.width>620)v.classList.add('big')}catch(e){raw();console.warn('mermaid',e);document.getElementById('d'+id)?.remove()}}}
+function retheme(){mInit();$$('.mermaid[data-done]').forEach(el=>{delete el.dataset.done;el.textContent=''});const s=$('section.mod.on');s&&drawM(s)}
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+try{mInit()}catch(e){console.warn(e)}
+
+/* ---------- квизы: верный ответ всегда a[0], показ — вперемешку ---------- */
+const mix=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawQuiz(box){const k=box.dataset.q,qs=QUIZ[k];if(!qs)return;const ex=k==='exam';box.innerHTML=`<h3>${ex?'Вопросы':'Проверьте себя'}</h3>`+qs.map((q,i)=>`<div class="qq" data-i="${i}"><p>${i+1}. ${esc(q.q)}</p>${mix(q.a.length).map(j=>`<button type="button" data-j="${j}">${esc(q.a[j])}</button>`).join('')}<div class="why">${esc(q.e)}</div></div>`).join('')+'<p class="qscore" aria-live="polite"></p><div class="qbreak"></div><button type="button" class="qreset">Пройти заново</button>'}
+document.addEventListener('click',e=>{const r=e.target.closest('.qreset');if(r){const x=r.closest('.quiz');drawQuiz(x);x.scrollIntoView();return}
+ const b=e.target.closest('.qq button');if(!b)return;const box=b.closest('.quiz'),qs=QUIZ[box.dataset.q],qq=b.closest('.qq');if(qq.classList.contains('ans'))return;const ok=b.dataset.j==='0';qq.classList.add('ans');b.classList.add(ok?'y':'n');$('[data-j="0"]',qq).classList.add('y');qq.dataset.ok=+ok;
+ const a=$$('.qq.ans',box),g=a.filter(x=>x.dataset.ok==='1').length,sc=$('.qscore',box);if(a.length<qs.length){sc.textContent=`Отвечено ${a.length} из ${qs.length}, верно ${g}`;return}
+ const p=g/qs.length;sc.textContent=`Итог: ${g} из ${qs.length}. `+(p>=.9?'Уверенное владение.':p>=.7?'Хорошо. Перечитайте пояснения к ошибкам.':'Стоит вернуться к модулям и пройти ещё раз.');
+ if(box.dataset.q==='exam'){const by={};a.forEach(x=>{const m=qs[+x.dataset.i].m;(by[m]=by[m]||[0,0])[1]++;if(x.dataset.ok==='1')by[m][0]++});$('.qbreak',box).innerHTML=`<table><tr><th>Тема</th><th>Верно</th></tr>${Object.entries(by).map(([m,[x,y]])=>`<tr><td><a href="#${m}">${esc(TITLE[m]||m)}</a>${x<y?' — перечитать':''}</td><td>${x} из ${y}</td></tr>`).join('')}</table>`}});
+$$('.quiz').forEach(drawQuiz);
+
+/* ---------- глоссарий: одни и те же определения в таблице и в подсказках ---------- */
+const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
+if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
+/* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+const SKIP='script,style,pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
+function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
+function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';
+ const r=el.getBoundingClientRect(),t=tip.getBoundingClientRect(),x=Math.max(8,Math.min(r.left,innerWidth-t.width-8));let y=r.bottom+8;if(y+t.height>innerHeight-8&&r.top-t.height-8>8)y=r.top-t.height-8;tip.style.left=(x+scrollX)/Z+'px';tip.style.top=(y+scrollY)/Z+'px'}
+document.addEventListener('click',e=>{const t=e.target.closest('.tm');if(t)return openTip(t);if(e.target.closest('#tip .tx')){const c=cur;closeTip();c?.focus();return}if(!e.target.closest('#tip'))closeTip()});
+
+/* ---------- масштаб всей страницы под шапкой ---------- */
+const LV=[.8,.9,1,1.1,1.25,1.4,1.6];let zi=LV.indexOf(store.get('zoom',1));if(zi<0)zi=2;
+const fit=()=>document.documentElement.classList.toggle('narrow',innerWidth/Z<=900);
+function zoom(i){zi=i;Z=LV[i];[$('.wrap'),$('footer')].forEach(x=>x&&(x.style.zoom=Z));fit();closeTip();$('#zRst').textContent=Math.round(Z*100)+'%';$('#zOut').disabled=!i;$('#zIn').disabled=i===LV.length-1;store.set('zoom',Z)}
+$('#zOut').onclick=()=>zoom(zi-1);$('#zIn').onclick=()=>zoom(zi+1);$('#zRst').onclick=()=>zoom(2);addEventListener('resize',()=>{fit();closeTip()});zoom(zi);
+
+/* ---------- маршрутизация и клавиатура ---------- */
+function show(){const s=secs.find(x=>x.id===location.hash.slice(1))||home;closeTip();secs.forEach(x=>x.classList.toggle('on',x===s));$$('#nav a').forEach(a=>{const on=a.dataset.id===s.id;a.classList.toggle('on',on);if(on&&document.documentElement.classList.contains('narrow'))$('#nav').scrollLeft=a.offsetLeft-40});scrollTo(0,0);drawM(s);s.dispatchEvent(new CustomEvent('course:show'))}
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{const t=e.target;if(e.key==='Escape'&&cur){const c=cur;closeTip();c.focus();return}if(t.classList?.contains('tm')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTip(t);return}
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||t.closest?.('input,textarea,select,[contenteditable],.widget,.scroll'))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,n=d&&secs[secs.findIndex(s=>s.classList.contains('on'))+d];if(n){location.hash=n.id;e.preventDefault()}});
+show();
+}
+</script>
+</body>
+</html>
