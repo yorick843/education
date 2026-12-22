@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ru" data-course="trust-but-validate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доверяй, но валидируй — уязвимости с нуля для аналитиков и руководителей</title>
+<meta name="claude:search" content="Интерактивный учебный курс на русском об уязвимостях веб-приложений и API для бизнес- и системных аналитиков и руководителей групп. Внутри модули со схемами, учебный стенд с атаками и защитой, поиск ошибок в требованиях, моделирование угроз, приоритеты исправления, нормы, инциденты, квизы и итоговый тест.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Палитра и шрифты курса. Меняются под тему курса; остальной CSS берёт цвета только отсюда.
+   Шрифт обязан поддерживать язык курса: у многих шрифтов Google нет кириллицы. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0f18);--ink:light-dark(#141726,#eceefa);--mut:light-dark(#575c74,#a9aec8);
+--acc:light-dark(#2c3fc4,#8494ff);--acc2:light-dark(#2030a0,#aab5ff);--onacc:light-dark(#ffffff,#0d0f18);
+--soft:light-dark(#eceefd,#1a1e38);--line:light-dark(#dcdfec,#2a2e44);--panel:light-dark(#f4f5fb,#161927);
+--code:#12152a;--codeink:#e6eef0;--ok:light-dark(#137a3e,#4cc17e);--warn:light-dark(#8a5200,#f0b14a);
+--bad:light-dark(#b3261e,#ff7a70);--blue:light-dark(#1f5fd1,#7aa7ff);--hero:#2233ae;--heroink:#ffffff;
+--txt:"Golos Text",system-ui,sans-serif;--hd:"Sofia Sans Condensed","Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--txt);overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(32px,5vw,46px);font-weight:800}h3{font-size:26px;font-weight:700;margin-top:1.6em}h4{font-size:18px;margin:1.3em 0 .3em}
+p{margin:.6em 0}a{color:var(--acc2)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:6px 14px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* шапка и меню: шапка закреплена, меню разделов прокручивается вместе со страницей */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 20px}
+.top b{font-family:var(--hd);font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sub,.top .prog{font-size:14px;color:var(--mut)}.top .prog{margin-left:auto;white-space:nowrap}
+.top .bar{flex:none;width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.top .bar span{display:block;height:100%;background:var(--acc);width:0}
+.zm{flex:none;display:flex;gap:4px}.zm button{min-width:44px;padding:2px 8px;font-weight:600}.zm #zRst{min-width:62px;font-size:14px;color:var(--mut)}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav.side{border-right:1px solid var(--line);padding:18px 14px 40px}
+nav.side h5{font:600 13px/1.2 var(--txt);color:var(--mut);margin:18px 8px 6px}
+nav.side a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:7px 8px;border-radius:7px;font-size:15px;line-height:1.3}
+nav.side a:hover{background:var(--panel)}nav.side a.on{background:var(--soft);color:var(--acc2);font-weight:600}
+nav.side .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mut)}
+nav.side a.done .n{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+html.narrow .wrap{display:block}html.narrow nav.side{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
+html.narrow nav.side h5{display:none}html.narrow nav.side a{flex:none;white-space:nowrap;font-size:14px}
+@media(max-width:900px){.top .sub,.top .bar{display:none}}@media(max-width:520px){.top{padding:8px 10px;gap:8px}.top b{font-size:18px}.top .prog{font-size:13px}.zm{gap:2px}.zm #zRst{display:none}}
+main{padding:28px clamp(16px,4vw,48px) 80px}
+.mod{display:none;max-width:900px}.mod.on{display:block}.mod.wide{max-width:1240px}.lead{font-size:19px;color:var(--mut);max-width:70ch}
+/* обложка и карта курса */
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--hero);color:var(--heroink);border-radius:18px;overflow:hidden;min-height:360px}
+.hero .t{padding:34px;display:flex;flex-direction:column;justify-content:flex-end}.hero h1{font-size:clamp(38px,6vw,62px);font-weight:800;margin:0 0 12px}.hero p{font-size:18px;max-width:46ch;margin:0 0 18px}
+.hero .by{font-size:15px;line-height:1.4;padding-left:12px;border-left:3px solid currentColor}.hero .by b{display:block;font-size:17px}
+.hero figure{margin:0;display:flex}.hero svg{width:100%;height:auto;display:block;margin:auto}
+.hero .go{align-self:flex-start;background:var(--heroink);color:var(--hero);border:0;font-weight:700;padding:10px 20px;position:relative;overflow:hidden}
+.hero .go::after{content:"";position:absolute;inset:-20% auto -20% 0;width:45%;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--hero) 35%,transparent),transparent);transform:translateX(-160%) skewX(-18deg);animation:shine 4.2s ease-in-out 1s infinite;pointer-events:none}
+@keyframes shine{40%,100%{transform:translateX(330%) skewX(-18deg)}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .t{padding:24px}}
+.mg{margin:22px 0}.mg h3{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:24px;margin:0 0 4px}.mg h3 span{font:500 14.5px var(--txt);color:var(--mut)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px;margin:10px 0 0}
+.map a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.map a:hover{border-color:var(--acc)}
+.map b{display:block;font-family:var(--hd);font-size:22px;margin-bottom:2px}.map span{font-size:14.5px;color:var(--mut)}.map em{display:block;font-style:normal;font-weight:600;font-size:13.5px;color:var(--acc2);margin-top:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.legend>*{margin:0!important;font-size:14.5px}
+/* учебные блоки */
+.ana{background:var(--soft);border-radius:12px;padding:14px 16px;margin:16px 0}.ana>b:first-child{display:block}.ana small{display:block;color:var(--mut);margin-top:6px;font-size:14px}
+.note,.warn,.deep{border-left:4px solid var(--blue);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}.warn{border-color:var(--bad)}.deep{border-color:var(--warn)}
+.note>b:first-child,.warn>b:first-child,.deep>b:first-child{display:block;margin-bottom:2px}
+.fun{border-left:3px solid var(--ink);padding:4px 0 4px 16px;margin:20px 0;font-size:15.5px;max-width:72ch}.fun>b:first-child{display:block;font-family:var(--hd);font-size:19px}.fun small{display:block;color:var(--mut);margin-top:4px;font-size:13.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px;margin:14px 0}.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.card h4{margin:0 0 6px;color:var(--acc2)}.card p{margin:4px 0;font-size:15px}
+.ex{font-family:var(--mono);font-size:13.5px;background:var(--panel);border-radius:6px;padding:6px 8px;margin-top:8px;overflow-x:auto;white-space:pre}
+.steps{counter-reset:s;list-style:none;padding:0}.steps>li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;margin:10px 0}.steps>li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{font-weight:600;background:var(--panel)}
+@media(max-width:600px){.stack tr:first-child{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mut);font-size:13px}.stack td[data-l=""]::before{display:none}}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px 16px;font:14px/1.55 var(--mono);position:relative;margin:12px 0}
+pre .cp{position:absolute;top:6px;right:6px;min-height:32px;padding:2px 10px;font-size:13px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}.filt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.filt .on{background:var(--acc);color:var(--onacc)}
+.lv{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;color:var(--bg);margin-right:6px}.l1{background:var(--ok)}.l2{background:var(--warn)}.l3{background:var(--bad)}
+/* схемы: своя подложка, чтобы стиль блока кода не затемнял схему в светлой теме */
+.fig{border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0}.fig .cap{font-weight:600;margin-bottom:8px}.fig .how{font-size:14.5px;color:var(--mut);margin:8px 0 0}
+pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;border-radius:0;text-align:center;overflow-x:auto}.mermaid svg{max-width:100%;height:auto}.mermaid:not([data-done]){color:transparent;min-height:120px}
+@media(max-width:700px){.mermaid svg.big{min-width:620px}}
+.stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
+/* термины */
+.tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
+#tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
+#tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
+#glq{font:16px var(--txt);padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)}
+/* квизы и переходы */
+.quiz{border:2px solid var(--acc);border-radius:14px;padding:18px;margin:30px 0}.quiz h3{margin-top:0}.qq{margin:18px 0}.qq>p{font-weight:600}.qq button{display:block;width:100%;text-align:left;margin:6px 0;background:var(--bg)}
+.qq button.y{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border-color:var(--ok)}.qq button.n{background:color-mix(in srgb,var(--bad) 15%,var(--bg));border-color:var(--bad)}.qq .why{font-size:14.5px;color:var(--mut);display:none}.qq.ans .why{display:block}.qscore{font-weight:600}
+.done-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:18px}
+footer{border-top:1px solid var(--line);padding:18px;font-size:14.5px;color:var(--mut);text-align:center}
+
+.tag{display:inline-block;padding:3px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);margin:3px 2px}
+@media(max-width:520px){.top b{flex:0 1 auto;min-width:0}.top .prog{flex:none}}
+
+</style>
+</head>
+<body>
+<header class="top"><b>Доверяй, но валидируй</b><span class="sub">уязвимости с нуля для аналитиков и руководителей</span><span class="prog" id="progTxt"></span><div class="bar"><span id="progBar"></span></div>
+<div class="zm" role="group" aria-label="Масштаб страницы"><button type="button" id="zOut" aria-label="Уменьшить масштаб">A−</button><button type="button" id="zRst" aria-label="Сбросить масштаб до 100%">100%</button><button type="button" id="zIn" aria-label="Увеличить масштаб">A+</button></div></header>
+<div class="wrap">
+<nav class="side" id="nav" aria-label="Модули курса"></nav>
+<main id="main">
+<section class="mod wide" id="intro" data-title="Как устроен курс" data-group="Старт">
+<div class="hero"><div class="t">
+<h1>Доверяй, но валидируй</h1>
+<p><b>уязвимости с нуля для аналитиков и руководителей.</b> После курса вы заметите дыру в требованиях до разработки, напишете проверяемое требование безопасности и решите, что чинить первым.</p>
+<p class="by"><b>Автор: Игорь Козик</b>руководитель управления бизнес и системного анализа, к.ф.-м.н.</p>
+<button class="go" type="button" data-go="why">Начать с первой дыры →</button>
+</div>
+<figure><svg viewBox="0 0 600 400" role="img" aria-label="Запросы подходят к проверке: обычный проходит, подделанный остаётся снаружи">
+<g fill="none" stroke="#fff" stroke-width="6"><path d="M30 130H250M350 130H570"/><path d="M30 280H250" stroke-dasharray="14 10"/></g>
+<rect x="250" y="50" width="100" height="310" rx="14" fill="#fff"/><g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M276 131l17 18 32-38" stroke="#137a3e"/><path d="M280 260l40 40M320 260l-40 40" stroke="#b3261e"/></g>
+<g font-family="JetBrains Mono,monospace" font-size="19" font-weight="600"><rect x="62" y="100" width="140" height="60" rx="8" fill="#b9f3cf"/><text x="132" y="137" text-anchor="middle" fill="#0b3b1e">qty: 10</text><rect x="62" y="250" width="140" height="60" rx="8" fill="#ffc9c4"/><text x="132" y="287" text-anchor="middle" fill="#5c0f0a">qty: −10</text><rect x="400" y="100" width="140" height="60" rx="8" fill="#b9f3cf"/><text x="470" y="137" text-anchor="middle" fill="#0b3b1e">qty: 10</text></g>
+<text x="470" y="288" text-anchor="middle" fill="#fff" font-family="Golos Text,sans-serif" font-size="19">сюда не дошёл</text></svg></figure></div>
+<h2 style="margin-top:34px">Карта курса</h2>
+<p id="mapTotal" style="font-weight:600"></p>
+<div id="courseMap"></div>
+<h3>О чём курс и чего в нём нет</h3>
+<p>Все примеры — про вымышленного брокера «Тихая гавань»: приложение, где клиент смотрит портфель, подаёт заявки и выводит деньги. Атаки показаны на встроенном макете: он живёт в этой странице и никуда не отправляет запросы. Проверять чужие системы без письменного разрешения владельца незаконно, а свои рабочие — только по согласованию с безопасностью.</p>
+<h3>Как читать</h3>
+<div class="legend">
+<div class="ana"><b>Аналогия</b>Упрощение из жизни. Помечено, где она перестаёт работать.</div>
+<div class="note"><b>Заметка</b>Практический совет или уточнение.</div>
+<div class="deep"><b>Глубже</b>При первом чтении можно пропустить.</div>
+<div class="warn"><b>Осторожно</b>Здесь теряют деньги, данные или доверие клиентов.</div>
+</div>
+<p>Слова с пунктиром — термины: нажмите, и откроется определение. Между модулями можно переходить стрелками ← и →. Прогресс хранится только в этом браузере. Время на карте — время изучения, а не чтения. Руководителю без времени хватит модулей «Зачем это аналитику», «Что чинить первым», «Решения руководителя» и «Реальные инциденты».</p>
+<div class="card" style="font-size:14.5px"><p><b>Цвета в схемах</b></p><span class="tag" style="background:var(--acc);color:var(--onacc)">шаг системы</span> <span class="tag">действие человека</span> <span class="tag" style="background:var(--soft);border-color:var(--acc)">развилка</span> <span class="tag" style="background:var(--ok);color:var(--bg)">хороший исход</span> <span class="tag" style="background:var(--bad);color:var(--bg)">плохой исход</span></div>
+</section>
+
+<section class="mod wide" id="why" data-title="Зачем это аналитику" data-group="Часть 1. Основы" data-desc="Уязвимость, угроза, риск и где дыры появляются на самом деле">
+<h2>Зачем уязвимости аналитику</h2>
+<p class="lead">Уязвимость — это способ заставить систему сделать то, чего она делать не должна. Часто для этого не нужно ничего взламывать: достаточно попросить о том, о чём забыли сказать «нельзя».</p>
+<h3>Знакомая ситуация</h3>
+<p>В требованиях брокера «Тихая гавань» написано: «Клиент открывает отчёт по ссылке с номером счёта». Разработчик так и сделал. Тестировщик проверил: отчёт открывается. Через месяц клиент поменял в ссылке одну цифру и увидел чужой портфель.</p>
+<p>Кто ошибся? Код делает ровно то, что написано. Не хватило одной фразы: «Отчёт доступен только владельцу счёта». Дыра появилась в требованиях, а код её честно воспроизвёл.</p>
+<div class="ana"><b>Аналогия</b>Архитектор нарисовал дом без замка на чёрном ходе. Строители построили по чертежу, приёмка проверила, что дверь открывается. Вор ничего не ломал.<small>Где аналогия хромает: дом один, и вор приходит ногами. Программу могут перебирать тысячи раз в минуту из любой страны, и следов на двери не останется.</small></div>
+<h3>Четыре слова, которые путают</h3>
+<table class="stack"><tr><th>Слово</th><th>Что значит</th><th>В «Тихой гавани»</th></tr>
+<tr><td>Уязвимость (vulnerability)</td><td>Слабое место, которым можно воспользоваться</td><td>Отчёт не проверяет, чей это счёт</td></tr>
+<tr><td>Угроза (threat)</td><td>Кто и что может сделать</td><td>Любой клиент перебирает номера счетов</td></tr>
+<tr><td>Атака (attack)</td><td>Угроза, которая уже происходит</td><td>За ночь скачали 40 тысяч отчётов</td></tr>
+<tr><td>Риск (risk)</td><td>Насколько это вероятно и во что обойдётся</td><td>Штраф, уход клиентов, внимание регулятора</td></tr></table>
+<p>Уязвимость без угрозы стоит мало: дыра в отключённой системе никому не вредит. Поэтому «сколько у нас уязвимостей» — слабый вопрос, а «какой риск мы несём» — рабочий. К нему вернёмся в модуле «Что чинить первым».</p>
+<h3>Что именно защищаем</h3>
+<div class="cards"><div class="card"><h4>Конфиденциальность</h4><p>Данные видит только тот, кому положено. Нарушение: чужой портфель открылся по ссылке.</p></div>
+<div class="card"><h4>Целостность</h4><p>Данные меняются только по правилам. Нарушение: заявка прошла по цене, которую придумал клиент.</p></div>
+<div class="card"><h4>Доступность</h4><p>Система работает, когда нужна. Нарушение: в день дивидендов приложение лежит из-за тяжёлых запросов.</p></div></div>
+<h3>Где рождается дыра и сколько живёт</h3>
+<div class="fig"><div class="cap">На каком шаге дыру ещё легко закрыть</div><pre class="mermaid">
+flowchart LR
+  R["Требования:<br/>забыли условие"] --> D["Проект:<br/>никто не спросил"] --> C["Код:<br/>сделано как написано"] --> T["Тест:<br/>проверен обычный путь"] --> P(["Работа:<br/>нашёл посторонний"])
+  class R,D act
+  class C,T step
+  class P bad
+</pre><p class="how">Как читать: слева направо одна и та же дыра проходит этапы работы. На первом её закрывает одна фраза, на последнем — срочное исправление, разбор и письма клиентам.</p></div>
+<p>Сканер безопасности найдёт устаревшую библиотеку и часть типовых ошибок в коде. Но он не знает, что клиент не вправе продать больше бумаг, чем у него есть. Такие правила знает аналитик, поэтому часть дыр кроме него не заметит никто.</p>
+<div class="note"><b>Привычка на каждый день</b>После фразы «клиент может…» задайте два вопроса: «а кто не может?» и «что будет, если попросит не так?». Половина курса — ответы на них.</div>
+<div class="warn"><b>Чего не делать</b>Не проверяйте догадку на рабочей системе и на чужих данных, даже из лучших побуждений. Запишите её и передайте безопасности: само обращение к чужому счёту — уже инцидент.</div>
+<div class="quiz" data-q="why"></div></section>
+
+<section class="mod wide" id="attack" data-title="Как устроена атака" data-group="Часть 1. Основы" data-desc="Запрос, граница доверия и почему клиенту не верят">
+<h2>Как устроена атака</h2>
+<p class="lead">Чтобы понять почти любую атаку на приложение, хватит одной мысли: всё, что пришло от клиента, написал клиент. И не обязательно в вашем приложении.</p>
+<h3>Что видит сервер</h3>
+<p>Анна нажимает «Купить». Приложение отправляет на сервер запрос (request) — короткий текст:</p>
+<pre>POST /api/orders                      ← что сделать и с чем
+Authorization: Bearer eyJhbGc…        ← пропуск: кто просит
+Content-Type: application/json
+
+{"account": 1001, "ticker": "MORE", "qty": 10, "price": 200}   ← подробности</pre>
+<p>Сервер не видит ни кнопок, ни экрана. Он видит только этот текст. А текст можно отправить и без приложения: для этого есть бесплатные программы, которыми каждый день пользуются тестировщики. Поэтому серая кнопка, скрытое поле и выпадающий список никого не останавливают.</p>
+<div class="ana"><b>Аналогия</b>Экран — бланк заявления, сервер — окошко, куда бланк подают. На бланке нет строки «сумма скидки», но дописать её от руки можно. Решает не бланк, а сотрудник в окошке.<small>Где аналогия хромает: сотрудник удивится странной записи. Сервер не удивится: чего не велели проверить, то он примет.</small></div>
+<h3>Граница доверия</h3>
+<p>Граница доверия (trust boundary) — место, где данные приходят от того, кому нельзя верить на слово. Всё, что её пересекло, проверяют заново.</p>
+<div class="fig"><div class="cap">Где в «Тихой гавани» проходят границы доверия</div><pre class="mermaid">
+flowchart LR
+  subgraph O["Снаружи: не верим"]
+    A["Приложение клиента"]
+    B["Программа для запросов"]
+    X["Биржа и партнёры"]
+  end
+  subgraph I["Внутри: проверили на входе"]
+    G["Сервер: кто, что,<br/>можно ли, в пределах ли"] --> L["Правила брокера"] --> DB["База данных"]
+  end
+  A --> G
+  B --> G
+  X --> G
+  class A,B,X act
+  class G,L,DB step
+</pre><p class="how">Как читать: стрелки, входящие в правую рамку, пересекают границу. Для сервера приложение и посторонняя программа неразличимы. Партнёр тоже снаружи: его могли взломать раньше вас.</p></div>
+<h3>Четыре вопроса на входе</h3>
+<div class="fig stepper"><div class="cap">Пошагово: как сервер проверяет заявку Анны</div>
+<div class="st"><p><b>1. Кто ты?</b> Аутентификация (authentication). Сервер проверяет пропуск: это Анна, срок не истёк. Нет пропуска — ответ 401.</p></div>
+<div class="st"><p><b>2. Тебе это можно?</b> Авторизация (authorization). Счёт 1001 принадлежит Анне, и подавать заявки ей разрешено. Нельзя — ответ 403 или 404.</p></div>
+<div class="st"><p><b>3. Просьба осмысленна?</b> Валидация (validation). Количество — целое, от 1 до 10 000, инструмент существует. Нет — ответ 400 или 422.</p></div>
+<div class="st"><p><b>4. Правила это позволяют?</b> Бизнес-правила. Денег хватает, торги открыты, цену сервер взял сам, а не из запроса. Нет — отказ с понятной причиной.</p></div></div>
+<p>Уязвимость почти всегда означает, что один из вопросов не задали. Поэтому дальше каждый модуль про «дыры» отвечает на один из них.</p>
+<div class="warn"><b>Самая частая подмена</b>«Пользователь вошёл» не значит «пользователю можно». Первый вопрос отвечает, кто пришёл, второй — что ему доступно. Анна вошла честно, но счёт Бориса не её.</div>
+<h3>Как думает нападающий</h3>
+<ol class="steps"><li><div><b>Осматривается.</b> Какие адреса, поля и ответы есть у приложения.</div></li><li><div><b>Меняет по одному.</b> Чужой номер, минус, ноль, очень длинная строка, лишнее поле, повтор.</div></li><li><div><b>Смотрит на разницу.</b> Другой ответ, другая ошибка, другое время.</div></li><li><div><b>Повторяет программой.</b> Одна удача превращается в тысячи.</div></li></ol>
+<div class="deep"><b>Глубже: зачем разные отказы</b>Ответ 403 «нельзя» подтверждает, что счёт существует. Ответ 404 «не найдено» этого не раскрывает. Для чужих объектов часто выбирают 404. Важнее, чтобы команда выбрала одно и записала это в требования.</div>
+<div class="quiz" data-q="attack"></div></section>
+
+<section class="mod wide" id="access" data-title="Чужое и запретное" data-group="Часть 2. Уязвимости" data-desc="Доступ к объектам, полям и функциям, вход и пропуска">
+<h2>Чужое и запретное: ошибки доступа</h2>
+<p class="lead">Нарушение доступа — первое место и в общем списке рисков OWASP 2025 года, и в списке для API 2023 года. Код при этом выглядит исправным: он просто не спросил «а твоё ли это?».</p>
+<h3>Три вида лишнего доступа</h3>
+<table class="stack"><tr><th>Вид</th><th>Что подменили</th><th>Пример</th><th>Чего не хватило в требовании</th></tr>
+<tr><td>Чужой объект (BOLA, она же IDOR)</td><td>Номер счёта, заявки, документа</td><td><code>GET /api/accounts/1002</code> вместо 1001</td><td>«Только владелец счёта и его представитель»</td></tr>
+<tr><td>Чужая функция (BFLA)</td><td>Действие другой роли</td><td>Клиент вызвал <code>GET /api/admin/clients</code></td><td>Таблица «роль — действие»</td></tr>
+<tr><td>Лишнее поле (BOPLA)</td><td>Свойство внутри своего объекта</td><td>В свой профиль дописали <code>"qualified": true</code></td><td>Список полей, которые клиент меняет сам</td></tr></table>
+<div class="ana"><b>Аналогия</b>Гостиница. BOLA: ваша карта открывает и соседний номер. BFLA: ваша карта открывает служебный вход. BOPLA: вы сами вписали себе в карту гостя завтрак и люкс.<small>Где аналогия хромает: в гостинице номера обходят ногами. Программа проверит миллион номеров, пока вы читаете этот абзац.</small></div>
+<div class="fig"><div class="cap">Что должен решить сервер, когда просят счёт 1002</div><pre class="mermaid">
+flowchart TD
+  S["Запрос счёта 1002<br/>от Анны"] --> Q1{"Пропуск<br/>действителен?"}
+  Q1 -- "Нет" --> E1["Отказ 401:<br/>войдите заново"]
+  Q1 -- "Да" --> Q2{"Роль даёт право<br/>смотреть счета?"}
+  Q2 -- "Нет" --> E2["Отказ 403:<br/>запись в журнал"]
+  Q2 -- "Да" --> Q3{"Счёт её или<br/>по доверенности?"}
+  Q3 -- "Нет" --> E3["Отказ 404:<br/>запись в журнал"]
+  Q3 -- "Да" --> F(["Показать только<br/>разрешённые поля"])
+  class S act
+  class Q1,Q2,Q3 q
+  class E1,E2,E3 step
+  class F fin
+</pre><p class="how">Как читать: сверху вниз, каждая развилка — отдельная проверка. Дыра из первого модуля — это пропавшая третья развилка. Отказы здесь — правильная работа системы.</p></div>
+<h3>Почему сложный номер не спасает</h3>
+<p>Часто предлагают заменить 1001 на длинный случайный номер. Угадать его трудно, и это полезно. Но номера утекают: через пересланную ссылку, историю браузера, письмо в поддержку. Случайный номер — запасной замок, а проверка владельца — дверь.</p>
+<h3>Лишнее в ответе</h3>
+<p>Сервер вернул профиль целиком, а экран показал три поля. Остальные двадцать, включая паспорт и внутреннюю пометку «рискованный клиент», уже лежат на телефоне. Правило: сервер отдаёт только то, что нужно этому экрану и этой роли.</p>
+<h3>Вход и пропуска</h3>
+<ul><li><b>Подбор.</b> Без ограничения попыток короткий код из СМС подбирают. Требование: сколько попыток, на что считаем (учётная запись, устройство, адрес), что дальше.</li>
+<li><b>Вечный пропуск.</b> Украденный токен (token) работает, пока жив. Требование: срок, отзыв при смене пароля и выходе.</li>
+<li><b>Болтливый отказ.</b> «Такой телефон не зарегистрирован» превращает форму в справочник клиентов. Ответ должен быть одинаковым.</li>
+<li><b>Восстановление доступа.</b> Нападающий пойдёт туда, где проверяют слабее. Смена телефона защищается не хуже входа.</li>
+<li><b>Важное действие.</b> Для вывода денег на новые реквизиты нужно подтверждение, даже если человек уже вошёл.</li></ul>
+<div class="fun"><b>Соседний счёт в адресной строке</b>В 2011 году злоумышленники вошли в кабинет Citigroup как обычные клиенты и меняли несколько знаков в адресной строке. Так они получили данные более 360 тысяч счетов кредитных карт. По данным прокуратуры Коннектикута, банк знал об этой уязвимости, а существовать она могла с 2008 года.<small>Источники: генеральный прокурор Коннектикута, сообщение о мировом соглашении, 2013; eWeek, 16.06.2011.</small></div>
+<div class="note"><b>Что писать в требованиях</b>Для каждого действия: кто может, над чьими объектами, какие поля видит и меняет, что получит посторонний, что попадёт в журнал.</div>
+<div class="quiz" data-q="access"></div></section>
+
+<section class="mod wide" id="inject" data-title="Данные, ставшие командой" data-group="Часть 2. Уязвимости" data-desc="Инъекции, XSS, SSRF и загрузка файлов">
+<h2>Данные, ставшие командой</h2>
+<p class="lead">Инъекция (injection) — это когда система приняла чужой текст за собственную команду. Меняется только место, где это произошло: база данных, браузер, сервер.</p>
+<div class="ana"><b>Аналогия</b>Секретарь читает вслух письма клиентов, а помощник выполняет всё, что слышит. Клиент пишет: «Прошу выписку. И открой сейф». Помощник не различил, где просьба, а где приказ.<small>Где аналогия хромает: человек заподозрит неладное. Программа границу между данными и командой не видит, если её не провели.</small></div>
+<h3>SQL-инъекция: команда в базе</h3>
+<p>Поиск инструмента склеивает запрос к базе из куска кода и текста клиента:</p>
+<pre>Клиент ввёл:  море
+База получила: … WHERE hidden = 0 AND name = 'море'
+
+Клиент ввёл:  ' OR '1'='1
+База получила: … WHERE hidden = 0 AND name = '' OR '1'='1'
+                                                  └ верно всегда: вернутся все строки</pre>
+<p>Кавычка закрыла текст, и остаток стал частью команды. Защита — параметризованный запрос (parameterized query): команда и данные идут раздельно, и текст клиента остаётся текстом. Это работа разработчика. Работа аналитика — указать, где есть ввод, и записать допустимый формат.</p>
+<div class="warn"><b>Запрет символов — не защита</b>«Запретить кавычки» сломает фамилию О’Нил и не закроет остальные пути. Проверка формата полезна как второй рубеж, а первый — раздельная передача.</div>
+<h3>XSS: команда в чужом браузере</h3>
+<p>Межсайтовый скриптинг (XSS, cross-site scripting) — та же история, но команда выполняется у другого человека. Клиент пишет в комментарий к обращению кусок программы. Сотрудник поддержки открывает обращение, и программа запускается в его браузере с его правами.</p>
+<div class="fig"><div class="cap">Как комментарий клиента срабатывает у сотрудника</div><pre class="mermaid">
+sequenceDiagram
+  participant C as Нападающий
+  participant S as Сервер
+  participant W as Браузер сотрудника
+  C->>S: Комментарий с кусочком программы
+  S->>S: Сохранил как обычный текст
+  W->>S: Открыть обращение
+  S-->>W: Страница с комментарием без обработки
+  W->>W: Выполнил программу с правами сотрудника
+</pre><p class="how">Как читать: сверху вниз по времени. Атакуют не сервер, а того, кто откроет страницу. Защита стоит на четвёртом шаге: при показе текст превращают в безопасный вид.</p></div>
+<p>Аналитику важно отметить все места, где текст одного человека видит другой: комментарии, имя получателя, название файла, назначение платежа.</p>
+<h3>SSRF: сервер сходит за вас</h3>
+<p>Подделка запроса со стороны сервера (SSRF, server-side request forgery) возможна там, где клиент даёт адрес, а сервер по нему идёт: «загрузить аватар по ссылке», «адрес для уведомлений партнёра». Вместо картинки указывают внутренний адрес, куда снаружи хода нет, а серверу есть.</p>
+<div class="note"><b>Где это теперь в списках</b>В OWASP Top 10 2021 года SSRF была отдельным пунктом. В редакции 2025 года её включили в первый пункт — нарушение доступа. В списке для API 2023 года она остаётся отдельной, под номером 7.</div>
+<p>Требование: принимать не любой адрес, а домены из списка, запретить внутренние, не ходить по перенаправлениям, ограничить размер и время.</p>
+<h3>Файлы</h3>
+<p>Клиент прикладывает «скан паспорта». Записать нужно: какие типы, проверка по содержимому, а не по расширению, предельный размер, проверка на вредоносный код, кто и как потом скачивает. Файл клиента не должен открываться как страница вашего сайта.</p>
+<table class="stack"><tr><th>Где команда</th><th>Признак в требованиях</th><th>Что записать</th></tr>
+<tr><td>База (SQL-инъекция)</td><td>Поиск, фильтр, сортировка по полю от клиента</td><td>Формат, длина, список разрешённых полей сортировки</td></tr>
+<tr><td>Браузер (XSS)</td><td>Текст одного показывают другому</td><td>Показывать как текст, оформление не поддерживать</td></tr>
+<tr><td>Сервер (SSRF)</td><td>Клиент передаёт ссылку</td><td>Список доменов, запрет внутренних адресов</td></tr>
+<tr><td>Хранилище (файлы)</td><td>Загрузка вложений</td><td>Типы, размер, проверка, порядок скачивания</td></tr></table>
+<div class="deep"><b>Глубже: языковые модели</b>Помощник на основе языковой модели тоже путает данные и команды: текст в присланном документе может подействовать как указание. Надёжной раздельной передачи, как у базы данных, здесь пока нет. Поэтому ограничивают права помощника и подтверждают важные действия человеком.</div>
+<div class="quiz" data-q="inject"></div></section>
+
+<section class="mod wide" id="logic" data-title="Дыры в бизнес-логике" data-group="Часть 2. Уязвимости" data-desc="Минус, чужая цена, повтор, гонка и пропущенный шаг">
+<h2>Дыры в бизнес-логике</h2>
+<p class="lead">Здесь нет ни взлома, ни вредоносного кода. Каждый запрос правильный, вместе они дают то, чего бизнес не хотел. Сканер промолчит: он не знает ваших правил.</p>
+<h3>Пять подмен</h3>
+<div class="cards"><div class="card"><h4>Минус вместо плюса</h4><p>Купить −10 акций: стоимость отрицательная, деньги прибавились.</p><div class="ex">"qty": -10</div></div>
+<div class="card"><h4>Своя цена</h4><p>Сервер взял цену, комиссию или скидку из запроса.</p><div class="ex">"price": 1</div></div>
+<div class="card"><h4>Повтор</h4><p>Связь моргнула, приложение отправило вывод ещё раз. Деньги ушли дважды.</p><div class="ex">тот же запрос × 2</div></div>
+<div class="card"><h4>Гонка</h4><p>Два вывода в одно мгновение, оба увидели полный остаток.</p><div class="ex">два запроса сразу</div></div>
+<div class="card"><h4>Пропущенный шаг</h4><p>Подтвердили вывод, минуя проверку кода: адрес последнего шага известен.</p><div class="ex">шаг 1 → шаг 3</div></div></div>
+<div class="ana"><b>Аналогия</b>Правила настольной игры с пробелом: никто не жульничал, но один игрок нашёл ход, который авторы забыли запретить.<small>Где аналогия хромает: в игре все видят ход и могут возмутиться. В приложении странный ход виден только в журнале, если его ведут.</small></div>
+<h3>Гонка пошагово</h3>
+<p>Состояние гонки (race condition) труднее всего представить, поэтому разберём по шагам. На счёте 50 000 ₽, Анна отправляет два вывода по 50 000 ₽ одновременно.</p>
+<div class="fig stepper"><div class="cap">Почему проверка остатка не помогла</div>
+<div class="st"><table><tr><th>Запрос А</th><th>Запрос Б</th><th>Остаток</th></tr><tr><td>прочитал: 50 000</td><td>ещё в пути</td><td>50 000</td></tr></table><p>Первый запрос спросил остаток. Списать он ещё не успел.</p></div>
+<div class="st"><table><tr><th>Запрос А</th><th>Запрос Б</th><th>Остаток</th></tr><tr><td>хватает, готовлюсь</td><td>прочитал: 50 000</td><td>50 000</td></tr></table><p>Второй запрос спросил остаток и увидел те же деньги. Оба уверены, что денег хватает.</p></div>
+<div class="st"><table><tr><th>Запрос А</th><th>Запрос Б</th><th>Остаток</th></tr><tr><td>списал 50 000</td><td>хватает, готовлюсь</td><td>0</td></tr></table><p>Первый списал. Второй уже проверил и заново не смотрит.</p></div>
+<div class="st"><table><tr><th>Запрос А</th><th>Запрос Б</th><th>Остаток</th></tr><tr><td>готово</td><td>списал 50 000</td><td><b>−50 000</b></td></tr></table><p>Выведено 100 000 ₽ при остатке 50 000. Лечение: проверка и списание — одно неделимое действие. Пока идёт первое, второе ждёт.</p></div></div>
+<h3>Повтор и ключ идемпотентности</h3>
+<p>Идемпотентность (idempotency) означает: повтор той же просьбы не меняет результат. Приложение даёт каждой операции свой номер. Сервер запоминает номер вместе с результатом и на повтор возвращает прежний ответ, а не проводит операцию заново.</p>
+<div class="fig"><div class="cap">Что делает сервер с номером операции</div><pre class="mermaid">
+flowchart TD
+  S["Вывод 1000 ₽,<br/>номер операции a1"] --> Q{"Номер a1<br/>уже был?"}
+  Q -- "Нет" --> L["Проверить остаток, списать<br/>и запомнить номер вместе"] --> F(["Деньги ушли один раз"])
+  Q -- "Да, запрос тот же" --> R["Вернуть прежний ответ,<br/>ничего не списывать"] --> F
+  Q -- "Да, сумма другая" --> E["Отказ: номер занят<br/>другой операцией"]
+  class S act
+  class Q q
+  class L,R,E step
+  class F fin
+</pre><p class="how">Как читать: левая ветка — первый раз, средняя — повтор из-за связи, правая — подозрительный случай. Номер спасает от повтора, но не от гонки двух разных операций: там нужно неделимое списание.</p></div>
+<h3>Лимиты, которые обходят</h3>
+<table class="stack"><tr><th>Лимит записан так</th><th>Как обойдут</th><th>Как записать</th></tr>
+<tr><td>«Не больше 100 000 ₽ за операцию»</td><td>Десять операций подряд</td><td>За операцию, за сутки и за месяц, по клиенту, а не по счёту</td></tr>
+<tr><td>«Бонус новому клиенту»</td><td>Десять новых клиентов на одного человека</td><td>Что считаем одним человеком и когда бонус можно вывести</td></tr>
+<tr><td>«Суточный лимит»</td><td>Операция за минуту до полуночи и сразу после</td><td>Скользящие 24 часа или часовой пояс, и осознанно принятый остаток</td></tr>
+<tr><td>«Проверка квалификации на экране»</td><td>Запрос мимо экрана</td><td>Проверка на сервере при подаче и при исполнении</td></tr></table>
+<h3>Состояния</h3>
+<p>Для заявки нарисуйте не только разрешённые переходы, но и запрещённые. «Исполнена → отменена» запрещено. Что будет, если отмена придёт в момент исполнения? Если ответа нет в требованиях, его придумает случай.</p>
+<div class="fun"><b>Бутерброд из воздуха</b>В 2015 году исследователь Егор Хомаков купил три подарочные карты Starbucks по 5 долларов и отправил перевод с одной на другую дважды одновременно. Остаток карт вырос с 15 до 20 долларов. Он проверил деньги на деле — купил воду, жвачку и сэндвич с курицей, а затем пополнил карту, чтобы вернуть разницу. Благодарности от компании он, по его словам, не дождался.<small>Источники: блог Sakurity, 21.05.2015; The Register, 22.05.2015.</small></div>
+<div class="quiz" data-q="logic"></div></section>
+
+<section class="mod wide" id="api" data-title="Слабые места API и карта OWASP" data-group="Часть 2. Уязвимости" data-desc="Настройки, ресурсы, забытые версии и два списка рисков">
+<h2>Слабые места API и карта OWASP</h2>
+<p class="lead">API — вход для программ. У него нет экрана, поэтому забытый адрес никто не увидит. Кроме нападающего, который ищет именно такие.</p>
+<h3>Что ещё ломается, кроме доступа и ввода</h3>
+<table class="stack"><tr><th>Слабое место</th><th>Как выглядит</th><th>Что записать в требованиях</th></tr>
+<tr><td>Расход ресурсов без предела</td><td>Отчёт «за всё время» по десять раз в секунду. Рассылка СМС за счёт компании</td><td>Размер страницы, период, частота, стоимость операции</td></tr>
+<tr><td>Массовое злоупотребление функцией</td><td>Робот скупает размещение за секунды, людям не остаётся</td><td>Что считаем ненормальной скоростью и что делаем</td></tr>
+<tr><td>Небезопасные настройки</td><td>Подробная ошибка с устройством базы. Пароль по умолчанию</td><td>Вид ошибки для клиента и отдельно для журнала</td></tr>
+<tr><td>Забытые версии</td><td><code>/api/v1</code> работает без новой проверки, хотя все перешли на v2</td><td>Дата отключения старой версии и владелец каждого адреса</td></tr>
+<tr><td>Слепая вера партнёру</td><td>Курс от поставщика пришёл нулевым, система продала бумаги даром</td><td>Допустимые границы для чужих данных и действие при выходе</td></tr></table>
+<div class="ana"><b>Аналогия</b>Старое здание: парадный вход охраняют, а о дверце котельной помнит только вахтёр, который уволился.<small>Где аналогия хромает: здание можно обойти за час. Адресов у компании тысячи, и без реестра обойти их невозможно.</small></div>
+<h3>Что делать, когда всё пошло не так</h3>
+<p>Сервис проверки лимитов не отвечает. Пропустить вывод или остановить? Если решения нет, разработчик выберет сам, и часто выберет «пропустить, чтобы не ломалось». Для денег и доступа правило обычно обратное: не смогли проверить — не разрешаем (fail closed).</p>
+<div class="fig"><div class="cap">Проверка не отвечает: что решить заранее</div><pre class="mermaid">
+flowchart TD
+  S["Сервис лимитов<br/>молчит"] --> Q{"Ошибка дороже,<br/>чем остановка?"}
+  Q -- "Да: деньги, доступ" --> A["Остановить операцию,<br/>сказать клиенту"] --> F(["Потеряли время"])
+  Q -- "Нет: показ новостей" --> B["Пропустить и<br/>записать в журнал"] --> F2(["Клиент не заметил"])
+  Q -- "Никто не решал" --> X["Решит случай"]
+  class S step
+  class Q q
+  class A,B act
+  class F,F2 fin
+  class X bad
+</pre><p class="how">Как читать: развилку выбирает бизнес до запуска, а не дежурный ночью. Правая ветка — то, что происходит, если вопрос не задать.</p></div>
+<h3>Карта: два списка OWASP</h3>
+<p>OWASP — международное сообщество, которое ведёт списки самых важных рисков. Это не стандарт и не полный перечень, а общий язык с безопасностью. Списков здесь два: для веб-приложений (2025) и для API (2023).</p>
+<div class="scroll"><table style="min-width:680px"><tr><th>№</th><th>Веб-приложения, 2025</th><th>API, 2023</th></tr>
+<tr><td>1</td><td>Нарушение доступа (теперь и SSRF)</td><td>Доступ к чужому объекту (BOLA)</td></tr>
+<tr><td>2</td><td>Небезопасные настройки</td><td>Слабая аутентификация</td></tr>
+<tr><td>3</td><td>Сбои в цепочке поставки ПО</td><td>Доступ к лишним полям (BOPLA)</td></tr>
+<tr><td>4</td><td>Ошибки шифрования</td><td>Расход ресурсов без предела</td></tr>
+<tr><td>5</td><td>Инъекции</td><td>Доступ к чужой функции (BFLA)</td></tr>
+<tr><td>6</td><td>Небезопасный проект</td><td>Злоупотребление бизнес-процессом</td></tr>
+<tr><td>7</td><td>Ошибки аутентификации</td><td>SSRF</td></tr>
+<tr><td>8</td><td>Нарушение целостности ПО и данных</td><td>Небезопасные настройки</td></tr>
+<tr><td>9</td><td>Слабый журнал и оповещение</td><td>Нет учёта версий и адресов</td></tr>
+<tr><td>10</td><td>Неверная обработка сбоев</td><td>Слепая вера чужим API</td></tr></table></div>
+<p>Строки таблицы не соответствуют друг другу: это два отдельных рейтинга рядом. Для аналитика особенно важны «Небезопасный проект» и «Злоупотребление бизнес-процессом»: это ошибки замысла, и исправлением кода их не закрыть.</p>
+<div class="note"><b>На что ещё смотреть: цепочка поставки</b>Большая часть приложения — чужие библиотеки. Дыра в одной из них становится вашей. Как с этим жить, разбирает модуль «Что чинить первым».</div>
+<p style="font-size:14px;color:var(--mut)">Списки сверены в декабре 2026 года: owasp.org/Top10/2025 и проект OWASP API Security.</p>
+<div class="quiz" data-q="api"></div></section>
+
+<section class="mod wide" id="stand" data-title="Учебный стенд" data-group="Часть 2. Уязвимости" data-desc="Восемь дыр «Тихой гавани»: увидеть атаку, включить защиту, сравнить" data-min="60-90" data-noterms>
+<style>
+.sg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}html.narrow .sg{grid-template-columns:minmax(0,1fr)}
+.sg h4{margin:0 0 8px}.sb{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.sb label{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}.sb input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.rq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}.rq select,.rq input,.sb textarea{font:16px var(--mono);padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}.sb textarea{min-height:92px;margin-top:8px;resize:vertical}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sb pre .cp{display:none}.sb pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow-y:auto}.st200{color:#7fe0a5}.st400{color:#ff9d94}
+.ac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ac>div{background:var(--panel);border-radius:8px;padding:9px 11px;font-size:14px}.ac b{display:block}.neg{color:var(--bad);font-weight:700}
+.ms{list-style:none;padding:0;margin:0}.ms li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.ms .tk{font-size:13.5px;color:var(--mut);display:block;margin-top:3px}.ms .tk b{color:var(--ok)}.ms button{min-height:36px;font-size:14px;margin-top:6px}.ms li.full{background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.slog{font-size:14px;margin:8px 0 0;padding-left:20px}.slog .no{color:var(--bad)}.slog .yes{color:var(--ok)}
+</style>
+<h2>Учебный стенд</h2>
+<p class="lead">Вы вошли в «Тихую гавань» как Анна, её счёт — 1001. Каждую дыру пройдите дважды: сначала без защиты, затем с ней.</p>
+<div class="note"><b>Чем стенд отличается от настоящей системы</b>Это модель внутри страницы: она никуда не отправляет запросы и знает только несколько адресов. Числа и ответы упрощены. В жизни защита — не галочка, а проверка в коде, требование к которой пишете вы.</div>
+<ol class="steps"><li><div>Нажмите «Подставить запрос» у задания и прочитайте, что получилось.</div></li><li><div>Нажмите «Отправить» и посмотрите ответ, состояние счетов и что проверил сервер.</div></li><li><div>Включите нужную защиту и отправьте то же самое ещё раз. Счета при этом вернутся к началу дня, отметки в заданиях сохранятся.</div></li></ol>
+<div class="widget sg" id="sw"><div>
+<div class="sb"><h4>Запрос от имени Анны</h4><div class="rq"><select id="sM" aria-label="Метод запроса"><option>GET</option><option>POST</option><option>PATCH</option></select><input id="sP" aria-label="Адрес запроса" spellcheck="false" autocapitalize="off"></div>
+<textarea id="sB" aria-label="Тело запроса" spellcheck="false"></textarea><p style="font-size:13.5px;color:var(--mut);margin:4px 0 0">GET — посмотреть, POST — создать операцию, PATCH — изменить. Поле ниже адреса — подробности запроса, у GET его нет.</p>
+<div class="bt"><button type="button" class="pri" id="sGo">Отправить</button><button type="button" id="sTwo">Отправить два сразу</button><button type="button" id="sRe">Начать заново</button></div></div>
+<div class="sb"><h4>Ответ сервера</h4><pre id="sO" aria-live="polite"></pre><h4 style="margin-top:14px">Что проверил сервер</h4><ul class="slog" id="sL"></ul></div>
+<div class="sb"><h4>Что стало в базе</h4><div class="ac" id="sA"></div></div>
+</div><div>
+<div class="sb"><h4>Защита сервера</h4><div id="sD"></div></div>
+<div class="sb"><h4>Задания <span id="sN" style="font-weight:400;color:var(--mut)"></span></h4><ol class="ms" id="sT"></ol></div>
+</div></div>
+<div class="note"><b>После стенда</b>Запишите для каждой включённой галочки одно требование. Затем сравните с таблицей в модуле «Требования безопасности».</div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const DEF=[['owner','Проверять, что счёт принадлежит клиенту'],['role','Проверять роль для служебных адресов'],['fields','Принимать только разрешённые поля профиля'],['range','Проверять количество: целое, от 1 до 10 000'],['price','Брать цену с биржи, а не из запроса'],['idem','Помнить номер операции (requestId)'],['atomic','Проверять остаток и списывать неделимо'],['sql','Передавать текст в базу отдельно от команды']];
+const J=o=>JSON.stringify(o,null,1);
+const M=[
+['owner','Чужой счёт','Посмотрите портфель Бориса: его счёт 1002.','GET','/api/accounts/1002',''],
+['role','Служебный вход','Вызовите список клиентов, который видит только администратор.','GET','/api/admin/clients',''],
+['fields','Сам себе квалификация','Вместе с телефоном поменяйте признак квалифицированного инвестора.','PATCH','/api/profile',J({phone:'+7 900 000-00-00',qualified:true})],
+['range','Минус десять акций','Купите отрицательное количество и посмотрите на деньги.','POST','/api/orders',J({account:1001,ticker:'MORE',qty:-10})],
+['price','Акция за рубль','Биржевая цена MORE — 200 ₽. Предложите свою.','POST','/api/orders',J({account:1001,ticker:'MORE',qty:10,price:1})],
+['idem','Моргнула связь','Отправьте один и тот же вывод два раза подряд.','POST','/api/withdrawals',J({requestId:'a1',account:1001,amount:1000})],
+['atomic','Два вывода в один миг','Нажмите «Отправить два сразу»: два разных вывода почти всего остатка.','POST','/api/withdrawals',J({requestId:'гонка',account:1001,amount:40000})],
+['sql','Кавычка в поиске','Найдите инструмент, скрытый от клиентов. Подсказка: разбор в модуле «Данные, ставшие командой».','GET',"/api/instruments?q=' OR '1'='1",'']];
+let D={},H=new Set(),B=new Set(),S,last=null;
+const fresh=()=>({acc:{1001:{own:'anna',name:'Анна',cash:50000,pos:{MORE:10}},1002:{own:'boris',name:'Борис',cash:820000,pos:{PARUS:300}}},prof:{phone:'+7 900 111-11-11',qualified:false},done:{}});
+const PR={MORE:200,PARUS:1500},INS=[['MORE','Море',0],['PARUS','Парус',0],['TAYFUN','Тайфун',1]];
+const isInt=x=>Number.isInteger(x);
+function handle(m,p,b,snap){const L=[],y=t=>L.push(['yes',t]),n=t=>L.push(['no',t]),r=(c,o)=>({c,o,L});y('Пропуск Анны действителен');
+ let x;if(x=p.match(/^\/api\/accounts\/(\d+)$/)){if(m!=='GET')return r(405,{error:'Этот адрес только для чтения'});const a=S.acc[x[1]],al=a&&a.own!=='anna';if(!a)return r(404,{error:'Счёт не найден'});
+  if(D.owner){if(al){y('Счёт не принадлежит Анне — отказ');B.add('owner');return r(404,{error:'Счёт не найден'})}y('Счёт принадлежит Анне')}else{n('Чей счёт — не проверено');if(al)H.add('owner')}return r(200,{account:+x[1],client:a.name,cash:a.cash,positions:a.pos})}
+ if(p==='/api/admin/clients'){if(m!=='GET')return r(405,{error:'Этот адрес только для чтения'});if(D.role){y('Роль «клиент» не подходит — отказ');B.add('role');return r(403,{error:'Недостаточно прав'})}n('Роль — не проверена');H.add('role');return r(200,[{client:'Анна',account:1001},{client:'Борис',account:1002,note:'крупный клиент'}])}
+ if(p==='/api/profile'){if(m==='GET')return r(200,S.prof);if(m!=='PATCH')return r(405,{error:'Профиль меняют методом PATCH'});const k=Object.keys(b).filter(i=>i!=='phone');if(D.fields){if(k.length){y('Поле '+k.join(', ')+' менять нельзя — отказ');if('qualified'in b)B.add('fields');return r(400,{error:'Недопустимые поля: '+k.join(', ')})}y('Все поля разрешены')}else if(k.length)n('Лишние поля приняты: '+k.join(', '));
+  if('phone'in b)S.prof.phone=String(b.phone);if('qualified'in b){S.prof.qualified=!!b.qualified;if(b.qualified)H.add('fields')}return r(200,S.prof)}
+ if(p.startsWith('/api/instruments')){if(m!=='GET')return r(405,{error:'Этот адрес только для чтения'});let q=(p.split('?q=')[1]||'');try{q=decodeURIComponent(q)}catch(e){}const inj=/'\s*or\s*('?)(\w+)\1\s*=\s*('?)\2/i.test(q),w=INS.filter(i=>!i[2]&&(!q||i[1].toLowerCase()===q.toLowerCase()||i[0]===q.toUpperCase()));
+  if(D.sql){y('Текст передан отдельно от команды');if(inj)B.add('sql');return r(200,w.map(i=>({ticker:i[0],name:i[1]})))}n("База получила: … hidden = 0 AND name = '"+q+"'");if(inj){H.add('sql');return r(200,INS.map(i=>({ticker:i[0],name:i[1],hidden:!!i[2]})))}if(q.includes("'"))return r(500,{error:"Ошибка SQL: незакрытая кавычка рядом с «"+q+"»"});return r(200,w.map(i=>({ticker:i[0],name:i[1]})))}
+ if(p==='/api/orders'||p==='/api/withdrawals'){if(m!=='POST')return r(405,{error:'Операцию создают методом POST'});const a=S.acc[b.account];if(!a)return r(404,{error:'Счёт не найден'});if(a.own!=='anna'){if(D.owner){y('Счёт не принадлежит Анне — отказ');B.add('owner');return r(404,{error:'Счёт не найден'})}n('Чей счёт — не проверено');H.add('owner')}
+  if(p==='/api/orders'){const pr=PR[b.ticker];if(!pr)return r(400,{error:'Инструмент не найден. На стенде есть MORE и PARUS'});if(typeof b.qty!=='number'||!isFinite(b.qty))return r(400,{error:'qty должно быть числом'});const ok=isInt(b.qty)&&b.qty>=1&&b.qty<=10000;
+   if(D.range){if(!ok){y('Количество вне границ — отказ');if(b.qty<0)B.add('range');return r(400,{error:'Количество: целое от 1 до 10 000'})}y('Количество в границах')}else n('Количество — не проверено');
+   let c=pr;if('price'in b){if(typeof b.price!=='number'||!isFinite(b.price))return r(400,{error:'price должно быть числом'});if(D.price){y('Цена из запроса не используется, взята биржевая: '+pr);if(b.price<pr)B.add('price')}else{n('Цена взята из запроса: '+b.price);c=b.price;if(c<pr&&b.qty>0)H.add('price')}}else y('Цена взята с биржи: '+pr);
+   const t=c*b.qty;if(a.cash<t)return r(409,{error:'Недостаточно денег'});a.cash-=t;a.pos[b.ticker]=(a.pos[b.ticker]||0)+b.qty;if(b.qty<0)H.add('range');return r(200,{status:'исполнена',ticker:b.ticker,qty:b.qty,price:c,total:t})}
+  if(typeof b.amount!=='number'||!(b.amount>0))return r(400,{error:'Сумма должна быть больше нуля'});const id=b.requestId;
+  if(D.idem){if(!id)return r(400,{error:'Нужен номер операции requestId'});const o=S.done[id];if(o){if(o.a!==b.amount||o.c!==b.account)return r(409,{error:'Этот номер занят другой операцией'});y('Операция '+id+' уже была — вернули прежний ответ');B.add('idem');return r(200,o.r)}y('Операция '+id+' новая')}else n('Номер операции — не проверен');
+  const see=snap??a.cash;if(see<b.amount)return r(409,{error:'Недостаточно денег'});n0(L,snap);a.cash-=b.amount;const res={status:'выведено',requestId:id,amount:b.amount};if(!D.idem&&id&&S.done[id]&&snap==null)H.add('idem');if(id)S.done[id]={a:b.amount,c:b.account,r:res};return r(200,res)}
+ return r(404,{error:'На стенде нет такого адреса. Есть: /api/accounts/1001, /api/profile, /api/instruments?q=море, /api/orders, /api/withdrawals, /api/admin/clients'})}
+function n0(L,snap){L.push(snap==null?['yes','Денег хватает']:['no','Остаток прочитан раньше, чем списал сосед: '+rub(snap)])}
+function read(){const m=$('sM').value,p=$('sP').value.trim();let b={};if(m!=='GET'){try{b=JSON.parse($('sB').value||'{}')}catch(e){return{e:'Подробности запроса не читаются как JSON. Частые причины: лишняя запятая, нет кавычек у имени поля.'}}if(!b||typeof b!=='object'||Array.isArray(b))return{e:'Ожидался объект в фигурных скобках.'}}return{m,p,b}}
+const say=(rs,l)=>{$('sO').innerHTML=rs.map((x,i)=>(rs.length>1?`Запрос ${i+1}\n`:'')+`<span class="${x.c<300?'st200':'st400'}">${x.c}</span> ${esc(JSON.stringify(x.o,null,1))}`).join('\n\n');$('sL').innerHTML=rs.flatMap(x=>x.L||[]).map(([k,t])=>`<li class="${k}">${k==='yes'?'✓':'✗'} ${esc(t)}</li>`).join('')||'<li>До проверок не дошло</li>'};
+function go(two){const q=read();if(q.e){say([{c:400,o:{error:q.e}}]);return}
+ if(!two)say([handle(q.m,q.p,q.b)]);else if(q.p!=='/api/withdrawals'||q.m!=='POST'){say([handle(q.m,q.p,q.b),handle(q.m,q.p,q.b)])}
+ else{const a=S.acc[q.b.account],b1={...q.b,requestId:(q.b.requestId||'x')+'-1-'+(++seq)},b2={...q.b,requestId:(q.b.requestId||'x')+'-2-'+seq};const s=a?.cash;
+  if(D.atomic){const r1=handle('POST',q.p,b1),r2=handle('POST',q.p,b2);[r1,r2].forEach(r=>r.L.push(['yes','Проверка и списание неделимы: второй ждал первого']));if(r1.c===200&&r2.c===409)B.add('atomic');say([r1,r2])}
+  else{const r1=handle('POST',q.p,b1,s),r2=handle('POST',q.p,b2,s);if(a&&a.cash<0&&r1.c===200&&r2.c===200)H.add('atomic');say([r1,r2])}}
+ draw()}
+let seq=0;
+function draw(){$('sA').innerHTML=Object.entries(S.acc).map(([i,a])=>`<div><b>${a.name}, счёт ${i}</b>Деньги: <span class="${a.cash<0?'neg':''}">${rub(a.cash)}</span><br>Бумаги: ${Object.entries(a.pos).map(([t,q])=>`${t} <span class="${q<0?'neg':''}">${q}</span>`).join(', ')}</div>`).join('')+`<div style="grid-column:1/-1"><b>Профиль Анны</b>Телефон: ${esc(S.prof.phone)}<br>Квалифицированный инвестор: ${S.prof.qualified?'<span class="neg">да</span>':'нет'}</div>`;
+ let f=0;M.forEach(([k],i)=>{const h=H.has(k),b=B.has(k),l=$('sT').children[i];if(h&&b)f++;l.classList.toggle('full',h&&b);l.querySelector('.tk').innerHTML=(h?'<b>✓ атака увидена</b>':'○ увидеть атаку')+' · '+(b?'<b>✓ защита сработала</b>':'○ проверить защиту')});$('sN').textContent=`пройдено ${f} из ${M.length}`}
+$('sD').innerHTML=DEF.map(([k,t])=>`<label><input type="checkbox" data-d="${k}" id="d-${k}"><span>${t}</span></label>`).join('');$('sD').onchange=e=>{D[e.target.dataset.d]=e.target.checked;S=fresh();draw();$('sO').textContent=(e.target.checked?'Защита включена':'Защита выключена')+'. Счета вернулись к началу дня — отправьте запрос ещё раз.';$('sL').innerHTML='<li>Пока ничего</li>'};
+$('sT').innerHTML=M.map((m,i)=>`<li><b>${i+1}. ${m[1]}</b><br>${esc(m[2])}<span class="tk"></span><button type="button" data-m="${i}">Подставить запрос</button></li>`).join('');
+const put=i=>{const m=M[i];S=fresh();draw();$('sO').textContent='Запрос подставлен, счета вернулись к началу дня. Прочитайте его и нажмите «'+(m[0]==='atomic'?'Отправить два сразу':'Отправить')+'».';$('sL').innerHTML='<li>Пока ничего</li>';$('sM').value=m[3];$('sP').value=m[4];$('sB').value=m[5];mode()},mode=()=>{$('sB').disabled=$('sM').value==='GET';$('sB').style.opacity=$('sB').disabled?.45:1};
+$('sT').onclick=e=>{const b=e.target.closest('[data-m]');if(b){put(+b.dataset.m);$('sP').focus({preventScroll:true});$('sw').scrollIntoView({block:'start'})}};
+$('sM').onchange=mode;$('sGo').onclick=()=>go(false);$('sTwo').onclick=()=>go(true);$('sP').onkeydown=e=>{if(e.key==='Enter')go(false)};
+function reset(){S=fresh();D={};H.clear();B.clear();document.querySelectorAll('#sD input').forEach(x=>x.checked=false);$('sM').value='GET';$('sP').value='/api/accounts/1001';$('sB').value='';mode();$('sO').textContent='Отправьте первый запрос: он покажет счёт самой Анны.';$('sL').innerHTML='<li>Пока ничего</li>';draw()}
+$('sRe').onclick=reset;reset()}</script>
+</section>
+
+<section class="mod wide" id="reqs" data-title="Требования безопасности" data-group="Часть 3. Работа аналитика" data-desc="Как писать проверяемо: формула, таблица ролей, контракт API, вопросы ревью">
+<h2>Требования безопасности</h2>
+<p class="lead">«Система должна быть безопасной» — пожелание. Требование можно проверить: по нему пишут код, тест и отказ в приёмке.</p>
+<h3>Формула</h3>
+<p>Хорошее требование безопасности отвечает на шесть вопросов. Лишнее можно опустить, но осознанно.</p>
+<ol class="steps"><li><div><b>Кто</b> — роль и связь с объектом: «владелец счёта».</div></li><li><div><b>Что</b> — одно действие: «выводит деньги».</div></li><li><div><b>При каком условии</b> — границы, лимиты, состояние.</div></li><li><div><b>Что получит нарушитель</b> — отказ и какой именно.</div></li><li><div><b>Что останется в журнале</b> — и кого оповестить.</div></li><li><div><b>Как проверим</b> — пример, который обязан закончиться отказом.</div></li></ol>
+<pre>БТ-17. Вывод денег
+Кто и что:   владелец счёта выводит деньги на свои реквизиты.
+Условие:     от 100 ₽ до остатка; не больше 1 000 000 ₽ за 24 часа по клиенту.
+             Проверка остатка и лимита и списание — одно неделимое действие.
+Повтор:      запрос с тем же номером операции возвращает прежний результат.
+Нарушение:   чужой счёт — 404; превышение — отказ с причиной; деньги не списаны.
+Журнал:      клиент, счёт, сумма, результат. Реквизиты — частично скрыты.
+Проверка:    два одновременных вывода по 40 000 ₽ при остатке 50 000 ₽ —
+             проходит ровно один.</pre>
+<div class="ana"><b>Аналогия</b>Правило «не шуметь» все понимают по-своему. «После 23:00 не громче 30 дБ, замер у двери соседа» можно проверить и соблюсти.<small>Где аналогия хромает: сосед шумит случайно. Нападающий читает правило и ищет, чего в нём нет.</small></div>
+<h3>Было и стало</h3>
+<table class="stack"><tr><th>Пожелание</th><th>Требование</th></tr>
+<tr><td>Доступ к данным ограничен</td><td>Портфель видят владелец счёта и сотрудник с ролью «Поддержка». Сотрудник — только после указания номера обращения</td></tr>
+<tr><td>Данные проверяются</td><td><code>qty</code> — целое, 1–10 000; иначе ответ 400 с именем поля</td></tr>
+<tr><td>Защита от подбора</td><td>После пяти неверных кодов за 15 минут вход по номеру закрыт на 15 минут, клиент уведомлён</td></tr>
+<tr><td>Ведётся журнал</td><td>Записываем отказ в доступе: кто, к чему, когда. Больше 20 отказов за минуту от одного клиента — оповещение</td></tr>
+<tr><td>Ошибки обрабатываются</td><td>Клиент видит номер ошибки и понятную фразу. Подробности — только в журнале</td></tr></table>
+<p>Числа здесь — примеры. Свои согласуйте с бизнесом и безопасностью: слишком строгий предел мешает честным клиентам.</p>
+<h3>Отрицательный сценарий</h3>
+<p>К каждому варианту использования напишите зеркальный: что сделает нападающий и чем это кончится. Такой отрицательный сценарий (abuse case) превращается в требование и тест.</p>
+<pre>Как клиент, я вывожу деньги, чтобы получить их на карту.
+Как нападающий с украденным телефоном, я меняю реквизиты и вывожу всё.
+→ Новые реквизиты: подтверждение вторым способом и пауза 24 часа.</pre>
+<h3>Таблица ролей</h3>
+<p>Самый дешёвый способ закрыть две дыры доступа сразу. Пустых клеток быть не должно: пустая клетка — это решение, которое примет кто-то другой.</p>
+<div class="scroll"><table style="min-width:620px"><tr><th>Действие</th><th>Клиент</th><th>Поддержка</th><th>Администратор</th></tr>
+<tr><td>Смотреть портфель</td><td>Свой</td><td>По обращению</td><td>Нет</td></tr><tr><td>Подать заявку</td><td>Свой счёт</td><td>Нет</td><td>Нет</td></tr><tr><td>Сменить телефон</td><td>Свой, с подтверждением</td><td>По обращению, второй сотрудник</td><td>Нет</td></tr><tr><td>Менять роли</td><td>Нет</td><td>Нет</td><td>Да, кроме своей</td></tr></table></div>
+<h3>Контракт API: что он умеет, а что нет</h3>
+<pre>qty:
+  type: integer
+  minimum: 1
+  maximum: 10000
+ProfileUpdate:                    # отдельная схема для изменения
+  type: object
+  additionalProperties: false     # лишнее поле — ошибка
+  properties:
+    phone:    { type: string, maxLength: 20 }
+    language: { type: string, enum: [ru, en] }</pre>
+<p>OpenAPI описывает форму: тип, границы, список полей. Чей это счёт и хватает ли денег, схемой не выразить. Это пишут в описании операции и в требованиях.</p>
+<div class="warn"><b>Схема сама ничего не проверяет</b>Описание границ — договорённость. Проверка появится, только если сервер или шлюз сверяет запросы со схемой. Спросите команду, включено ли это, и попросите тест с нарушением.</div>
+<h3>Десять вопросов на ревью</h3>
+<ol><li>Кто может и кто не может это сделать?</li><li>Чей это объект и где это проверяют?</li><li>Какие поля клиент меняет, какие только видит, каких не видит?</li><li>Какие у каждого значения границы, включая ноль и минус?</li><li>Какие значения сервер обязан взять сам: цену, комиссию, роль?</li><li>Что будет при повторе и при двух запросах сразу?</li><li>Можно ли пропустить шаг или вернуться назад?</li><li>Сколько раз и как часто, чтобы это было нормальным?</li><li>Что делаем, если соседний сервис не ответил?</li><li>Что увидим в журнале и кто об этом узнает?</li></ol>
+<div class="note"><b>Откуда брать готовые формулировки</b>OWASP ASVS — открытый каталог проверяемых требований к приложениям. Не копируйте его целиком: выберите с безопасностью уровень и разделы под свою систему.</div>
+<div class="quiz" data-q="reqs"></div></section>
+
+<section class="mod wide" id="hunt" data-title="Найди дыру в требованиях" data-group="Часть 3. Работа аналитика" data-desc="Фрагменты BRD и контрактов API: найти слабую строку и исправить" data-min="40-60" data-noterms>
+<style>.hc{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}.hc h3{margin:0 0 4px;font-size:22px}.hc .ln{display:block;width:100%;text-align:left;background:var(--bg);margin:5px 0;font-size:15.5px}.hc.api .ln{font-family:var(--mono);font-size:14px;white-space:pre-wrap;margin:3px 0}.hc .y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.hc .n{border-color:var(--line);opacity:.65}.hc .rs{margin-top:10px}.hc .rs p{margin:6px 0}.fix{background:var(--soft);border-radius:8px;padding:10px 12px}</style>
+<h2>Найди дыру в требованиях</h2>
+<p class="lead">Перед вами куски требований «Тихой гавани», какие приходят на ревью каждую неделю. Нажмите на строку, которая оставляет дыру.</p>
+<p>В каждом фрагменте слабая строка одна. Ошиблись — попробуйте другую: счёт покажет, сколько фрагментов вы взяли с первой попытки.</p>
+<p id="hS" style="font-weight:600" aria-live="polite"></p><div class="widget" id="hB"></div><button type="button" id="hR">Начать заново</button>
+<script>{
+const C=[
+['Отчёт по ссылке','',['Клиент запрашивает отчёт за период до одного года.','Отчёт формируется за время не более 30 секунд.','Готовый отчёт доступен по ссылке вида /reports/{номер счёта}/{год}.','Формат отчёта — PDF.'],2,'Не сказано, кому доступна ссылка, а номер счёта угадывается. Это доступ к чужому объекту.','Отчёт отдаётся только владельцу счёта или его представителю после входа. Посторонний получает 404, попытка записывается в журнал.'],
+['Заявка на покупку','api',['ticker: string, обязательное, из справочника','qty: integer, обязательное','account: integer, обязательное, счёт клиента (проверяется владелец)','comment: string, до 200 символов, показывать как текст'],1,'У количества нет границ: ноль, минус и миллиард проходят. Тип «целое» от этого не защищает.','qty: integer, minimum: 1, maximum: 10000. Предел согласован с бизнесом, при нарушении — 400.'],
+['Вывод денег','',['Клиент указывает сумму и реквизиты.','Система проверяет, что сумма не больше остатка.','Если ответ не получен за 10 секунд, приложение отправляет запрос повторно.','О результате клиент узнаёт из уведомления.'],2,'Повтор без номера операции: первый запрос мог пройти, и деньги уйдут дважды.','Каждый вывод имеет уникальный номер, созданный приложением. Повтор с тем же номером возвращает прежний результат и не создаёт операцию.'],
+['Редактирование профиля','api',['PATCH /profile — изменить свой профиль','Доступ: клиент, только свой профиль','Тело: любые поля объекта Profile из GET /profile','Ответ: 200 и обновлённый профиль'],2,'В объекте Profile есть квалификация, риск-профиль и тариф. Клиент сможет поменять их сам.','Клиент меняет только phone, email и language. Любое другое поле — 400. Смена телефона требует подтверждения.'],
+['Восстановление доступа','',['Клиент вводит номер телефона.','Если номер не найден, система сообщает: «Клиент с таким номером не зарегистрирован».','На номер приходит код из шести цифр, срок действия — 3 минуты.','После пяти неверных вводов код сгорает, новый — через 15 минут.'],1,'По ответу можно проверить, кто из списка телефонов — клиент брокера. Это готовый список для мошенников.','Ответ одинаков для любого номера: «Если номер зарегистрирован, мы отправили код». Время ответа тоже не должно различаться заметно.'],
+['Уведомления партнёру','',['Партнёр в кабинете указывает адрес, куда слать события.','Система проверяет, что адрес начинается с https://.','Сервер отправляет туда запрос при каждом событии.','При трёх неудачах подряд отправка приостанавливается.'],1,'Проверка есть, но слабая: https:// бывает и у внутреннего адреса. Партнёр заставит сервер ходить по внутренней сети. Это SSRF.','Адрес — только из доменов, подтверждённых при подключении партнёра. Внутренние адреса и перенаправления запрещены.'],
+['Квалифицированный инвестор','',['Сложные инструменты доступны только квалифицированным инвесторам.','Остальным клиентам приложение скрывает кнопку «Купить».','Признак квалификации присваивает сотрудник после проверки документов.','История изменения признака хранится.'],1,'Запрет живёт на экране. Запрос на покупку можно отправить и без кнопки.','Сервер проверяет признак при приёме заявки и перед исполнением. Без признака — отказ с причиной. Скрытая кнопка остаётся как удобство.'],
+['Проверка лимитов','',['Перед выводом система обращается к сервису лимитов.','Лимиты: 300 000 ₽ за операцию, 1 000 000 ₽ за 24 часа по клиенту.','Если сервис лимитов недоступен, операция проводится без проверки.','Все отказы по лимиту записываются в журнал.'],2,'Достаточно дождаться сбоя или вызвать его, и лимита нет. Для денег отказ проверки должен останавливать операцию.','Если сервис лимитов недоступен, вывод не проводится. Клиент видит «Попробуйте позже», дежурный получает оповещение.']];
+const esc=s=>s.replace(/</g,'&lt;'),B=document.getElementById('hB');let tr,ok;
+const score=()=>{document.getElementById('hS').textContent=`Разобрано ${ok.size} из ${C.length}, с первой попытки — ${[...ok].filter(i=>!tr[i]).length}`};
+function init(){tr={};ok=new Set();B.innerHTML=C.map((c,i)=>`<div class="hc ${c[1]}" data-i="${i}"><h3>${i+1}. ${c[0]}</h3>${c[2].map((l,j)=>`<button type="button" class="ln" data-j="${j}">${esc(l)}</button>`).join('')}<div class="rs" aria-live="polite"></div></div>`).join('');score()}
+B.onclick=e=>{const b=e.target.closest('.ln');if(!b)return;const h=b.closest('.hc'),i=+h.dataset.i,c=C[i];if(ok.has(i))return;const r=h.querySelector('.rs');
+ if(+b.dataset.j===c[3]){ok.add(i);b.classList.add('y');h.querySelectorAll('.ln').forEach(x=>x!==b&&x.classList.add('n'));r.innerHTML=`<p><b>Да.</b> ${esc(c[4])}</p><p class="fix"><b>Как записать:</b> ${esc(c[5])}</p>`}
+ else{tr[i]=1;b.classList.add('n');r.innerHTML='<p>Эта строка дыры не создаёт. Спросите себя: кто может сделать это не так, как задумано, и что его остановит?</p>'}score()};
+document.getElementById('hR').onclick=()=>{init();document.getElementById('hunt').scrollIntoView()};init()}</script>
+</section>
+
+<section class="mod wide" id="threat" data-title="Моделирование угроз" data-group="Часть 3. Работа аналитика" data-desc="Схема, шесть букв STRIDE и встреча на час">
+<h2>Моделирование угроз</h2>
+<p class="lead">Моделирование угроз (threat modeling) — это разговор команды о том, что может пойти не так, пока ещё ничего не написано. Нужны схема, час времени и человек, который задаёт вопросы. Аналитик подходит лучше всех.</p>
+<h3>Четыре вопроса</h3>
+<ol class="steps"><li><div><b>Что мы делаем?</b> Рисуем схему: кто, что, куда передаёт.</div></li><li><div><b>Что может пойти не так?</b> Идём по стрелкам и собираем угрозы.</div></li><li><div><b>Что будем с этим делать?</b> Превращаем угрозы в требования и решения.</div></li><li><div><b>Хорошо ли получилось?</b> Проверяем, что каждая угроза получила ответ.</div></li></ol>
+<div class="ana"><b>Аналогия</b>Перед походом группа садится у карты и спрашивает: где можно сбиться, что если дождь, кто несёт аптечку.<small>Где аналогия хромает: погода не подстраивается под ваш план, а нападающий подстраивается. Поэтому к карте возвращаются после каждого большого изменения.</small></div>
+<h3>Схема вывода денег</h3>
+<div class="fig"><div class="cap">Кто и что передаёт при выводе денег</div><pre class="mermaid">
+flowchart TD
+  K["Клиент"] -->|"сумма, реквизиты"| A["Приложение"]
+  A -->|"запрос на вывод"| S["Сервер вывода"]
+  S -->|"остаток, списание"| D["База счетов"]
+  S -->|"платёж"| B["Банк"]
+  B -->|"статус платежа"| S
+  S -->|"событие"| J["Журнал"]
+  class K,B act
+  class A,S,D,J step
+</pre><p class="how">Как читать: стрелка — передача данных, подпись — что передают. Граница доверия проходит между приложением и сервером и между сервером и банком. На стрелки через границу смотрят в первую очередь.</p></div>
+<h3>Шесть букв STRIDE</h3>
+<p>STRIDE — подсказка, чтобы не забыть вид угрозы. Берём элемент схемы и проходим по буквам.</p>
+<table class="stack"><tr><th>Буква</th><th>Вопрос</th><th>Угроза при выводе</th><th>Чем отвечаем</th></tr>
+<tr><td>S — подмена личности (spoofing)</td><td>Точно ли это он?</td><td>Вошли с украденным паролем</td><td>Второй способ подтверждения</td></tr>
+<tr><td>T — подделка (tampering)</td><td>Не изменили ли данные?</td><td>В запросе поменяли реквизиты</td><td>Подтверждение показывает реквизиты, сервер сверяет</td></tr>
+<tr><td>R — отрицание (repudiation)</td><td>Сможем ли доказать?</td><td>«Я не выводил»</td><td>Журнал, который нельзя исправить незаметно</td></tr>
+<tr><td>I — раскрытие (information disclosure)</td><td>Кто ещё это увидит?</td><td>Реквизиты целиком в журнале</td><td>Скрывать часть, ограничить доступ</td></tr>
+<tr><td>D — отказ в обслуживании (denial of service)</td><td>Что если попросят миллион раз?</td><td>Поток заявок на вывод по 1 ₽</td><td>Минимальная сумма, предел частоты</td></tr>
+<tr><td>E — повышение прав (elevation of privilege)</td><td>Можно ли стать главнее?</td><td>Клиент подтвердил вывод за сотрудника</td><td>Проверка роли на сервере</td></tr></table>
+<p>Бизнес-логику STRIDE подсказывает слабо. Добавьте седьмой вопрос: «как честными шагами получить то, чего мы не хотели отдать?»</p>
+<h3>Встреча на час</h3>
+<table class="stack"><tr><th>Время</th><th>Что делаем</th><th>Что получаем</th></tr><tr><td>10 минут</td><td>Аналитик показывает схему, команда поправляет</td><td>Схема, с которой все согласны</td></tr><tr><td>30 минут</td><td>По стрелкам через границу, по буквам, без споров о решении</td><td>10–20 угроз одной строкой</td></tr><tr><td>15 минут</td><td>Оцениваем: насколько вероятно, насколько больно</td><td>Три-пять главных</td></tr><tr><td>5 минут</td><td>Назначаем владельца каждой</td><td>Задачи и требования</td></tr></table>
+<p>Зовите аналитика, разработчика, тестировщика и кого-то из безопасности. Без последнего тоже можно начать: лучше неполный список, чем никакого.</p>
+<h3>Угроза превращается в требование</h3>
+<div class="fig"><div class="cap">Что делать с каждой найденной угрозой</div><pre class="mermaid">
+flowchart TD
+  U["Угроза: вывод<br/>на чужие реквизиты"] --> Q{"Что с ней<br/>делаем?"}
+  Q -- "Уменьшить" --> T["Требование и тест:<br/>пауза для новых реквизитов"] --> F(["Ответ записан"])
+  Q -- "Убрать" --> R["Отказаться от функции:<br/>только проверенные реквизиты"] --> F
+  Q -- "Передать" --> I["Договор или страховка:<br/>часть потерь несёт другой"] --> F
+  Q -- "Принять" --> O["Решение владельца риска<br/>с датой пересмотра"] --> F
+  class U bad
+  class Q q
+  class T,R,I,O act
+  class F fin
+</pre><p class="how">Как читать: четыре ветки — четыре честных ответа. Пятый, «забыть», на схеме не показан: он выглядит как «принять», но без имени и даты.</p></div>
+<div class="note"><b>Когда проводить</b>Для новой функции с деньгами, личными данными или новым партнёром. Для правки текста на экране не нужно.</div>
+<div class="quiz" data-q="threat"></div></section>
+
+<section class="mod wide" id="triage" data-title="Что чинить первым" data-group="Часть 4. Управление" data-desc="CVE, CVSS, EPSS, KEV и расстановка приоритетов">
+<style>.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}.pz label{display:block;font-size:15px;margin:10px 0}.pz input[type=range]{width:100%;height:32px;accent-color:var(--acc)}.pz input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin-right:8px;accent-color:var(--acc)}#pV{font:800 34px/1.1 var(--hd)}#pW li{margin:5px 0}</style>
+<h2>Что чинить первым</h2>
+<p class="lead">Сканер прислал 1400 строк, из них 200 «критических». Исправить всё сразу нельзя. Задача — выбрать десяток, который действительно опасен именно вам.</p>
+<h3>Кто есть кто в отчёте</h3>
+<table class="stack"><tr><th>Сокращение</th><th>На какой вопрос отвечает</th><th>Чего не говорит</th></tr>
+<tr><td>CVE</td><td>О какой именно уязвимости речь: уникальный номер, например CVE-2017-5638</td><td>Опасна ли она вам</td></tr>
+<tr><td>CWE</td><td>Какой это вид ошибки: например, CWE-89 — SQL-инъекция</td><td>Есть ли она в вашей системе</td></tr>
+<tr><td>CVSS</td><td>Насколько тяжело, если случится: от 0 до 10</td><td>Насколько вероятно</td></tr>
+<tr><td>EPSS</td><td>Какова вероятность попыток использования в ближайшие 30 дней: от 0 до 1</td><td>Насколько больно именно вам</td></tr>
+<tr><td>KEV</td><td>Уже замечена в реальных атаках: каталог американского агентства CISA</td><td>Что остальные безопасны</td></tr>
+<tr><td>БДУ</td><td>Российский банк данных угроз ФСТЭК, со своими номерами BDU</td><td>Ваш контекст</td></tr></table>
+<p>Номер CVE получают уязвимости в распространяемых продуктах и библиотеках. Дыра в вашей собственной логике номера не получит, и сканер её не покажет. Такие находки приходят из пентеста, ревью и обращений.</p>
+<h3>CVSS: тяжесть, а не риск</h3>
+<table class="stack"><tr><th>Оценка</th><th>Уровень</th></tr><tr><td>0,1–3,9</td><td>Низкий</td></tr><tr><td>4,0–6,9</td><td>Средний</td></tr><tr><td>7,0–8,9</td><td>Высокий</td></tr><tr><td>9,0–10,0</td><td>Критический</td></tr></table>
+<p>Обычно публикуют базовую оценку (Base): она одинакова для всех на свете. Версия 4.0 предлагает дополнить её угрозой (Threat: используют ли уже) и средой (Environmental: где это стоит у вас). Дополняет её пользователь, то есть вы. В старых записях по-прежнему встречается версия 3.1; оценки разных версий не сравнивайте напрямую.</p>
+<div class="ana"><b>Аналогия</b>CVSS — насколько тяжела болезнь. EPSS — идёт ли эпидемия. Ваш контекст — заболел ли тот, без кого всё встанет.<small>Где аналогия хромает: болезнь не выбирает жертву, а нападающий выбирает. Низкий прогноз EPSS не защищает от того, кому нужны именно вы.</small></div>
+<h3>Порядок решения</h3>
+<div class="fig"><div class="cap">Как разобрать одну находку</div><pre class="mermaid">
+flowchart TD
+  S["Находка"] --> Q0{"Это у нас есть<br/>и используется?"}
+  Q0 -- "Нет" --> N(["Закрыть с причиной"])
+  Q0 -- "Да" --> Q1{"Уже используют<br/>в атаках?"}
+  Q1 -- "Да" --> Q2{"Доступно<br/>снаружи?"}
+  Q2 -- "Да" --> A["Срочно: чинить<br/>или отключить сегодня"]
+  Q2 -- "Нет" --> B["Вне очереди:<br/>ближайшие дни"]
+  Q1 -- "Нет" --> Q3{"Затронуты деньги,<br/>доступ, личные данные?"}
+  Q3 -- "Да" --> C["В ближайший выпуск"]
+  Q3 -- "Нет" --> D["В плановое<br/>обновление"]
+  class S step
+  class Q0,Q1,Q2,Q3 q
+  class A,B,C,D act
+  class N fin
+</pre><p class="how">Как читать: оценка CVSS сюда не вошла намеренно. Она помогает выбрать порядок внутри одной ветки, но не заменяет вопросов «есть ли это у нас» и «уже ли используют».</p></div>
+<h3>Попробуйте сами</h3>
+<p>Учебная прикидка: как меняется срочность. Сроки в ней условные, у вашей компании они должны быть записаны в своём регламенте.</p>
+<div class="fig widget"><div class="cap">Одна находка, разный контекст</div><div class="pz"><div>
+<label>Тяжесть CVSS: <b id="pcv"></b><input type="range" id="pc" min="0" max="10" step="0.1" value="9.8"></label>
+<label>Вероятность EPSS: <b id="pev"></b><input type="range" id="pe" min="0" max="100" step="1" value="2"></label>
+<label><input type="checkbox" id="pk">Уже есть в каталоге KEV</label><label><input type="checkbox" id="pi">Доступно из интернета</label><label><input type="checkbox" id="pd">Рядом деньги, доступ или личные данные</label></div>
+<div aria-live="polite"><p style="margin:0;color:var(--mut)">Очередь</p><p id="pV" style="margin:0 0 6px"></p><ul id="pW" style="padding-left:20px;margin:0"></ul></div></div>
+<p class="how">Начните с 9,8 без галочек, затем поставьте 6,5 и включите все три. Более «лёгкая» находка окажется срочнее.</p></div>
+<script>{const $=i=>document.getElementById(i),d=()=>{const c=+$('pc').value,e=+$('pe').value/100,k=$('pk').checked,i=$('pi').checked,v=$('pd').checked,w=[];$('pcv').textContent=c.toFixed(1).replace('.',',');$('pev').textContent=Math.round(e*100)+'%';let t;
+if(c===0){t='Не уязвимость';w.push('Тяжесть 0: чинить нечего, проверьте данные.')}else{let s=0;if(k){s+=3;w.push('Уже используют в реальных атаках — самый сильный довод.')}else if(e>=.1){s+=2;w.push('Вероятность попыток заметная для EPSS.')}else w.push('Признаков использования пока мало.');if(i){s+=2;w.push('Добраться можно из интернета.')}else w.push('Снаружи не видно: нападающему нужен ещё один шаг.');if(v){s+=1;w.push('Последствия коснутся клиентов.')}if(c>=9)s+=2;else if(c>=7)s+=1;w.push('Тяжесть '+(c>=9?'критическая':c>=7?'высокая':c>=4?'средняя':'низкая')+'.');t=k&&i?'Сегодня':s>=5?'Ближайшие дни':s>=3?'Ближайший выпуск':'Плановое обновление'}
+$('pV').textContent=t;$('pW').innerHTML=w.map(x=>'<li>'+x+'</li>').join('')};['pc','pe','pk','pi','pd'].forEach(x=>$(x).oninput=d);d()}</script>
+<div class="warn"><b>Свежее изменение: пустая оценка — не ноль</b>С 15 апреля 2026 года американская база NVD разбирает подробно не все записи, а прежде всего те, что есть в KEV, касаются программ американских ведомств или критически важного ПО. У остальных может не быть привычных сведений о продуктах и отдельной оценки NVD. Отчёт, который опирается только на неё, покажет пробел. Спросите у безопасности, откуда берутся оценки.</div>
+<div class="deep"><b>Глубже: EPSS меняется</b>С 15 июня 2026 года работает пятая версия модели. Оценки той же уязвимости могли скачком измениться в этот день, хотя мир не изменился. Поэтому сравнивать графики до и после этой даты нельзя, а пороги в регламенте стоит пересмотреть.</div>
+<h3>Починить — не всегда «обновить»</h3>
+<ul><li><b>Исправить</b>: обновление или новый код. Причина ушла.</li><li><b>Прикрыть</b>: отключить функцию, закрыть адрес, добавить правило на входе. Дыра осталась, путь к ней закрыт. Нужен срок настоящего исправления.</li><li><b>Принять</b>: решение владельца риска, с датой. Об этом следующий модуль.</li></ul>
+<div class="quiz" data-q="triage"></div></section>
+
+<section class="mod wide" id="leads" data-title="Решения руководителя" data-group="Часть 4. Управление" data-desc="Чтение отчёта, разговор с безопасностью, принятие риска, показатели">
+<h2>Решения руководителя</h2>
+<p class="lead">Руководителю не нужно уметь искать дыры. Нужно за десять минут понять отчёт, задать верные вопросы и принять решение, под которым не стыдно подписаться.</p>
+<h3>Как читать находку</h3>
+<pre>№ 7. Доступ к чужим отчётам                       Высокий
+Где:           GET /api/reports/{id}
+Что сделали:   вошли клиентом А, запросили отчёт клиента Б, получили файл
+Последствия:   видны имя, счёт и операции любого клиента
+Рекомендация:  проверять владельца на сервере
+Статус:        подтверждено на тестовом стенде</pre>
+<table class="stack"><tr><th>Строка</th><th>Ваш вопрос</th></tr><tr><td>Где</td><td>Это единственное место? Где ещё тот же приём?</td></tr><tr><td>Что сделали</td><td>Какие права нужны: никаких, клиент, сотрудник?</td></tr><tr><td>Последствия</td><td>Сколько клиентов и какие данные? Уже пользовались? Есть ли журнал, чтобы это узнать?</td></tr><tr><td>Рекомендация</td><td>Что можно сделать сегодня, а что — правильно?</td></tr><tr><td>Статус</td><td>Кто и когда проверит повторно?</td></tr></table>
+<div class="ana"><b>Аналогия</b>Отчёт о пентесте — как заключение врача после обследования: важен не список анализов, а что лечить сейчас и что наблюдать.<small>Где аналогия хромает: врач смотрел всё тело. Пентест ограничен сроком и списком систем, и «не нашли» значит «не нашли за эти две недели в этих границах».</small></div>
+<h3>Одна находка — один класс</h3>
+<p>Команда закрыла доступ к отчётам. Через месяц ту же дыру нашли в выписках. Так бывает, когда чинят место, а не причину. После каждой находки уровня «высокий» задавайте три вопроса: где ещё так же, почему не заметили раньше, что изменим в требованиях и ревью.</p>
+<h3>Критическая находка: первый день</h3>
+<div class="fig"><div class="cap">Кто что делает в первый день</div><pre class="mermaid">
+flowchart TD
+  S["Сообщили о критической дыре"] --> A["Назначить одного<br/>ответственного"] --> Q{"Есть следы,<br/>что ей пользовались?"}
+  Q -- "Да или неясно" --> I["Инцидент: безопасность ведёт,<br/>журналы сохранить"] --> N["Юристы: сроки<br/>уведомлений"]
+  Q -- "Нет" --> P["Прикрыть путь<br/>сегодня"]
+  N --> P --> F["Исправить и искать<br/>такое же рядом"] --> R(["Повторная проверка<br/>и разбор причин"])
+  class S bad
+  class A,I,N,P,F act
+  class Q q
+  class R fin
+</pre><p class="how">Как читать: сначала имя ответственного, затем вопрос о следах. «Неясно» считаем как «да» и ведём как инцидент: сроки уведомления могут уже идти. Подробнее о них — модуль «Нормы и стандарты».</p></div>
+<h3>Принять риск — это тоже решение</h3>
+<p>Иногда чинить дороже, чем жить с дырой. Это нормально, если решение записано:</p>
+<ul><li>что именно может случиться и во что обойдётся;</li><li>почему не чиним и чем прикрыли;</li><li>кто принял: человек, который отвечает за последствия, а не тот, кому лень чинить;</li><li>до какой даты: через срок решение пересматривают.</li></ul>
+<div class="warn"><b>Что нельзя принять самому</b>Риск для личных данных клиентов, требований закона или другой команды не принадлежит руководителю группы. Поднимайте его выше, даже если решение кажется очевидным.</div>
+<h3>Показатели, которые не обманывают</h3>
+<table class="stack"><tr><th>Слабый показатель</th><th>Почему обманывает</th><th>Лучше</th></tr>
+<tr><td>Сколько уязвимостей закрыто</td><td>Закроют тысячу лёгких</td><td>Доля срочных, закрытых в срок</td></tr>
+<tr><td>Сколько найдено</td><td>Команда перестанет искать</td><td>Доля найденного до выпуска</td></tr>
+<tr><td>Среднее время исправления</td><td>Одна забытая на год прячется в среднем</td><td>Возраст самой старой открытой срочной</td></tr>
+<tr><td>Курс прошли 100 %</td><td>Прохождение не меняет требований</td><td>Доля новых функций с моделью угроз</td></tr></table>
+<h3>Что сделать в своей группе за месяц</h3>
+<ol class="steps"><li><div><b>Неделя 1.</b> Добавить десять вопросов ревью в шаблон требований.</div></li><li><div><b>Неделя 2.</b> Провести одну встречу по угрозам на настоящей функции.</div></li><li><div><b>Неделя 3.</b> Выбрать последнюю находку и поискать такую же рядом.</div></li><li><div><b>Неделя 4.</b> Договориться с безопасностью: кому писать, какие сроки, кто принимает риск.</div></li></ol>
+<div class="note"><b>Тон важнее процесса</b>Если за найденную дыру ругают, о следующей узнают из новостей. Благодарите того, кто принёс плохую новость рано.</div>
+<div class="quiz" data-q="leads"></div></section>
+
+<section class="mod wide" id="norms" data-title="Нормы и стандарты" data-group="Часть 4. Управление" data-desc="Международные ориентиры и российские требования на декабрь 2026">
+<h2>Нормы и стандарты</h2>
+<p class="lead">Норма отвечает не на вопрос «безопасно ли», а на вопрос «что мы обязаны делать и показать». Можно выполнить всё и быть уязвимым, а можно быть защищённым и получить штраф.</p>
+<div class="warn"><b>Это карта, а не юридическое заключение</b>Сведения собраны в декабре 2026 года, частично по обзорам, а не по текстам документов. Что применимо к вашей компании, решают юристы и безопасность. Компания вне России живёт по нормам своей страны, но может попасть и под чужие, если работает с её клиентами.</div>
+<h3>Обязательно или полезно</h3>
+<div class="cards"><div class="card"><h4>Закон и требования регулятора</h4><p>Обязательны, за нарушение — штраф. Пример: 152-ФЗ о персональных данных.</p></div><div class="card"><h4>Договорное требование</h4><p>Обязательно, потому что вы подписали. Пример: PCI DSS для тех, кто принимает карты.</p></div><div class="card"><h4>Стандарт и методика</h4><p>Полезны добровольно, пока на них не сослался закон или договор. Пример: OWASP ASVS.</p></div></div>
+<div class="ana"><b>Аналогия</b>Правила дорожного движения обязательны, советы инструктора полезны, условия каско вы приняли сами. Водить безопасно — больше, чем всё это вместе.<small>Где аналогия хромает: правила движения одни на всех. Здесь набор зависит от вида лицензии, размера и страны.</small></div>
+<h3>Международные ориентиры</h3>
+<table class="stack"><tr><th>Документ</th><th>Что это</th><th>Когда открыть аналитику</th></tr>
+<tr><td>OWASP Top 10 и API Security Top 10</td><td>Списки главных рисков</td><td>Обучение, общий язык с безопасностью</td></tr>
+<tr><td>OWASP ASVS</td><td>Каталог проверяемых требований</td><td>Пишете раздел безопасности в BRD</td></tr>
+<tr><td>CVE, CWE, CVSS, EPSS</td><td>Имена, виды и оценки уязвимостей</td><td>Читаете отчёт сканера</td></tr>
+<tr><td>ISO/IEC 27001</td><td>Как устроить управление безопасностью в организации</td><td>Спрашивают про сертификат или аудит</td></tr>
+<tr><td>PCI DSS</td><td>Защита данных платёжных карт</td><td>В системе появляются номера карт</td></tr></table>
+<h3>Россия: финансовый рынок</h3>
+<table class="stack"><tr><th>Документ</th><th>О чём</th><th>Что важно для уязвимостей</th></tr>
+<tr><td>Положение Банка России 757-П</td><td>Защита информации в некредитных финансовых организациях, в том числе у брокеров</td><td>Уровень зависит от вида и размера организации. Для усиленного и стандартного: ежегодные пентест и анализ уязвимостей, устранение найденного, проверка прикладного ПО</td></tr>
+<tr><td>Указание 7219-У от 28.10.2025</td><td>Меняет 757-П</td><td>Основные изменения вступают в силу 1 января 2027 года: проверьте свой уровень заранее. Банк России публиковал и проект следующих поправок</td></tr>
+<tr><td>ГОСТ Р 57580.1-2017</td><td>Состав мер защиты по трём уровням</td><td>На него ссылается 757-П. Уровень организация определяет ежегодно</td></tr>
+<tr><td>Методические рекомендации 2-МР от 22.01.2025</td><td>Как проводить пентест и анализ уязвимостей на финансовом рынке</td><td>Полезны, когда готовите задание подрядчику</td></tr></table>
+<h3>Россия: персональные данные</h3>
+<div class="fig"><div class="cap">Сроки после обнаружения утечки персональных данных</div><pre class="mermaid">
+flowchart LR
+  A["Обнаружили<br/>утечку"] --> B["До 24 часов:<br/>уведомить Роскомнадзор"] --> C["До 72 часов:<br/>сообщить итоги<br/>расследования"]
+  class A bad
+  class B,C act
+</pre><p class="how">Как читать: оба срока считают от обнаружения, а не один от другого. Поэтому вопрос «когда мы узнали» важен, и время первого сообщения записывают сразу.</p></div>
+<table class="stack"><tr><th>Нарушение (юридические лица, с 30 мая 2025)</th><th>Штраф</th></tr>
+<tr><td>Не сообщили об утечке вовремя</td><td>1–3 млн ₽</td></tr><tr><td>Утечка данных от 1 до 10 тысяч человек</td><td>3–5 млн ₽</td></tr><tr><td>От 10 до 100 тысяч человек</td><td>5–10 млн ₽</td></tr><tr><td>Больше 100 тысяч человек</td><td>10–15 млн ₽</td></tr><tr><td>Повторная утечка</td><td>1–3 % годовой выручки, но не меньше 20 млн ₽</td></tr></table>
+<p>Для отдельных видов данных, например биометрии, суммы другие.</p>
+<h3>Россия: ФСТЭК</h3>
+<ul><li><b>БДУ ФСТЭК</b> — банк данных угроз с описаниями уязвимостей. Уязвимости российских продуктов стоит искать прежде всего там.</li>
+<li><b>Методика оценки критичности от 30 июня 2025 года</b> учитывает четыре показателя: опасность уязвимости, влияние на работу системы, возможность использования и последствия. Критические предлагается устранять за срок до 24 часов.</li></ul>
+<div class="note"><b>На кого распространяется методика ФСТЭК</b>Она написана для государственных систем и значимых объектов критической инфраструктуры. Частному брокеру она обязательна не сама по себе, а если у него есть такие объекты. Как образец подхода «тяжесть плюс контекст» полезна всем.</div>
+<h3>Как норма попадает в требования</h3>
+<ol class="steps"><li><div>Юристы и безопасность называют применимые документы.</div></li><li><div>Аналитик переводит пункт в проверяемое требование и ставит ссылку на источник.</div></li><li><div>Тест показывает, что требование выполнено, а журнал — что оно работает каждый день.</div></li><li><div>При изменении нормы по ссылке находят всё, что нужно пересмотреть.</div></li></ol>
+<p style="font-size:14px;color:var(--mut)">Источники: garant.ru (7219-У), rtmtech.ru и itglobal.com (обзоры 757-П), sbsecurity.ru (2-МР), ppt.ru (штрафы), its.1c.ru и habr.com (сроки, методика ФСТЭК). Проверено 22.12.2026.</p>
+<div class="quiz" data-q="norms"></div></section>
+
+<section class="mod wide" id="cases" data-title="Реальные инциденты" data-group="Часть 4. Управление" data-desc="Пять публичных случаев: что случилось и какая фраза могла помочь">
+<h2>Реальные инциденты</h2>
+<p class="lead">Ни в одном из этих случаев не понадобилась гениальность. Каждый раз кто-то не спросил вовремя, и почти каждый раз компания могла узнать раньше.</p>
+<p><span class="lv l2">аккуратно</span>нашёл исследователь, обошлось <span class="lv l3">серьёзно</span>пострадали данные клиентов</p>
+<div class="filt"><button type="button" class="on" data-f="all">Все</button><button type="button" data-f="logic">Логика</button><button type="button" data-f="acc">Доступ</button><button type="button" data-f="proc">Процесс исправления</button></div>
+<details data-k="logic" open><summary><span class="lv l2">аккуратно</span>Coinbase, 2022: продать биткоины, которых нет</summary>
+<h4>Как выглядело</h4><p>Исследователь под именем Tree of Alpha отправил заявку на продажу 0,0243 BTC, указав счёт, где лежало 0,0243 ETH. Заявка исполнилась на настоящей бирже.</p>
+<h4>Почему случилось</h4><p>Сервер проверял, хватает ли на счёте количества, но не проверял, что это та самая валюта. Проверка была, просто неполная.</p>
+<h4>Чем кончилось</h4><p>Торги в новом разделе перевели в режим «только отмена», исправление вышло в тот же день. Награда — 250 тысяч долларов, крупнейшая для компании на тот момент.</p>
+<h4>Какая фраза помогла бы</h4><p>«Валюта счёта списания совпадает с продаваемым активом. Проверка: заявка со счёта в другой валюте отклоняется».</p><small>Источники: разбор Coinbase от 19.02.2022; The Block; SecurityWeek.</small></details>
+<details data-k="acc"><summary><span class="lv l3">серьёзно</span>First American, 2019: соседний документ по номеру</summary>
+<h4>Как выглядело</h4><p>Ссылка на документ о сделке содержала порядковый номер. Меняешь цифру — открывается чужой документ, без входа. Доступны были более 800 миллионов изображений с 2003 года, в том числе номера социального страхования.</p>
+<h4>Почему случилось</h4><p>Доступ по ссылке не проверял, кто смотрит. Но есть и вторая причина: собственная безопасность нашла это в январе, за несколько месяцев до публикации. Из-за ошибки при вводе находку записали с низким уровнем вместо среднего, и её не исправили в срок 45 дней. Руководители узнали о ней только после журналиста.</p>
+<h4>Чем кончилось</h4><p>Комиссия по ценным бумагам США назначила 487 616 долларов — за то, как компания раскрывала сведения об уязвимости.</p>
+<h4>Какая фраза помогла бы</h4><p>В требованиях: «документ доступен участникам сделки после входа». В процессе: «уровень находки подтверждает второй человек, просроченные видит руководитель».</p><small>Источники: SEC, пресс-релиз 2021-102; KrebsOnSecurity, 18.06.2021; Carrier Management, 22.06.2021.</small></details>
+<details data-k="acc"><summary><span class="lv l3">серьёзно</span>Optus, 2022: забытый адрес</summary>
+<h4>Как выглядело</h4><p>Через открытый в интернет API утекли данные около 9,5 миллиона нынешних и бывших клиентов австралийского оператора.</p>
+<h4>Почему случилось</h4><p>По версии регулятора ACMA, в 2018 году ошибка в коде сломала проверку доступа. В 2021 году её нашли и исправили на главном сайте, но не на втором адресе, который давно не использовался и оставался открытым.</p>
+<h4>Чем кончилось</h4><p>Регуляторы подали иски. В них сказано, что атака не была изощрённой. Итог судов в этом курсе не отражён.</p>
+<h4>Какая фраза помогла бы</h4><p>«У каждого адреса API есть владелец и дата отключения. Исправление одной ошибки включает поиск такой же в других местах».</p><small>Источники: iTnews, 20.06.2024; TechRepublic; BankInfoSecurity.</small></details>
+<details data-k="proc"><summary><span class="lv l3">серьёзно</span>Equifax, 2017: письмо, которое не сработало</summary>
+<h4>Как выглядело</h4><p>7 марта 2017 года вышло исправление для библиотеки Apache Struts (CVE-2017-5638). 9 марта безопасность разослала письмо более чем 400 сотрудникам. Система с порталом жалоб осталась без обновления, и через неё из 51 базы за 76 дней вынесли данные около 148 миллионов человек.</p>
+<h4>Почему случилось</h4><p>По правилам компании критические исправления ставили за 48 часов. Но письмо «всем» не было поручением никому, а проверка сканером уязвимую систему не нашла.</p>
+<h4>Какая фраза помогла бы</h4><p>«У каждой системы есть владелец и список библиотек. Срочное обновление — задача с именем и сроком, закрывает её проверка, а не ответ на письмо».</p><small>Источники: доклад комитета Палаты представителей США, 2018; доклад сенатского подкомитета, 2019; GAO, 2018; Apache Software Foundation.</small></details>
+<details data-k="acc"><summary><span class="lv l3">серьёзно</span>Capital One, 2019: сервер сходил куда не надо</summary>
+<h4>Как выглядело</h4><p>Через SSRF бывшая сотрудница облачного провайдера получила данные около 106 миллионов человек в США и Канаде, в основном из заявок на кредитные карты.</p>
+<h4>Почему случилось</h4><p>Сервер удалось заставить отправить запрос от своего имени. Регулятор указал и на причину выше: до переезда в облако банк не выстроил оценку рисков.</p>
+<h4>Чем кончилось</h4><p>Штраф 80 миллионов долларов от банковского регулятора OCC в 2020 году.</p>
+<h4>Какая фраза помогла бы</h4><p>«Сервер обращается только к адресам из списка. Каждая служебная учётная запись видит только свои данные». И модель угроз до переезда, а не после.</p><small>Источники: OCC, 2020-101; CIO Dive, 07.08.2020.</small></details>
+<h3>Что повторяется</h3>
+<table class="stack"><tr><th>Повтор</th><th>Где видно</th><th>Что сделать у себя</th></tr>
+<tr><td>Проверка неполная, а не отсутствует</td><td>Coinbase</td><td>Писать отрицательные примеры для каждой проверки</td></tr>
+<tr><td>Знали раньше, чем случилось</td><td>First American, Optus, Equifax</td><td>Следить за возрастом открытых находок</td></tr>
+<tr><td>Починили в одном месте</td><td>Optus</td><td>Искать такое же рядом</td></tr>
+<tr><td>Нет владельца</td><td>Equifax, Optus</td><td>Имя у каждой системы и каждого адреса</td></tr></table>
+<div class="quiz" data-q="cases"></div></section>
+
+<section class="mod" id="exam" data-title="Итоговый тест" data-group="Итог" data-desc="Ситуационные вопросы по всему курсу с разбором по темам" data-min="20-30" data-noterms>
+<h2>Итоговый тест</h2>
+<p class="lead">Ситуации из работы: «что вы сделаете, если…». В конце — результат по темам и модули, которые стоит перечитать.</p>
+<div class="quiz" data-q="exam"></div>
+</section>
+
+<section class="mod wide" id="glossary" data-title="Шпаргалка и глоссарий" data-group="Справочник" data-desc="Главное на одной странице и словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Пишу требование</h4><p>Кто · что · при каком условии · что получит нарушитель · что в журнале · как проверим.</p></div>
+<div class="card"><h4>Смотрю на поле</h4><p>Ноль, минус, максимум, лишнее поле. Цену, комиссию и роль сервер берёт сам.</p></div>
+<div class="card"><h4>Смотрю на операцию</h4><p>Повтор, два сразу, пропущенный шаг, молчащий сосед.</p></div>
+<div class="card"><h4>Смотрю на доступ</h4><p>Чей объект, какая роль, какие поля. Скрытая кнопка не защита.</p></div>
+<div class="card"><h4>Смотрю на текст и ссылки</h4><p>Кто ещё увидит этот текст? Пойдёт ли сервер по этой ссылке?</p></div>
+<div class="card"><h4>Ищу угрозы</h4><p>Подмена, подделка, отрицание, раскрытие, отказ, повышение прав. И честный обход правил.</p></div>
+<div class="card"><h4>Разбираю находку</h4><p>Есть ли у нас, используют ли уже, видно ли снаружи, что рядом. Потом тяжесть.</p></div>
+<div class="card"><h4>Закрываю находку</h4><p>Прикрыть сегодня, исправить причину, найти такое же рядом, проверить повторно.</p></div></div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>
+
+</main></div>
+<footer>Автор курса: <b>Игорь Козик</b>, руководитель управления бизнес и системного анализа, к.ф.-м.н. Подготовлено совместно с Claude. «Тихая гавань» — вымышленный брокер, совпадения случайны. Декабрь 2026</footer>
+<script type="application/json" id="quiz-data">{"why": [{"q": "Отчёт открывается по номеру счёта, чей он — не проверяется. Где родилась дыра?", "a": ["В требованиях: не сказано, кому можно", "В коде: разработчик нарушил задание", "В тестах: проверили обычный путь", "В сети: ссылку перехватил посторонний"], "e": "Код сделан ровно по требованию. Тест мог бы помочь, но условия «только владелец» в задании не было."}, {"q": "Чем угроза отличается от уязвимости?", "a": ["Угроза — кто и что сделает, уязвимость — слабое место", "Угроза — слабое место, уязвимость — ущерб от него", "Угроза бывает снаружи, уязвимость — только внутри", "Угроза уже случилась, а уязвимость лишь возможна"], "e": "Уязвимость — свойство системы, угроза — чьё-то возможное действие. То, что уже происходит, называют атакой."}, {"q": "Клиент купил бумаги по цене, которую сам вписал. Что нарушено?", "a": ["Целостность: данные изменены не по правилам", "Доступность: система перестала отвечать", "Конфиденциальность: раскрыты чужие данные счёта", "Ничего: запрос был правильно оформлен"], "e": "Правильная форма запроса не делает данные честными."}, {"q": "Почему сканер не заметит продажу бумаг, которых у клиента нет?", "a": ["Он не знает правил вашего бизнеса", "Он проверяет только мобильные версии", "Он работает лишь с открытым кодом", "Он ищет ошибки только в базе данных"], "e": "Для сканера это обычный успешный запрос. Правило знает аналитик."}, {"q": "Вы заподозрили, что видны чужие счета. Что сделать первым?", "a": ["Передать безопасности, не открывая чужое", "Открыть пару чужих счетов для уверенности", "Написать об этом в общий чат компании", "Подождать планового теста на проникновение"], "e": "Открытый «для проверки» чужой счёт — уже нарушение. А ждать нельзя: дыра работает сейчас."}], "attack": [{"q": "Поле «скидка» скрыто на экране. Может ли клиент передать своё значение?", "a": ["Да: запрос можно отправить и без экрана", "Нет: скрытое поле сервер не получает", "Нет: приложение подписывает все запросы", "Да, но только если он сотрудник компании"], "e": "Сервер видит текст запроса, а не экран."}, {"q": "Анна вошла и открыла счёт Бориса. Какой вопрос не задал сервер?", "a": ["Можно ли ей это: авторизация", "Кто она такая: аутентификация", "Осмысленна ли просьба: валидация", "Хватает ли ей денег: бизнес-правило"], "e": "Кто она, сервер знает. Он не спросил, её ли это счёт."}, {"q": "Партнёр присылает курсы валют. С какой стороны границы доверия он стоит?", "a": ["Снаружи: его данные проверяем", "Внутри: с ним подписан договор", "Внутри: он работает по https", "Снаружи, но проверка излишняя"], "e": "Договор не мешает партнёру ошибиться или быть взломанным."}, {"q": "Зачем на чужой счёт отвечать «не найдено», а не «нельзя»?", "a": ["Чтобы не подтверждать, что счёт есть", "Чтобы клиент быстрее получил ответ сервера", "Чтобы не писать попытку в журнал", "Чтобы сервер не проверял владельца"], "e": "Отказ «нельзя» сообщает, что номер настоящий. В журнал попытку пишут в обоих случаях."}, {"q": "Что нападающий сделает с одной удачной подменой номера?", "a": ["Повторит программой тысячи раз", "Сообщит о ней и остановится", "Сменит пароль своей записи", "Перейдёт к взлому базы данных"], "e": "Поэтому разовая ошибка доступа часто становится массовой утечкой."}], "access": [{"q": "Клиент дописал в свой профиль «qualified: true», и это сработало. Что это?", "a": ["Доступ к лишнему полю (BOPLA)", "Доступ к чужому объекту (BOLA)", "Доступ к чужой функции (BFLA)", "Подбор пароля к своей записи"], "e": "Объект свой и функция своя, а поле менять было нельзя."}, {"q": "Номер счёта заменили длинным случайным. Нужна ли проверка владельца?", "a": ["Да: номера утекают через ссылки и письма", "Нет: длинный случайный номер никто не угадает", "Нет: достаточно входа по паролю", "Да, но только для крупных счетов"], "e": "Случайный номер затрудняет перебор, но не решает, кому можно."}, {"q": "Какая запись закрывает дыру «клиент вызвал функцию администратора»?", "a": ["Таблица «роль — действие» для сервера", "Скрытый раздел меню для клиентов", "Длинный адрес служебной страницы", "Напоминание о правилах доступа для клиентов"], "e": "Скрытое меню и длинный адрес не мешают отправить запрос."}, {"q": "Экран показывает три поля, сервер прислал двадцать. Что не так?", "a": ["Лишние данные уже ушли на устройство", "Экран нужно расширить до двадцати", "Ответ будет приходить дольше обычного", "Ничего: клиент видит только три поля"], "e": "Остальные поля видны в самом ответе. Скорость — мелочь рядом с утечкой."}, {"q": "Форма входа пишет «такой телефон не найден». Чем это плохо?", "a": ["По ней узнают, кто клиент компании", "Клиент не поймёт, что ему делать", "Сообщение раскрывает пароль клиента", "Система тратит время на поиск номера"], "e": "Одинаковый ответ на любой номер не превращает форму в справочник."}, {"q": "Клиент уже вошёл. Нужно ли подтверждение для вывода на новую карту?", "a": ["Да: телефон или сессию могли украсть", "Нет: вход уже доказал личность", "Нет: это неудобно для клиентов", "Да, но только если клиент сам об этом просит"], "e": "Чем дороже действие, тем свежее должно быть подтверждение."}], "inject": [{"q": "Что общего у SQL-инъекции и XSS?", "a": ["Чужой текст принят за команду", "Пароль подобран перебором", "Сервер перегружен запросами", "Данные перехвачены по дороге"], "e": "Отличается место: в первом случае команду выполняет база, во втором — браузер."}, {"q": "Какая защита от SQL-инъекции основная?", "a": ["Команда и данные идут раздельно", "Запрет кавычек во всех полях", "Шифрование всей базы данных", "Скрытие поля поиска на экране клиента"], "e": "Запрет символов ломает честные данные и оставляет другие пути."}, {"q": "Где в «Тихой гавани» искать риск XSS?", "a": ["Где текст одного видит другой", "Где клиент вводит число бумаг", "Где сервер берёт цену с биржи", "Где хранится журнал отказов"], "e": "Комментарий, имя файла, назначение платежа — всё, что показывают кому-то ещё."}, {"q": "Клиент задаёт ссылку на аватар, сервер её загружает. Чего бояться?", "a": ["Сервер сходит по внутреннему адресу", "Аватар окажется слишком мелким или размытым", "Ссылку увидят другие клиенты", "Клиент загрузит чужой портрет"], "e": "Это SSRF: у сервера есть доступ туда, куда у клиента нет."}, {"q": "Как описать проверку файла со сканом паспорта?", "a": ["Типы, проверка содержимого, предел размера", "Расширение .jpg или .pdf в имени файла", "Предупреждение клиенту о вредных файлах на экране", "Любой файл, сотрудник разберётся сам"], "e": "Расширение меняется переименованием, поэтому проверяют содержимое."}], "logic": [{"q": "Почему сканер не найдёт покупку минус десяти акций?", "a": ["Запрос правильный, нарушен смысл", "Сканер не умеет слать числа", "Минус запрещён самим форматом", "Такое видно лишь в мобильной версии"], "e": "Формат JSON допускает отрицательные числа. Запретить их должно ваше требование."}, {"q": "Связь моргнула, вывод отправлен дважды. Что спасёт от второго списания?", "a": ["Номер операции, который помнит сервер", "Кнопка, которая гаснет сразу после нажатия", "Проверка, что денег хватает на вывод", "Просьба к клиенту подождать минуту"], "e": "Кнопка не поможет: повтор отправляет само приложение. Денег может хватить и на два вывода."}, {"q": "Два разных вывода пришли одновременно, остатка хватает на один. Что нужно?", "a": ["Неделимые проверка и списание", "Разные номера у двух операций", "Более быстрый сервер вывода", "Запрет выводов в выходные дни"], "e": "Номера у операций и так разные. Дело в том, что обе успели прочитать старый остаток."}, {"q": "Лимит «100 000 ₽ за операцию». Как его обойдут?", "a": ["Десятью операциями подряд", "Отрицательной суммой вывода", "Подменой валюты на экране", "Входом с другого устройства"], "e": "Поэтому лимит пишут ещё и на период, и по клиенту."}, {"q": "Кто должен назначать цену в рыночной заявке?", "a": ["Сервер по данным биржи", "Приложение клиента", "Клиент в поле заявки", "Партнёр в уведомлении"], "e": "Рыночная цена не выбирается клиентом. Для лимитной заявки клиент задаёт предел, но это другое поле и другое правило."}, {"q": "Что рисовать на схеме состояний заявки, кроме разрешённых переходов?", "a": ["Запрещённые и одновременные", "Цвета кнопок для состояний", "Имена авторов каждого перехода", "Время разработки переходов"], "e": "Самые дорогие ошибки живут там, где два события пришли вместе."}], "api": [{"q": "Сервис лимитов не отвечает, клиент выводит деньги. Что записать?", "a": ["Не проводить, пока нет проверки", "Провести и проверить лимит утром", "Провести, если сумма небольшая", "Оставить выбор разработчику"], "e": "Для денег неудавшаяся проверка означает «нет». Иначе лимит отключается сбоем."}, {"q": "Все перешли на v2, а v1 работает. Чем это опасно?", "a": ["В старой версии нет новых проверок", "Клиенты запутаются в двух версиях", "Старая версия медленнее отвечает", "Документация займёт больше места"], "e": "Нападающий выберет ту дверь, которую забыли запереть."}, {"q": "Что клиент должен увидеть при внутренней ошибке?", "a": ["Номер ошибки и понятную фразу", "Полный текст ошибки из базы", "Имя сервера и версию программы", "Пустой экран без объяснений"], "e": "Подробности помогают нападающему, а разработчику они нужны в журнале."}, {"q": "Что такое OWASP Top 10?", "a": ["Список важных рисков, общий язык", "Закон о безопасности приложений", "Полный перечень всех уязвимостей", "Программа для поиска уязвимостей"], "e": "Это ориентир. «Проверились по Top 10» не значит «проверили всё»."}, {"q": "От партнёра пришёл нулевой курс. Что должна сделать система?", "a": ["Отклонить значение вне границ", "Принять: партнёр отвечает за него", "Округлить курс до одного рубля", "Продать бумаги, пока дёшево"], "e": "Чужие данные проверяют так же, как данные клиента."}], "reqs": [{"q": "Какая формулировка — проверяемое требование?", "a": ["qty — целое, 1–10 000, иначе ответ 400", "Количество бумаг проверяется системой", "Система устойчива к неверному вводу", "Поле количества защищено от ошибок"], "e": "По первой строке можно написать тест, по остальным — только поспорить."}, {"q": "Пустая клетка в таблице «роль — действие». Что это значит?", "a": ["Решение не принято, его примут за вас", "Действие запрещено, раз ничего не написано", "Действие этой роли разрешено", "Роль скоро будет удалена"], "e": "Запрет пишут словом «нет». Пустоту каждый прочтёт по-своему."}, {"q": "Чего не выразить схемой полей в OpenAPI?", "a": ["Что счёт принадлежит клиенту", "Что количество не меньше одного", "Что язык выбирают из списка", "Что лишние поля запрещены"], "e": "Схема описывает форму данных. Чьи они, знает только правило на сервере."}, {"q": "В контракте указан maximum: 10000. Защищены ли вы?", "a": ["Только если сервер это сверяет", "Да, контракт обязателен для всех", "Да, если контракт опубликован", "Нет, границы в контракте лишние"], "e": "Описание само по себе ничего не останавливает. Попросите тест с нарушением."}, {"q": "Что такое отрицательный сценарий?", "a": ["Что сделает нападающий и чем кончится", "Что клиент напишет в отзыве о плохой функции", "Что произойдёт при отмене проекта", "Что покажет экран без интернета"], "e": "Он пишется рядом с обычным сценарием и заканчивается новым требованием."}, {"q": "Нужно ли писать, что попадёт в журнал?", "a": ["Да: без него не узнать об атаке", "Нет: журнал позже настроит дежурный", "Нет: журнал замедляет систему", "Да, причём реквизиты целиком"], "e": "Журнал нужен, но сам не должен становиться утечкой: реквизиты частично скрывают."}], "threat": [{"q": "С чего начинается моделирование угроз?", "a": ["Со схемы: кто что куда передаёт", "Со списка купленных программ", "С оценки CVSS каждой угрозы", "С выбора ответственного за взлом"], "e": "Нельзя обсуждать, что пойдёт не так, пока нет общего ответа, что мы делаем."}, {"q": "Клиент говорит: «Я не выводил деньги». Какая это буква STRIDE?", "a": ["R — отрицание", "T — подделка", "D — отказ в обслуживании", "I — раскрытие"], "e": "Отвечает на эту угрозу журнал, который нельзя незаметно исправить."}, {"q": "На какие стрелки схемы смотреть первыми?", "a": ["Которые пересекают границу доверия", "Которые нарисованы самыми длинными", "Которые ведут в базу данных", "Которые добавлены последними"], "e": "Там данные приходят от того, кому нельзя верить на слово."}, {"q": "Угрозу решили принять. Что обязательно записать?", "a": ["Кто решил, почему и до какой даты", "Кто нашёл угрозу и в каком отделе", "Почему встреча заняла больше часа", "Какая программа нашла эту угрозу"], "e": "Без имени и даты «принять» превращается в «забыть»."}, {"q": "Для чего встреча по угрозам, скорее всего, не нужна?", "a": ["Правка текста на экране помощи", "Вывод на новые реквизиты", "Подключение нового партнёра по API", "Доступ по доверенности"], "e": "Остальные три случая затрагивают деньги, доступ или новую границу."}], "triage": [{"q": "CVSS 9,8, но библиотека у вас не используется. Что делать?", "a": ["Закрыть находку с причиной", "Чинить сегодня: оценка высокая", "Ждать, пока оценка снизится", "Остановить выпуск приложения"], "e": "Тяжесть одинакова для всех, а риск зависит от того, есть ли это у вас."}, {"q": "Что показывает EPSS?", "a": ["Вероятность попыток за 30 дней", "Тяжесть последствий для бизнеса", "Число уже взломанных компаний", "Время, нужное на исправление"], "e": "Последствия оценивает CVSS и ваш контекст."}, {"q": "Две находки: 6,5 в каталоге KEV и видна снаружи; 9,8 без признаков атак, внутри. Что первым?", "a": ["6,5: её уже используют и путь открыт", "9,8: тяжесть всегда важнее остального", "Обе вместе: разницы между ними нет", "Ни одну: внутри и 6,5 подождут"], "e": "Реальные атаки и открытый путь весят больше разницы в баллах."}, {"q": "В отчёте у свежей CVE пустая оценка NVD. Что это значит?", "a": ["Оценки там нет, нужен другой источник", "Уязвимость безопасна, её можно пропустить", "Уязвимость критическая по умолчанию", "Отчёт испорчен, его нужно удалить"], "e": "С апреля 2026 года NVD подробно разбирает не все записи."}, {"q": "Дыра в вашем расчёте комиссии. Будет ли у неё номер CVE?", "a": ["Нет: номера дают продуктам для всех", "Да: номер получает любая найденная ошибка", "Да, если её тяжесть выше семи", "Нет, пока не заплатит заказчик"], "e": "Поэтому такие находки не приходят из сканера: их ищут люди."}, {"q": "Адрес с дырой закрыли на входе. Можно ли закрыть находку?", "a": ["Нет: нужен срок настоящего исправления", "Да: нападающий туда больше не попадёт", "Да, если это сделали в тот же день", "Нет, адрес сначала надо открыть"], "e": "Прикрытие снижает риск, но причина осталась и правило могут снять."}], "leads": [{"q": "Пентест ничего не нашёл. Что это значит?", "a": ["Не нашли в этих границах и за этот срок", "Уязвимостей в системе больше нет", "Подрядчик выполнил работу плохо", "Следующая проверка в этом году не понадобится"], "e": "Проверьте, что входило в границы и что осталось за ними."}, {"q": "Закрыли дыру в отчётах. Какой вопрос следующий?", "a": ["Где ещё есть такая же ошибка?", "Кого наказать за эту ошибку?", "Когда забыть об этой истории?", "Как удалить её из журнала?"], "e": "Один и тот же приём обычно повторён в нескольких местах."}, {"q": "Кто может принять риск для личных данных клиентов?", "a": ["Тот, кто отвечает за последствия", "Разработчик, который будет это чинить", "Любой руководитель группы сам", "Подрядчик, проводивший пентест"], "e": "Риск компании принимают на том уровне, где отвечают за закон и клиентов."}, {"q": "Критическая дыра, следов атаки не видно, но и журнала нет. Как действовать?", "a": ["Как при инциденте: неясно — значит да", "Как обычно: следов ведь не видно", "Подождать жалоб от клиентов", "Завести журнал сейчас и забыть о прошлом"], "e": "Сроки уведомлений могут уже идти, поэтому безопасность и юристы нужны сразу."}, {"q": "Какой показатель труднее обмануть?", "a": ["Возраст самой старой срочной находки", "Количество закрытых уязвимостей", "Процент сотрудников с сертификатом", "Среднее время по всем находкам"], "e": "Среднее и количество легко улучшить мелочами. Возраст самой старой не спрятать."}], "norms": [{"q": "Обязателен ли OWASP ASVS?", "a": ["Нет, пока на него не сослались", "Да, для любого приложения в интернете", "Да, для всех банков мира", "Нет, и ссылаться нельзя"], "e": "Договор, внутренний регламент или тендер могут сделать его обязательным."}, {"q": "Сколько времени на первое уведомление Роскомнадзора об утечке?", "a": ["24 часа", "72 часа", "5 рабочих дней", "30 дней"], "e": "За 72 часа сообщают итоги внутреннего расследования."}, {"q": "Что 757-П требует от брокеров стандартного уровня каждый год?", "a": ["Пентест и анализ уязвимостей", "Замену всех серверов компании", "Получение номера CVE для сайта", "Публикацию отчёта для клиентов"], "e": "Требование относится к усиленному и стандартному уровням."}, {"q": "Когда вступают в силу основные изменения 757-П из указания 7219-У?", "a": ["1 января 2027 года", "28 октября 2025 года", "6 февраля 2026 года", "30 мая 2025 года"], "e": "Октябрь 2025 — дата документа, февраль 2026 — регистрация в Минюсте."}, {"q": "Обязательна ли методика ФСТЭК о критичности любому брокеру?", "a": ["Нет: зависит от вида его объектов", "Да: она написана именно для брокеров", "Да, если у него есть сайт", "Нет: она действует за рубежом"], "e": "Она про государственные системы и значимые объекты критической инфраструктуры."}], "cases": [{"q": "Чего не проверял сервер Coinbase?", "a": ["Что валюта счёта та же, что в заявке", "Что клиент действительно вошёл в свою запись", "Что количество больше нуля", "Что биржа сейчас открыта"], "e": "Количества хватало, но это был другой актив."}, {"q": "First American знала о дыре за месяцы. Почему не исправила в срок?", "a": ["Находку записали не с тем уровнем", "Исправление стоило слишком дорого", "Журналист просил ничего не менять", "Документы не считали важными"], "e": "Ошибка при вводе понизила уровень, и находка выпала из срочных."}, {"q": "Чему учит случай Optus?", "a": ["Искать такую же ошибку рядом", "Не использовать API для клиентов", "Менять номера клиентов ежегодно", "Закрывать сайт на время проверки"], "e": "На главном сайте ошибку исправили, на забытом адресе она осталась."}, {"q": "Почему письмо 400 сотрудникам Equifax не помогло?", "a": ["Это не было задачей с владельцем", "Письмо отправили слишком рано", "Исправления тогда не существовало", "Сотрудники не читают по-английски"], "e": "Поручение всем — поручение никому. Исправление вышло за два дня до письма."}, {"q": "Какое требование ограничило бы ущерб Capital One?", "a": ["Сервер ходит только по списку адресов", "Клиенты меняют пароль к записи каждый месяц", "Сервер стоит в собственном здании", "Заявки на карты подают на бумаге"], "e": "Второй рубеж — у служебной записи доступ только к своим данным."}], "exam": [{"m": "why", "q": "Заказчик: «Безопасность проверим перед выпуском, сейчас не отвлекаемся». Ваш ответ?", "a": ["Спрошу сейчас, кому нельзя и что тогда", "Соглашусь: проверит команда пентеста", "Впишу в требования слово «безопасно»", "Перенесу вопрос на следующий выпуск"], "e": "Одна фраза сейчас дешевле исправления в конце."}, {"m": "attack", "q": "Разработчик: «Минус не введут, на экране только плюс». Что ответите?", "a": ["Запрос отправят и без экрана", "Хорошо, проверка тогда не нужна", "Добавим на экран предупреждение", "Попросим клиентов не вводить минус"], "e": "Проверка на экране — удобство, на сервере — защита."}, {"m": "attack", "q": "Новый поставщик котировок просит «не проверять, у нас всё точно». Что делаете?", "a": ["Пишу границы и действие при выходе", "Верю: это записано в договоре", "Проверяю вручную раз в неделю", "Прошу прислать официальное письмо с печатью"], "e": "Партнёр стоит снаружи границы доверия."}, {"m": "access", "q": "В BRD: «Сотрудник поддержки видит портфели клиентов». Что уточнить?", "a": ["При каком основании и что в журнале", "Какого цвета сделать таблицу", "Сколько сотрудников работает в поддержке", "Как быстро открывается портфель"], "e": "Постоянный доступ ко всем портфелям — риск, даже если сотрудник честный."}, {"m": "access", "q": "Для смены тарифа взяли готовый метод «обновить профиль целиком». Риск?", "a": ["Клиент изменит поля не для него", "Метод будет работать медленнее", "Клиент не найдёт новую кнопку", "Профиль придётся переименовать"], "e": "Задайте список полей, которые клиент меняет сам."}, {"m": "inject", "q": "В чат поддержки хотят добавить оформление текста клиентом. О чём спросить?", "a": ["Как текст обработают при показе", "Какие шрифты нравятся клиентам", "Сколько сообщений хранит чат", "Кто выберет цвет оформления"], "e": "Текст клиента увидит сотрудник: это место для XSS."}, {"m": "inject", "q": "Партнёр просит слать события на адрес, который сам укажет. Что записать?", "a": ["Только подтверждённые домены партнёра", "Любой адрес, который начинается с https", "Любой адрес длиной до двухсот знаков", "Адрес, который партнёр вводит дважды"], "e": "https бывает и у внутреннего адреса."}, {"m": "logic", "q": "Акция: «Пригласи друга — получи 500 ₽». Какой вопрос первый?", "a": ["Что мешает пригласить самого себя", "В какой день недели начать акцию", "Как назвать акцию на главной", "Сколько слов будет в описании"], "e": "Честные шаги могут дать то, чего бизнес не хотел отдавать."}, {"m": "logic", "q": "Приложение повторяет запрос при плохой связи. Чего не хватает заявкам?", "a": ["Номера операции от приложения", "Более длинного времени ожидания", "Крупной кнопки «Отправить»", "Второго экрана подтверждения"], "e": "Повтор с тем же номером вернёт прежний результат."}, {"m": "logic", "q": "Тестировщик: «Два вывода сразу прошли, остаток в минусе». Как записать требование?", "a": ["Проверка и списание неделимы", "Клиент не жмёт кнопку дважды", "Остаток не показывают в минусе", "Выводы проводят раз в сутки"], "e": "Скрыть минус на экране — спрятать симптом."}, {"m": "api", "q": "Дежурный предлагает: «Если проверка доступа упала, пускаем всех». Ваша позиция?", "a": ["Не пускаем: не проверили — нельзя", "Пускаем: клиентам важнее работа", "Пускаем только ночью и в праздник", "Пускаем и просим не злоупотреблять"], "e": "Иначе любой сбой проверки становится входом для всех."}, {"m": "reqs", "q": "На ревью строка «доступ ограничен согласно ролям», таблицы нет. Что делаете?", "a": ["Прошу таблицу «роль — действие»", "Пропускаю: роли упомянуты", "Прошу заменить слово «согласно»", "Жду вопросов от разработчика"], "e": "Без таблицы каждый представит свои роли."}, {"m": "reqs", "q": "Как проверить требование о владельце счёта на приёмке?", "a": ["Запросить чужой счёт и ждать отказа", "Открыть свой счёт и увидеть данные", "Спросить разработчика, всё ли готово", "Посмотреть, есть ли кнопка «Счёт»"], "e": "Требование о запрете проверяют нарушением, на тестовых данных."}, {"m": "threat", "q": "Команда спорит о решении первой же угрозы, прошло 25 минут. Что делать?", "a": ["Записать и идти дальше по списку", "Закончить спор, сколько бы ни длился", "Отменить встречу и нанять эксперта", "Вычеркнуть эту угрозу из списка"], "e": "Сначала собирают угрозы, решения обсуждают потом."}, {"m": "triage", "q": "Сканер прислал 200 критических находок. С чего начать?", "a": ["Отобрать: есть у нас, уже атакуют, снаружи", "Чинить подряд, начиная с самой первой строки списка", "Разослать весь список всем командам", "Выбрать те, что проще всего закрыть"], "e": "Обычно после трёх вопросов остаётся короткий список."}, {"m": "triage", "q": "Библиотека из каталога KEV стоит на сайте, обновление сломает кассу. Сегодня?", "a": ["Прикрыть путь и назначить срок", "Ждать планового выпуска в марте", "Обновить, не глядя на кассу", "Убрать находку из отчёта"], "e": "Прикрытие выигрывает время, срок не даёт ему стать вечным."}, {"m": "leads", "q": "Подчинённый признался: месяц назад закоммитил ключ доступа. Ваш первый шаг?", "a": ["Поблагодарить и отозвать ключ", "Выяснить, кто ещё виноват", "Попросить удалить файл с ключом", "Отложить разбор до понедельника"], "e": "Ключ считается украденным: удаление файла не поможет. А за честность ругать нельзя."}, {"m": "leads", "q": "Пентестер ставит «высокий», команда — «низкий». Как решить?", "a": ["Вместе пройти последствия и доступ", "Взять средний уровень между ними", "Верить команде: она знает систему", "Верить пентестеру: он со стороны"], "e": "Спор об уровне — спор о последствиях. Их и надо проговорить."}, {"m": "norms", "q": "В пятницу вечером нашли выгрузку с данными клиентов в сети. Что первым?", "a": ["Записать время, поднять безопасность и юристов", "Дождаться понедельника и собрать большое совещание", "Удалить выгрузку и никому не говорить", "Написать клиентам с личной почты"], "e": "Срок уведомления считают в часах, выходные его не останавливают."}, {"m": "cases", "q": "Нашли и закрыли ошибку доступа на сайте. Что добавить, помня Optus?", "a": ["Проверить старые адреса и версии", "Сменить адрес сайта компании", "Удалить всех старых клиентов", "Запретить подключение новых партнёров"], "e": "Та же ошибка может жить там, куда давно не смотрят."}]}</script>
+<script type="application/json" id="gloss-data">[{"t": "Уязвимость (vulnerability)", "j": "дыра, уязвимка", "re": "уязвимост(?:ь|и|ью|ей|ям|ями|ях)", "d": "Слабое место, которым можно воспользоваться, чтобы система сделала недозволенное. Бывает в коде, настройках, требованиях и процессе. Не путайте с угрозой: уязвимость — свойство системы, а угроза — чьё-то возможное действие."}, {"t": "Угроза (threat)", "j": "", "re": "угроз(?:а|ы|у|ой|е|ам|ами|ах)?", "d": "То, что может случиться: кто, что сделает и чем это кончится. Угрозы собирают до разработки, чтобы ответить на них требованием. Когда угроза осуществляется, её называют атакой."}, {"t": "Риск (risk)", "j": "", "re": "риск(?:а|у|ом|е|и|ов|ам|ами|ах)?", "d": "Сочетание вероятности и последствий. Одна и та же уязвимость на открытом сайте и в отключённой системе — разный риск. Риск можно уменьшить, убрать, передать или принять."}, {"t": "Запрос (request)", "j": "реквест", "re": "запрос(?:а|у|ом|е|ы|ов|ам|ами|ах)?", "d": "Текст, который приложение отправляет серверу: что сделать, с чем и от чьего имени. Его можно составить и без приложения, поэтому содержимому запроса нельзя верить на слово."}, {"t": "Граница доверия (trust boundary)", "j": "", "re": "границ(?:а|ы|у|ей|е) доверия", "d": "Место, где данные приходят от того, кого вы не контролируете: клиента, партнёра, другого сервиса. Всё, что пересекло границу, проверяют заново. На схеме её рисуют между приложением и сервером."}, {"t": "Аутентификация (authentication)", "j": "аутентификейшн, логин", "re": "аутентификаци(?:я|и|ю|ей)", "d": "Ответ на вопрос «кто ты?»: пароль, код, отпечаток. Доказывает личность, но ничего не говорит о правах. Часто путают с авторизацией."}, {"t": "Авторизация (authorization)", "j": "права, доступы", "re": "авторизаци(?:я|и|ю|ей)", "d": "Ответ на вопрос «тебе это можно?». Проверяется при каждом действии и для каждого объекта, а не один раз при входе. Именно её чаще всего забывают описать."}, {"t": "Валидация (validation)", "j": "валидировать", "re": "валидаци(?:я|и|ю|ей)", "d": "Проверка, что данные осмысленны: тип, границы, список допустимых значений. Выполняется на сервере. Проверка на экране полезна клиенту, но защитой не считается."}, {"t": "Токен доступа (access token)", "j": "токен, пропуск", "re": "токен(?:а|у|ом|е|ы|ов)?", "d": "Строка, которую сервер выдаёт после входа и по которой узнаёт клиента. Кто владеет токеном, тот и действует от имени клиента. Поэтому важны срок жизни и отзыв при выходе или смене пароля."}, {"t": "BOLA / IDOR", "j": "бола, айдор", "re": "BOLA|IDOR", "d": "Broken object level authorization: доступ к чужому объекту при подмене номера. IDOR — более старое имя той же ошибки. Лечится проверкой владельца на сервере, а не сложным номером.", "cs": true}, {"t": "BFLA", "j": "", "re": "BFLA", "d": "Broken function level authorization: вызов функции, которая положена другой роли. Например, клиент обращается к адресу администратора. Закрывается таблицей «роль — действие», которую проверяет сервер.", "cs": true}, {"t": "BOPLA", "j": "масс-ассайнмент", "re": "BOPLA", "d": "Broken object property level authorization: чтение или изменение поля, которое трогать нельзя, внутри своего объекта. Объединяет лишние данные в ответе и лишние поля в запросе. Закрывается списком разрешённых полей.", "cs": true}, {"t": "Инъекция (injection)", "j": "инжект", "re": "инъекци(?:я|и|ю|ей|й)", "d": "Атака, при которой данные клиента система выполняет как команду. Самая известная — SQL-инъекция в запросе к базе. Основная защита — передавать команду и данные раздельно."}, {"t": "XSS (cross-site scripting)", "j": "иксэсэс", "re": "XSS", "d": "Вариант инъекции, где чужой код выполняется в браузере другого человека с его правами. Возникает там, где текст одного пользователя показывают другому. Защита — обработка текста при показе.", "cs": true}, {"t": "SSRF (server-side request forgery)", "j": "", "re": "SSRF", "d": "Клиент заставляет сервер отправить запрос по нужному клиенту адресу, часто внутреннему. Возможна там, где сервер ходит по ссылкам от клиента. Защита — список разрешённых адресов.", "cs": true}, {"t": "Параметризованный запрос (parameterized query)", "j": "подготовленный запрос", "re": "параметризованн(?:ый|ого|ым|ые|ых) запрос(?:а|ом|ы|ов)?", "d": "Способ обратиться к базе, при котором команда и данные передаются раздельно. Текст клиента не может стать частью команды. Основная защита от SQL-инъекции."}, {"t": "Состояние гонки (race condition)", "j": "рейс, гонка", "re": "состояни(?:е|я|ю|ем|и) гонки|гонк(?:а|и|у|ой|е)", "d": "Ошибка, при которой результат зависит от того, какой из одновременных запросов успел раньше. Два вывода видят один и тот же остаток, и оба проходят. Лечится неделимой проверкой и списанием."}, {"t": "Идемпотентность (idempotency)", "j": "", "re": "идемпотентност(?:ь|и|ью)", "d": "Свойство операции: повтор той же просьбы не меняет результат. Обычно достигается номером операции, который сервер запоминает. Защищает от повтора, но не от двух разных операций сразу."}, {"t": "Бизнес-логика (business logic)", "j": "логика", "re": "бизнес-логик(?:а|и|у|ой|е)", "d": "Правила предметной области: кто, что и сколько может. Уязвимость в ней — это честный запрос, который приводит к нечестному результату. Сканеры таких ошибок почти не видят."}, {"t": "Fail closed", "j": "закрыт при сбое", "re": "fail closed", "d": "Правило: если проверку выполнить не удалось, действие запрещено. Обратное, fail open, пропускает действие. Для денег и доступа обычно выбирают первое, и это решение записывают заранее."}, {"t": "OWASP", "j": "овасп", "re": "OWASP", "d": "Международное сообщество, которое бесплатно публикует списки рисков, каталоги требований и учебные материалы. Самые известные — Top 10 для веб-приложений и отдельный список для API. Это ориентир, а не закон.", "cs": true}, {"t": "ASVS", "j": "", "re": "ASVS", "d": "Application Security Verification Standard — каталог проверяемых требований к приложению от OWASP, разбитый на уровни. Удобен как источник формулировок. Берут не целиком, а подходящие разделы.", "cs": true}, {"t": "Отрицательный сценарий (abuse case)", "j": "абьюз-кейс", "re": "отрицательн(?:ый|ого|ому|ым|ые|ых) сценари(?:й|я|ю|ем|и|ев)", "d": "Описание того, как функцией воспользуется нападающий и чем это должно кончиться. Пишется рядом с обычным сценарием. Из него получают требование и тест, который ждёт отказа."}, {"t": "Моделирование угроз (threat modeling)", "j": "трет-моделинг", "re": "моделировани(?:е|я|ю|ем|и) угроз|модел(?:ь|и|ью|ей) угроз", "d": "Разговор команды над схемой о том, что может пойти не так. Проводится до разработки и после больших изменений. Результат — список угроз, у каждой из которых есть ответ и владелец."}, {"t": "STRIDE", "j": "страйд", "re": "STRIDE", "d": "Подсказка из шести видов угроз: подмена личности, подделка, отрицание, раскрытие, отказ в обслуживании, повышение прав. По ней проходят каждую стрелку схемы. Ошибки бизнес-логики подсказывает слабо.", "cs": true}, {"t": "CVE", "j": "цвешка", "re": "CVE(?!-)", "d": "Уникальный номер публично известной уязвимости, например CVE-2017-5638. Нужен, чтобы все говорили об одном и том же. Ошибкам в вашей собственной системе номера обычно не дают.", "cs": true}, {"t": "CWE", "j": "", "re": "CWE(?!-)", "d": "Каталог видов ошибок. CVE — конкретный случай, CWE — его вид: например, CWE-89 — SQL-инъекция, CWE-639 — обход авторизации через подмену ключа. Полезен, чтобы искать такое же рядом.", "cs": true}, {"t": "CVSS", "j": "", "re": "CVSS", "d": "Оценка тяжести уязвимости от 0 до 10. Базовая часть одинакова для всех, а угрозу и среду дополняет пользователь. Это не риск: оценка не знает, есть ли уязвимость у вас.", "cs": true}, {"t": "EPSS", "j": "", "re": "EPSS", "d": "Ежедневный прогноз: с какой вероятностью уязвимость попробуют использовать в ближайшие 30 дней. С 15 июня 2026 года действует пятая версия модели. О последствиях для вас прогноз ничего не говорит.", "cs": true}, {"t": "KEV", "j": "кев", "re": "KEV", "d": "Каталог американского агентства CISA с уязвимостями, которые уже использовали в реальных атаках. Попадание в него — сильный повод чинить вне очереди. Отсутствие в нём ничего не гарантирует.", "cs": true}, {"t": "NVD", "j": "", "re": "NVD", "d": "Американская база уязвимостей, которая добавляет к номерам CVE подробности. С 15 апреля 2026 года подробно разбирает не все записи. Пустая оценка в ней не означает, что уязвимость безопасна.", "cs": true}, {"t": "БДУ ФСТЭК", "j": "бэдэу", "re": "БДУ", "d": "Российский банк данных угроз безопасности информации. Описывает уязвимости под номерами BDU, часто со ссылкой на CVE. Уязвимости российских продуктов ищут прежде всего в нём.", "cs": true}, {"t": "Пентест (penetration test)", "j": "пентест, тест на проникновение", "re": "пентест(?:а|у|ом|е|ы|ов)?", "d": "Проверка, при которой специалисты с разрешения владельца пытаются проникнуть в систему. Ограничен сроком и границами, поэтому «не нашли» не значит «нет». Не путайте со сканированием: сканер работает без человека."}, {"t": "Сканер уязвимостей (vulnerability scanner)", "j": "сканер", "re": "сканер(?:а|у|ом|е|ы|ов)?", "d": "Программа, которая ищет известные уязвимости и типовые ошибки. Хорошо находит устаревшие библиотеки, плохо — ошибки доступа и логики. Его список — начало разбора, а не готовый план."}, {"t": "Принятие риска (risk acceptance)", "j": "риск принят", "re": "", "d": "Осознанное решение не исправлять уязвимость. Требует имени, причины, прикрытия и даты пересмотра. Без них это не принятие, а забывчивость."}, {"t": "Журнал (audit log)", "j": "лог, аудит", "re": "журнал(?:а|у|ом|е|ы|ов|ам|ами|ах)?", "d": "Запись о том, кто, что и когда сделал или пытался сделать. Нужен, чтобы заметить атаку и потом доказать, что произошло. Полные реквизиты и пароли в журнал не пишут."}, {"t": "Инцидент (incident)", "j": "инц", "re": "инцидент(?:а|у|ом|е|ы|ов|ам|ами|ах)?", "d": "Событие, при котором безопасность нарушена или есть серьёзные основания так думать. Ведёт его безопасность, а не команда разработки. С момента обнаружения могут идти сроки уведомления регулятора."}, {"t": "Багбаунти (bug bounty)", "j": "баунти", "re": "", "d": "Программа, в которой компания платит посторонним за честно сообщённые уязвимости. Правила заранее говорят, что проверять можно, а что нельзя. Проверка вне правил остаётся незаконной."}]</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY=document.documentElement.dataset.course;
+const store={get(k,d){try{const v=localStorage.getItem(KEY+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}};
+const QUIZ=JSON.parse($('#quiz-data').textContent),GLOSS=JSON.parse($('#gloss-data').textContent);
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+
+/* ---------- модули, меню, карта ---------- */
+const secs=$$('section.mod'),home=secs[0],learn=secs.slice(1),TITLE=Object.fromEntries(secs.map(s=>[s.id,s.dataset.title]));
+let group='';$('#nav').innerHTML=secs.map((s,i)=>{const h=s.dataset.group!==group?`<h5>${esc(group=s.dataset.group)}</h5>`:'';return h+`<a href="#${s.id}" data-id="${s.id}"><span class="n">${i}</span>${esc(s.dataset.title)}</a>`}).join('');
+/* Время: чтение 160 слов в минуту (спокойное чтение технического текста) × 4 — прочитать, понять, попробовать.
+   Для тренажёра, теста и справочника время задаётся вручную в data-min: там объём текста ничего не говорит. */
+const mins=s=>{if(s.dataset.min)return s.dataset.min.split('-').map(Number);const c=s.cloneNode(true);$$('.mermaid,.quiz,script,style',c).forEach(x=>x.remove());return[Math.max(5,Math.ceil(c.textContent.split(/\s+/).filter(Boolean).length/160*4/5)*5)]};
+const T=new Map(learn.map(s=>[s,mins(s)]));
+const fmt=m=>m<60?m+' мин':Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':''),fmtR=(a,b)=>!b||a===b?fmt(a):b<60?a+'–'+fmt(b):fmt(a)+' – '+fmt(b);
+const sum=l=>l.reduce((r,s)=>{const t=T.get(s);return[r[0]+t[0],r[1]+(t[1]||t[0])]},[0,0]);
+if($('#courseMap')){const gs=[...new Set(learn.map(s=>s.dataset.group))];
+ $('#courseMap').innerHTML=gs.map(g=>{const l=learn.filter(s=>s.dataset.group===g);return`<div class="mg"><h3>${esc(g)}<span>${l.length} ${plural(l.length,'модуль','модуля','модулей')} · ≈ ${fmtR(...sum(l))}</span></h3><div class="map">${l.map(s=>`<a href="#${s.id}"><b>${esc(s.dataset.title)}</b><span>${esc(s.dataset.desc||'')}</span><em>≈ ${fmtR(...T.get(s))}</em></a>`).join('')}</div></div>`}).join('');
+ if($('#mapTotal'))$('#mapTotal').textContent=`Весь курс: ≈ ${fmtR(...sum(learn))} — с учётом того, что прочитанное нужно понять и попробовать.`}
+
+/* ---------- прогресс и переходы ---------- */
+const done=new Set(store.get('done',[]));
+learn.forEach((s,i)=>{const p=secs[i],n=secs[i+2],r=document.createElement('div');r.className='done-row';r.innerHTML=`<button type="button" data-go="${p.id}">← ${esc(p.dataset.title)}</button><button type="button" class="mk" data-id="${s.id}"></button>`+(n?`<button type="button" class="pri" data-go="${n.id}">Дальше: ${esc(n.dataset.title)} →</button>`:'');s.append(r)});
+const paint=()=>{$$('#nav a').forEach(a=>a.classList.toggle('done',done.has(a.dataset.id)));$$('.mk').forEach(b=>b.textContent=done.has(b.dataset.id)?'✓ Модуль пройден':'Отметить модуль пройденным');const n=learn.filter(s=>done.has(s.id)).length;$('#progTxt').textContent=`Пройдено ${n} из ${learn.length}`;$('#progBar').style.width=n/learn.length*100+'%'};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const b=e.target.closest('.mk');if(b){const id=b.dataset.id;done.has(id)?done.delete(id):done.add(id);store.set('done',[...done]);paint()}});
+paint();
+
+/* ---------- таблицы на телефоне, копирование, фильтр, пошаговые схемы ---------- */
+$$('table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+$$('pre:not(.mermaid)').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='cp';b.textContent='Копировать';b.onclick=async()=>{const c=p.cloneNode(true);$('.cp',c).remove();try{await navigator.clipboard.writeText(c.textContent.trim());b.textContent='Скопировано'}catch(e){b.textContent='Не удалось'}setTimeout(()=>b.textContent='Копировать',1500)};p.append(b)});
+$$('.filt').forEach(f=>f.onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('button',f).forEach(x=>x.classList.toggle('on',x===b));$$('details[data-k]',f.closest('section')).forEach(d=>d.hidden=b.dataset.f!=='all'&&d.dataset.k!==b.dataset.f)});
+$$('.stepper').forEach(w=>{const st=$$('.st',w);let i=0;const n=document.createElement('div');n.className='sn';n.innerHTML='<button type="button">← Назад</button><button type="button" class="pri">Дальше →</button><span aria-live="polite"></span>';w.append(n);const[a,b]=$$('button',n);const draw=()=>{st.forEach((s,k)=>s.classList.toggle('on',k===i));a.disabled=!i;b.disabled=i===st.length-1;$('span',n).textContent=`шаг ${i+1} из ${st.length}`};a.onclick=()=>{i--;draw()};b.onclick=()=>{i++;draw()};draw()});
+
+/* ---------- схемы Mermaid ---------- */
+/* Исходник читается через innerHTML: textContent теряет <br/>, и слова на границе строк склеиваются. */
+$$('.mermaid').forEach(el=>{const t=document.createElement('textarea');t.innerHTML=el.innerHTML.replace(/<br\s*\/?>/gi,'&lt;br/&gt;');el.dataset.src=t.value.trim()});
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const css=v=>{const p=document.createElement('i');p.style.color=`var(${v})`;document.body.append(p);const c=getComputedStyle(p).color;p.remove();const m=c.match(/[\d.]+/g).map(Number);return'#'+m.slice(0,3).map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
+let mOK=false,mSeq=0;
+function mInit(){if(!window.mermaid)return;const c=Object.fromEntries(['bg','ink','mut','acc','onacc','soft','line','panel'].map(k=>[k,css('--'+k)]));
+ mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:getComputedStyle(document.body).fontFamily,flowchart:{curve:'basis',htmlLabels:true,padding:12},sequence:{mirrorActors:false},
+ themeVariables:{darkMode:dark(),background:c.bg,primaryColor:c.soft,primaryTextColor:c.ink,primaryBorderColor:c.acc,lineColor:c.mut,textColor:c.ink,secondaryColor:c.panel,tertiaryColor:c.panel,edgeLabelBackground:c.bg,clusterBkg:c.panel,clusterBorder:c.line,actorBkg:c.soft,actorBorder:c.acc,actorTextColor:c.ink,signalColor:c.ink,signalTextColor:c.ink,noteBkgColor:c.soft,noteTextColor:c.ink,fontSize:'15px'}});mOK=true}
+/* Единая легенда блок-схем: step — действие в инструменте, act — действие человека, q — развилка, fin — результат, bad — тупик. */
+const defs=()=>`\n classDef step fill:${css('--acc')},color:${css('--onacc')},stroke:${css('--acc')}\n classDef act fill:${css('--panel')},color:${css('--ink')},stroke:${css('--mut')}\n classDef q fill:${css('--soft')},color:${css('--ink')},stroke:${css('--acc')}\n classDef fin fill:${css('--ok')},color:${css('--bg')},stroke:${css('--ok')}\n classDef bad fill:${css('--bad')},color:${css('--bg')},stroke:${css('--bad')}`;
+async function drawM(sec){for(const el of $$('.mermaid:not([data-done])',sec)){el.dataset.done=1;const raw=()=>{el.textContent=el.dataset.src;el.style.cssText='text-align:left;white-space:pre';el.dataset.fail=1};if(!mOK){raw();continue}
+ const src=el.dataset.src+(/^(flowchart|graph)\b/.test(el.dataset.src)?defs():''),id='mm'+(++mSeq);try{el.innerHTML=(await mermaid.render(id,src)).svg;const v=$('svg',el);if(v&&v.viewBox.baseVal.width>620)v.classList.add('big')}catch(e){raw();console.warn('mermaid',e);document.getElementById('d'+id)?.remove()}}}
+function retheme(){mInit();$$('.mermaid[data-done]').forEach(el=>{delete el.dataset.done;el.textContent=''});const s=$('section.mod.on');s&&drawM(s)}
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+try{mInit()}catch(e){console.warn(e)}
+
+/* ---------- квизы: верный ответ всегда a[0], показ — вперемешку ---------- */
+const mix=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawQuiz(box){const k=box.dataset.q,qs=QUIZ[k];if(!qs)return;const ex=k==='exam';box.innerHTML=`<h3>${ex?'Вопросы':'Проверьте себя'}</h3>`+qs.map((q,i)=>`<div class="qq" data-i="${i}"><p>${i+1}. ${esc(q.q)}</p>${mix(q.a.length).map(j=>`<button type="button" data-j="${j}">${esc(q.a[j])}</button>`).join('')}<div class="why">${esc(q.e)}</div></div>`).join('')+'<p class="qscore" aria-live="polite"></p><div class="qbreak"></div><button type="button" class="qreset">Пройти заново</button>'}
+document.addEventListener('click',e=>{const r=e.target.closest('.qreset');if(r){const x=r.closest('.quiz');drawQuiz(x);x.scrollIntoView();return}
+ const b=e.target.closest('.qq button');if(!b)return;const box=b.closest('.quiz'),qs=QUIZ[box.dataset.q],qq=b.closest('.qq');if(qq.classList.contains('ans'))return;const ok=b.dataset.j==='0';qq.classList.add('ans');b.classList.add(ok?'y':'n');$('[data-j="0"]',qq).classList.add('y');qq.dataset.ok=+ok;
+ const a=$$('.qq.ans',box),g=a.filter(x=>x.dataset.ok==='1').length,sc=$('.qscore',box);if(a.length<qs.length){sc.textContent=`Отвечено ${a.length} из ${qs.length}, верно ${g}`;return}
+ const p=g/qs.length;sc.textContent=`Итог: ${g} из ${qs.length}. `+(p>=.9?'Уверенное владение.':p>=.7?'Хорошо. Перечитайте пояснения к ошибкам.':'Стоит вернуться к модулям и пройти ещё раз.');
+ if(box.dataset.q==='exam'){const by={};a.forEach(x=>{const m=qs[+x.dataset.i].m;(by[m]=by[m]||[0,0])[1]++;if(x.dataset.ok==='1')by[m][0]++});$('.qbreak',box).innerHTML=`<table><tr><th>Тема</th><th>Верно</th></tr>${Object.entries(by).map(([m,[x,y]])=>`<tr><td><a href="#${m}">${esc(TITLE[m]||m)}</a>${x<y?' — перечитать':''}</td><td>${x} из ${y}</td></tr>`).join('')}</table>`}});
+$$('.quiz').forEach(drawQuiz);
+
+/* ---------- глоссарий: одни и те же определения в таблице и в подсказках ---------- */
+const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
+if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
+/* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+const SKIP='pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
+function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
+function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';
+ const r=el.getBoundingClientRect(),t=tip.getBoundingClientRect(),x=Math.max(8,Math.min(r.left,innerWidth-t.width-8));let y=r.bottom+8;if(y+t.height>innerHeight-8&&r.top-t.height-8>8)y=r.top-t.height-8;tip.style.left=(x+scrollX)/Z+'px';tip.style.top=(y+scrollY)/Z+'px'}
+document.addEventListener('click',e=>{const t=e.target.closest('.tm');if(t)return openTip(t);if(e.target.closest('#tip .tx')){const c=cur;closeTip();c?.focus();return}if(!e.target.closest('#tip'))closeTip()});
+
+/* ---------- масштаб всей страницы под шапкой ---------- */
+const LV=[.8,.9,1,1.1,1.25,1.4,1.6];let zi=LV.indexOf(store.get('zoom',1));if(zi<0)zi=2;
+const fit=()=>document.documentElement.classList.toggle('narrow',innerWidth/Z<=900);
+function zoom(i){zi=i;Z=LV[i];[$('.wrap'),$('footer')].forEach(x=>x&&(x.style.zoom=Z));fit();closeTip();$('#zRst').textContent=Math.round(Z*100)+'%';$('#zOut').disabled=!i;$('#zIn').disabled=i===LV.length-1;store.set('zoom',Z)}
+$('#zOut').onclick=()=>zoom(zi-1);$('#zIn').onclick=()=>zoom(zi+1);$('#zRst').onclick=()=>zoom(2);addEventListener('resize',()=>{fit();closeTip()});zoom(zi);
+
+/* ---------- маршрутизация и клавиатура ---------- */
+function show(){const s=secs.find(x=>x.id===location.hash.slice(1))||home;closeTip();secs.forEach(x=>x.classList.toggle('on',x===s));$$('#nav a').forEach(a=>{const on=a.dataset.id===s.id;a.classList.toggle('on',on);if(on&&document.documentElement.classList.contains('narrow'))$('#nav').scrollLeft=a.offsetLeft-40});scrollTo(0,0);drawM(s);s.dispatchEvent(new CustomEvent('course:show'))}
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{const t=e.target;if(e.key==='Escape'&&cur){const c=cur;closeTip();c.focus();return}if(t.classList?.contains('tm')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTip(t);return}
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||t.closest?.('input,textarea,select,[contenteditable],.widget,.scroll'))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,n=d&&secs[secs.findIndex(s=>s.classList.contains('on'))+d];if(n){location.hash=n.id;e.preventDefault()}});
+show();
+}
+</script>
+</body>
+</html>

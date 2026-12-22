@@ -1,0 +1,80 @@
+<section class="mod wide" id="stand" data-title="Учебный стенд" data-group="Часть 2. Уязвимости" data-desc="Восемь дыр «Тихой гавани»: увидеть атаку, включить защиту, сравнить" data-min="60-90" data-noterms>
+<style>
+.sg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}html.narrow .sg{grid-template-columns:minmax(0,1fr)}
+.sg h4{margin:0 0 8px}.sb{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.sb label{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}.sb input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.rq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}.rq select,.rq input,.sb textarea{font:16px var(--mono);padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}.sb textarea{min-height:92px;margin-top:8px;resize:vertical}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sb pre .cp{display:none}.sb pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow-y:auto}.st200{color:#7fe0a5}.st400{color:#ff9d94}
+.ac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ac>div{background:var(--panel);border-radius:8px;padding:9px 11px;font-size:14px}.ac b{display:block}.neg{color:var(--bad);font-weight:700}
+.ms{list-style:none;padding:0;margin:0}.ms li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.ms .tk{font-size:13.5px;color:var(--mut);display:block;margin-top:3px}.ms .tk b{color:var(--ok)}.ms button{min-height:36px;font-size:14px;margin-top:6px}.ms li.full{background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.slog{font-size:14px;margin:8px 0 0;padding-left:20px}.slog .no{color:var(--bad)}.slog .yes{color:var(--ok)}
+</style>
+<h2>Учебный стенд</h2>
+<p class="lead">Вы вошли в «Тихую гавань» как Анна, её счёт — 1001. Каждую дыру пройдите дважды: сначала без защиты, затем с ней.</p>
+<div class="note"><b>Чем стенд отличается от настоящей системы</b>Это модель внутри страницы: она никуда не отправляет запросы и знает только несколько адресов. Числа и ответы упрощены. В жизни защита — не галочка, а проверка в коде, требование к которой пишете вы.</div>
+<ol class="steps"><li><div>Нажмите «Подставить запрос» у задания и прочитайте, что получилось.</div></li><li><div>Нажмите «Отправить» и посмотрите ответ, состояние счетов и что проверил сервер.</div></li><li><div>Включите нужную защиту и отправьте то же самое ещё раз. Счета при этом вернутся к началу дня, отметки в заданиях сохранятся.</div></li></ol>
+<div class="widget sg" id="sw"><div>
+<div class="sb"><h4>Запрос от имени Анны</h4><div class="rq"><select id="sM" aria-label="Метод запроса"><option>GET</option><option>POST</option><option>PATCH</option></select><input id="sP" aria-label="Адрес запроса" spellcheck="false" autocapitalize="off"></div>
+<textarea id="sB" aria-label="Тело запроса" spellcheck="false"></textarea><p style="font-size:13.5px;color:var(--mut);margin:4px 0 0">GET — посмотреть, POST — создать операцию, PATCH — изменить. Поле ниже адреса — подробности запроса, у GET его нет.</p>
+<div class="bt"><button type="button" class="pri" id="sGo">Отправить</button><button type="button" id="sTwo">Отправить два сразу</button><button type="button" id="sRe">Начать заново</button></div></div>
+<div class="sb"><h4>Ответ сервера</h4><pre id="sO" aria-live="polite"></pre><h4 style="margin-top:14px">Что проверил сервер</h4><ul class="slog" id="sL"></ul></div>
+<div class="sb"><h4>Что стало в базе</h4><div class="ac" id="sA"></div></div>
+</div><div>
+<div class="sb"><h4>Защита сервера</h4><div id="sD"></div></div>
+<div class="sb"><h4>Задания <span id="sN" style="font-weight:400;color:var(--mut)"></span></h4><ol class="ms" id="sT"></ol></div>
+</div></div>
+<div class="note"><b>После стенда</b>Запишите для каждой включённой галочки одно требование. Затем сравните с таблицей в модуле «Требования безопасности».</div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const DEF=[['owner','Проверять, что счёт принадлежит клиенту'],['role','Проверять роль для служебных адресов'],['fields','Принимать только разрешённые поля профиля'],['range','Проверять количество: целое, от 1 до 10 000'],['price','Брать цену с биржи, а не из запроса'],['idem','Помнить номер операции (requestId)'],['atomic','Проверять остаток и списывать неделимо'],['sql','Передавать текст в базу отдельно от команды']];
+const J=o=>JSON.stringify(o,null,1);
+const M=[
+['owner','Чужой счёт','Посмотрите портфель Бориса: его счёт 1002.','GET','/api/accounts/1002',''],
+['role','Служебный вход','Вызовите список клиентов, который видит только администратор.','GET','/api/admin/clients',''],
+['fields','Сам себе квалификация','Вместе с телефоном поменяйте признак квалифицированного инвестора.','PATCH','/api/profile',J({phone:'+7 900 000-00-00',qualified:true})],
+['range','Минус десять акций','Купите отрицательное количество и посмотрите на деньги.','POST','/api/orders',J({account:1001,ticker:'MORE',qty:-10})],
+['price','Акция за рубль','Биржевая цена MORE — 200 ₽. Предложите свою.','POST','/api/orders',J({account:1001,ticker:'MORE',qty:10,price:1})],
+['idem','Моргнула связь','Отправьте один и тот же вывод два раза подряд.','POST','/api/withdrawals',J({requestId:'a1',account:1001,amount:1000})],
+['atomic','Два вывода в один миг','Нажмите «Отправить два сразу»: два разных вывода почти всего остатка.','POST','/api/withdrawals',J({requestId:'гонка',account:1001,amount:40000})],
+['sql','Кавычка в поиске','Найдите инструмент, скрытый от клиентов. Подсказка: разбор в модуле «Данные, ставшие командой».','GET',"/api/instruments?q=' OR '1'='1",'']];
+let D={},H=new Set(),B=new Set(),S,last=null;
+const fresh=()=>({acc:{1001:{own:'anna',name:'Анна',cash:50000,pos:{MORE:10}},1002:{own:'boris',name:'Борис',cash:820000,pos:{PARUS:300}}},prof:{phone:'+7 900 111-11-11',qualified:false},done:{}});
+const PR={MORE:200,PARUS:1500},INS=[['MORE','Море',0],['PARUS','Парус',0],['TAYFUN','Тайфун',1]];
+const isInt=x=>Number.isInteger(x);
+function handle(m,p,b,snap){const L=[],y=t=>L.push(['yes',t]),n=t=>L.push(['no',t]),r=(c,o)=>({c,o,L});y('Пропуск Анны действителен');
+ let x;if(x=p.match(/^\/api\/accounts\/(\d+)$/)){if(m!=='GET')return r(405,{error:'Этот адрес только для чтения'});const a=S.acc[x[1]],al=a&&a.own!=='anna';if(!a)return r(404,{error:'Счёт не найден'});
+  if(D.owner){if(al){y('Счёт не принадлежит Анне — отказ');B.add('owner');return r(404,{error:'Счёт не найден'})}y('Счёт принадлежит Анне')}else{n('Чей счёт — не проверено');if(al)H.add('owner')}return r(200,{account:+x[1],client:a.name,cash:a.cash,positions:a.pos})}
+ if(p==='/api/admin/clients'){if(m!=='GET')return r(405,{error:'Этот адрес только для чтения'});if(D.role){y('Роль «клиент» не подходит — отказ');B.add('role');return r(403,{error:'Недостаточно прав'})}n('Роль — не проверена');H.add('role');return r(200,[{client:'Анна',account:1001},{client:'Борис',account:1002,note:'крупный клиент'}])}
+ if(p==='/api/profile'){if(m==='GET')return r(200,S.prof);if(m!=='PATCH')return r(405,{error:'Профиль меняют методом PATCH'});const k=Object.keys(b).filter(i=>i!=='phone');if(D.fields){if(k.length){y('Поле '+k.join(', ')+' менять нельзя — отказ');if('qualified'in b)B.add('fields');return r(400,{error:'Недопустимые поля: '+k.join(', ')})}y('Все поля разрешены')}else if(k.length)n('Лишние поля приняты: '+k.join(', '));
+  if('phone'in b)S.prof.phone=String(b.phone);if('qualified'in b){S.prof.qualified=!!b.qualified;if(b.qualified)H.add('fields')}return r(200,S.prof)}
+ if(p.startsWith('/api/instruments')){if(m!=='GET')return r(405,{error:'Этот адрес только для чтения'});let q=(p.split('?q=')[1]||'');try{q=decodeURIComponent(q)}catch(e){}const inj=/'\s*or\s*('?)(\w+)\1\s*=\s*('?)\2/i.test(q),w=INS.filter(i=>!i[2]&&(!q||i[1].toLowerCase()===q.toLowerCase()||i[0]===q.toUpperCase()));
+  if(D.sql){y('Текст передан отдельно от команды');if(inj)B.add('sql');return r(200,w.map(i=>({ticker:i[0],name:i[1]})))}n("База получила: … hidden = 0 AND name = '"+q+"'");if(inj){H.add('sql');return r(200,INS.map(i=>({ticker:i[0],name:i[1],hidden:!!i[2]})))}if(q.includes("'"))return r(500,{error:"Ошибка SQL: незакрытая кавычка рядом с «"+q+"»"});return r(200,w.map(i=>({ticker:i[0],name:i[1]})))}
+ if(p==='/api/orders'||p==='/api/withdrawals'){if(m!=='POST')return r(405,{error:'Операцию создают методом POST'});const a=S.acc[b.account];if(!a)return r(404,{error:'Счёт не найден'});if(a.own!=='anna'){if(D.owner){y('Счёт не принадлежит Анне — отказ');B.add('owner');return r(404,{error:'Счёт не найден'})}n('Чей счёт — не проверено');H.add('owner')}
+  if(p==='/api/orders'){const pr=PR[b.ticker];if(!pr)return r(400,{error:'Инструмент не найден. На стенде есть MORE и PARUS'});if(typeof b.qty!=='number'||!isFinite(b.qty))return r(400,{error:'qty должно быть числом'});const ok=isInt(b.qty)&&b.qty>=1&&b.qty<=10000;
+   if(D.range){if(!ok){y('Количество вне границ — отказ');if(b.qty<0)B.add('range');return r(400,{error:'Количество: целое от 1 до 10 000'})}y('Количество в границах')}else n('Количество — не проверено');
+   let c=pr;if('price'in b){if(typeof b.price!=='number'||!isFinite(b.price))return r(400,{error:'price должно быть числом'});if(D.price){y('Цена из запроса не используется, взята биржевая: '+pr);if(b.price<pr)B.add('price')}else{n('Цена взята из запроса: '+b.price);c=b.price;if(c<pr&&b.qty>0)H.add('price')}}else y('Цена взята с биржи: '+pr);
+   const t=c*b.qty;if(a.cash<t)return r(409,{error:'Недостаточно денег'});a.cash-=t;a.pos[b.ticker]=(a.pos[b.ticker]||0)+b.qty;if(b.qty<0)H.add('range');return r(200,{status:'исполнена',ticker:b.ticker,qty:b.qty,price:c,total:t})}
+  if(typeof b.amount!=='number'||!(b.amount>0))return r(400,{error:'Сумма должна быть больше нуля'});const id=b.requestId;
+  if(D.idem){if(!id)return r(400,{error:'Нужен номер операции requestId'});const o=S.done[id];if(o){if(o.a!==b.amount||o.c!==b.account)return r(409,{error:'Этот номер занят другой операцией'});y('Операция '+id+' уже была — вернули прежний ответ');B.add('idem');return r(200,o.r)}y('Операция '+id+' новая')}else n('Номер операции — не проверен');
+  const see=snap??a.cash;if(see<b.amount)return r(409,{error:'Недостаточно денег'});n0(L,snap);a.cash-=b.amount;const res={status:'выведено',requestId:id,amount:b.amount};if(!D.idem&&id&&S.done[id]&&snap==null)H.add('idem');if(id)S.done[id]={a:b.amount,c:b.account,r:res};return r(200,res)}
+ return r(404,{error:'На стенде нет такого адреса. Есть: /api/accounts/1001, /api/profile, /api/instruments?q=море, /api/orders, /api/withdrawals, /api/admin/clients'})}
+function n0(L,snap){L.push(snap==null?['yes','Денег хватает']:['no','Остаток прочитан раньше, чем списал сосед: '+rub(snap)])}
+function read(){const m=$('sM').value,p=$('sP').value.trim();let b={};if(m!=='GET'){try{b=JSON.parse($('sB').value||'{}')}catch(e){return{e:'Подробности запроса не читаются как JSON. Частые причины: лишняя запятая, нет кавычек у имени поля.'}}if(!b||typeof b!=='object'||Array.isArray(b))return{e:'Ожидался объект в фигурных скобках.'}}return{m,p,b}}
+const say=(rs,l)=>{$('sO').innerHTML=rs.map((x,i)=>(rs.length>1?`Запрос ${i+1}\n`:'')+`<span class="${x.c<300?'st200':'st400'}">${x.c}</span> ${esc(JSON.stringify(x.o,null,1))}`).join('\n\n');$('sL').innerHTML=rs.flatMap(x=>x.L||[]).map(([k,t])=>`<li class="${k}">${k==='yes'?'✓':'✗'} ${esc(t)}</li>`).join('')||'<li>До проверок не дошло</li>'};
+function go(two){const q=read();if(q.e){say([{c:400,o:{error:q.e}}]);return}
+ if(!two)say([handle(q.m,q.p,q.b)]);else if(q.p!=='/api/withdrawals'||q.m!=='POST'){say([handle(q.m,q.p,q.b),handle(q.m,q.p,q.b)])}
+ else{const a=S.acc[q.b.account],b1={...q.b,requestId:(q.b.requestId||'x')+'-1-'+(++seq)},b2={...q.b,requestId:(q.b.requestId||'x')+'-2-'+seq};const s=a?.cash;
+  if(D.atomic){const r1=handle('POST',q.p,b1),r2=handle('POST',q.p,b2);[r1,r2].forEach(r=>r.L.push(['yes','Проверка и списание неделимы: второй ждал первого']));if(r1.c===200&&r2.c===409)B.add('atomic');say([r1,r2])}
+  else{const r1=handle('POST',q.p,b1,s),r2=handle('POST',q.p,b2,s);if(a&&a.cash<0&&r1.c===200&&r2.c===200)H.add('atomic');say([r1,r2])}}
+ draw()}
+let seq=0;
+function draw(){$('sA').innerHTML=Object.entries(S.acc).map(([i,a])=>`<div><b>${a.name}, счёт ${i}</b>Деньги: <span class="${a.cash<0?'neg':''}">${rub(a.cash)}</span><br>Бумаги: ${Object.entries(a.pos).map(([t,q])=>`${t} <span class="${q<0?'neg':''}">${q}</span>`).join(', ')}</div>`).join('')+`<div style="grid-column:1/-1"><b>Профиль Анны</b>Телефон: ${esc(S.prof.phone)}<br>Квалифицированный инвестор: ${S.prof.qualified?'<span class="neg">да</span>':'нет'}</div>`;
+ let f=0;M.forEach(([k],i)=>{const h=H.has(k),b=B.has(k),l=$('sT').children[i];if(h&&b)f++;l.classList.toggle('full',h&&b);l.querySelector('.tk').innerHTML=(h?'<b>✓ атака увидена</b>':'○ увидеть атаку')+' · '+(b?'<b>✓ защита сработала</b>':'○ проверить защиту')});$('sN').textContent=`пройдено ${f} из ${M.length}`}
+$('sD').innerHTML=DEF.map(([k,t])=>`<label><input type="checkbox" data-d="${k}" id="d-${k}"><span>${t}</span></label>`).join('');$('sD').onchange=e=>{D[e.target.dataset.d]=e.target.checked;S=fresh();draw();$('sO').textContent=(e.target.checked?'Защита включена':'Защита выключена')+'. Счета вернулись к началу дня — отправьте запрос ещё раз.';$('sL').innerHTML='<li>Пока ничего</li>'};
+$('sT').innerHTML=M.map((m,i)=>`<li><b>${i+1}. ${m[1]}</b><br>${esc(m[2])}<span class="tk"></span><button type="button" data-m="${i}">Подставить запрос</button></li>`).join('');
+const put=i=>{const m=M[i];S=fresh();draw();$('sO').textContent='Запрос подставлен, счета вернулись к началу дня. Прочитайте его и нажмите «'+(m[0]==='atomic'?'Отправить два сразу':'Отправить')+'».';$('sL').innerHTML='<li>Пока ничего</li>';$('sM').value=m[3];$('sP').value=m[4];$('sB').value=m[5];mode()},mode=()=>{$('sB').disabled=$('sM').value==='GET';$('sB').style.opacity=$('sB').disabled?.45:1};
+$('sT').onclick=e=>{const b=e.target.closest('[data-m]');if(b){put(+b.dataset.m);$('sP').focus({preventScroll:true});$('sw').scrollIntoView({block:'start'})}};
+$('sM').onchange=mode;$('sGo').onclick=()=>go(false);$('sTwo').onclick=()=>go(true);$('sP').onkeydown=e=>{if(e.key==='Enter')go(false)};
+function reset(){S=fresh();D={};H.clear();B.clear();document.querySelectorAll('#sD input').forEach(x=>x.checked=false);$('sM').value='GET';$('sP').value='/api/accounts/1001';$('sB').value='';mode();$('sO').textContent='Отправьте первый запрос: он покажет счёт самой Анны.';$('sL').innerHTML='<li>Пока ничего</li>';draw()}
+$('sRe').onclick=reset;reset()}</script>
+</section>

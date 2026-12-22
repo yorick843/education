@@ -1,0 +1,27 @@
+<section class="mod wide" id="intro" data-title="Как устроен курс" data-group="Старт">
+<div class="hero"><div class="t">
+<h1>{{title}}</h1>
+<p><b>{{subtitle}}.</b> После курса вы заметите дыру в требованиях до разработки, напишете проверяемое требование безопасности и решите, что чинить первым.</p>
+{{byline}}
+<button class="go" type="button" data-go="why">Начать с первой дыры →</button>
+</div>
+<figure><svg viewBox="0 0 600 400" role="img" aria-label="Запросы подходят к проверке: обычный проходит, подделанный остаётся снаружи">
+<g fill="none" stroke="#fff" stroke-width="6"><path d="M30 130H250M350 130H570"/><path d="M30 280H250" stroke-dasharray="14 10"/></g>
+<rect x="250" y="50" width="100" height="310" rx="14" fill="#fff"/><g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M276 131l17 18 32-38" stroke="#137a3e"/><path d="M280 260l40 40M320 260l-40 40" stroke="#b3261e"/></g>
+<g font-family="JetBrains Mono,monospace" font-size="19" font-weight="600"><rect x="62" y="100" width="140" height="60" rx="8" fill="#b9f3cf"/><text x="132" y="137" text-anchor="middle" fill="#0b3b1e">qty: 10</text><rect x="62" y="250" width="140" height="60" rx="8" fill="#ffc9c4"/><text x="132" y="287" text-anchor="middle" fill="#5c0f0a">qty: −10</text><rect x="400" y="100" width="140" height="60" rx="8" fill="#b9f3cf"/><text x="470" y="137" text-anchor="middle" fill="#0b3b1e">qty: 10</text></g>
+<text x="470" y="288" text-anchor="middle" fill="#fff" font-family="Golos Text,sans-serif" font-size="19">сюда не дошёл</text></svg></figure></div>
+<h2 style="margin-top:34px">Карта курса</h2>
+<p id="mapTotal" style="font-weight:600"></p>
+<div id="courseMap"></div>
+<h3>О чём курс и чего в нём нет</h3>
+<p>Все примеры — про вымышленного брокера «Тихая гавань»: приложение, где клиент смотрит портфель, подаёт заявки и выводит деньги. Атаки показаны на встроенном макете: он живёт в этой странице и никуда не отправляет запросы. Проверять чужие системы без письменного разрешения владельца незаконно, а свои рабочие — только по согласованию с безопасностью.</p>
+<h3>Как читать</h3>
+<div class="legend">
+<div class="ana"><b>Аналогия</b>Упрощение из жизни. Помечено, где она перестаёт работать.</div>
+<div class="note"><b>Заметка</b>Практический совет или уточнение.</div>
+<div class="deep"><b>Глубже</b>При первом чтении можно пропустить.</div>
+<div class="warn"><b>Осторожно</b>Здесь теряют деньги, данные или доверие клиентов.</div>
+</div>
+<p>Слова с пунктиром — термины: нажмите, и откроется определение. Между модулями можно переходить стрелками ← и →. Прогресс хранится только в этом браузере. Время на карте — время изучения, а не чтения. Руководителю без времени хватит модулей «Зачем это аналитику», «Что чинить первым», «Решения руководителя» и «Реальные инциденты».</p>
+<div class="card" style="font-size:14.5px"><p><b>Цвета в схемах</b></p><span class="tag" style="background:var(--acc);color:var(--onacc)">шаг системы</span> <span class="tag">действие человека</span> <span class="tag" style="background:var(--soft);border-color:var(--acc)">развилка</span> <span class="tag" style="background:var(--ok);color:var(--bg)">хороший исход</span> <span class="tag" style="background:var(--bad);color:var(--bg)">плохой исход</span></div>
+</section>
