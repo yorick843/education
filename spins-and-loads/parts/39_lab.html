@@ -1,0 +1,70 @@
+<section class="mod wide" id="lab" data-title="Лаборатория экрана" data-group="Часть 2. Состояния" data-desc="Ломайте портфель, пока не найдёте двенадцать забытых состояний" data-min="30-45" data-noterms>
+<style>.lb .gr{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}html.narrow .lb .gr{grid-template-columns:minmax(0,1fr)}html.narrow .lb .gr>div:last-child{order:-1}.lb fieldset{border:0;margin:0 0 12px;padding:0;min-width:0}.lb legend{font-weight:600;font-size:15px;padding:0;margin-bottom:5px}.lb .o{display:flex;flex-wrap:wrap;gap:6px}.lb button{min-height:44px}.lb .o button{font-size:15px;padding:6px 12px}.lb [aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.lb .rs{border-radius:9px;background:var(--soft);padding:10px 13px;margin:10px 0;min-height:3.2em}.lb .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:6px;margin-top:12px}.lb .ls button{text-align:left;font-size:14.5px;line-height:1.3}.lb .ls button:disabled{opacity:1;color:var(--mut);background:transparent;border-style:dashed}</style>
+<h2>Лаборатория экрана</h2>
+<p class="lead">Экран «Портфель» сдали в срок, заказчик доволен. Он видел его на хорошей связи, с тремя бумагами, под своим именем. Ваша работа — всё испортить.</p>
+<p>Меняйте условия и смотрите на телефон. Показывает глупость — жмите «Здесь беда». Всего забыли <b>двенадцать состояний</b>. Как найдёте, переключите «Как сдали» на «Как надо» и сравните.</p>
+<div class="widget lb" id="lbW"><div class="gr"><div><div id="lbK"></div><button type="button" id="lbB" style="background:var(--acc);color:var(--onacc);font-weight:600">Здесь беда</button> <button type="button" id="lbZ">Вернуть как у заказчика</button><div class="rs" id="lbR" aria-live="polite">Пока всё красиво. Именно это и видел заказчик.</div></div>
+<div><div class="o" style="justify-content:center;margin-bottom:9px" id="lbV"></div><div id="lbP"></div></div></div>
+<p id="lbS" style="font-weight:600;margin:14px 0 0"></p><div class="ls" id="lbL"></div><p style="margin:12px 0 0"><button type="button" id="lbX">Начать заново</button></p></div>
+<script>{/*@lab_engine.js*/
+/* Лаборатория экрана: условия → что показывает экран, как сдали (bad) и как надо (good) */
+const LAB=(()=>{
+const T=['Портфель','Торги','Чат'],P=(b,o={})=>UI.ph('Портфель',b,{tabs:T,...o});
+const rows=[['Парусник','12 шт.','30 156 ₽','+2,1 %','up'],['Маяк Плюс','40 шт.','18 400 ₽','−0,7 %','dn'],['Облигация 29-3','5 шт.','4 985 ₽','0,0 %','']];
+const R=(L=rows)=>L.map(([n,q,v,d,c])=>UI.row(n,v,{s:q,rs:d,rc:c})).join('');
+const K={net:[['ok','Хорошая связь'],['slow','Еле дышит'],['off','Нет сети']],srv:[['ok','Сервер работает'],['err','Сервер упал'],['part','Цены не пришли']],data:[['few','Три бумаги'],['none','Бумаг нет'],['many','340 бумаг'],['long','Длинное имя и миллиарды']],who:[['own','Хозяин счёта'],['view','Только смотреть'],['exp','Вход истёк']],old:[['no','В телефоне пусто'],['yes','Есть вчерашнее']]};
+const I={
+exp:['Вход истёк','Клиента выбросило на пустой экран. Он решит, что деньги пропали.','Сказать, что случилось, попросить войти и вернуть на то же место.'],
+offNo:['Нет сети, показать нечего','Колёсико крутится вечно: запрос не уйдёт никогда, а экран об этом молчит.','Сказать про сеть, дать кнопку и самим проверить, когда связь вернётся.'],
+offOld:['Нет сети, но есть вчерашнее','В телефоне лежит вчерашний портфель, а показали пустоту.','Показать старое, честно подписать время и погасить покупку.'],
+slow:['Связь еле дышит','Восемь секунд белого экрана. На третьей человек закроет приложение.','Сразу показать каркас страницы, а долгое ожидание объяснить.'],
+slowOld:['Связь плохая, вчерашнее есть','Белый экран, хотя показать есть что.','Сразу показать вчерашнее и обновить, когда придёт новое.'],
+err:['Сервер упал','Клиент читает «HTTP 500 NullPointerException». Это письмо программисту, а не ему.','Человеческие слова: что случилось, целы ли деньги, что делать.'],
+errOld:['Сервер упал, но есть вчерашнее','Ошибка на весь экран, хотя вчерашний портфель в телефоне.','Показать вчерашнее с временем и сказать, что обновить не вышло.'],
+part:['Цены не пришли','Нет цены — программа подставила ноль. Клиент увидел, что всё его состояние стоит 0 ₽.','Показать то, что пришло, а про цены сказать словами. Ноль и «не знаем» — разные вещи.'],
+none:['Бумаг нет','«0 ₽» и пустая таблица. Новичок не понимает, сломано или так и надо.','Объяснить, что здесь будет, и дать первый шаг.'],
+many:['340 бумаг','Все сразу, без порядка и поиска. Телефон задумался, нужной бумаги не найти.','Грузить частями, дать поиск, итог держать наверху.'],
+long:['Длинное имя и миллиарды','Название вытолкнуло сумму за край, а у числа не видно последних цифр.','Имя переносить или обрезать с многоточием, число — никогда.'],
+view:['Права только на просмотр','Кнопка «Купить» зовёт, а после трёх шагов придёт отказ.','Убрать её или сразу сказать, почему нельзя и у кого спросить.']};
+const id=s=>s.who==='exp'?'exp':s.net==='off'?(s.old==='yes'?'offOld':'offNo'):s.srv==='err'?(s.old==='yes'?'errOld':'err'):s.net==='slow'?(s.old==='yes'?'slowOld':'slow'):s.data==='none'?'none':s.srv==='part'?'part':s.data==='many'?'many':s.data==='long'?'long':s.who==='view'?'view':null;
+const buy=UI.btn('Купить'),old=(b,t)=>b+UI.big('53 210 ₽','вчера, 18:40')+R(rows.slice(0,2))+UI.btn('Купить',{off:1,why:t});
+const bad={
+exp:()=>P(UI.big('— ₽')+buy),offNo:()=>P(UI.spin(),{net:'off'}),offOld:()=>P(UI.spin(),{net:'off'}),slow:()=>P('',{net:'slow'}),slowOld:()=>P('',{net:'slow'}),
+err:()=>P(UI.txt('<b>Error</b><br>HTTP 500 Internal Server Error<br>java.lang.NullPointer Exception at PortfolioService .java:214')),errOld:()=>P(UI.txt('<b>Error</b><br>HTTP 500 Internal Server Error<br>java.lang.NullPointer Exception at PortfolioService .java:214')),
+part:()=>P(UI.big('0 ₽','−100 % за день','dn')+R(rows.map(r=>[r[0],r[1],'0 ₽','−100 %','dn']))+buy),
+none:()=>P(UI.big('0 ₽')+'<div class="u-row"><span class="l"><small>Бумага</small></span><span class="v"><small>Стоимость</small></span></div>'+buy),
+many:()=>P(UI.big('4 812 300 ₽')+R([...rows,...rows,...rows])),
+long:()=>P(UI.big('<span style="white-space:nowrap">1 284 530 219 846,33 ₽</span>')+'<div class="u-row brk"><span class="l" style="flex:none">Паевой инвестиционный фонд рыночных финансовых инструментов «Полный штиль»</span><span class="v">998 400 211 300 ₽</span></div>'+R(rows.slice(0,1))+buy),
+view:()=>P(UI.big('53 541 ₽','+1,2 % за день','up')+R()+buy)};
+const good={
+exp:()=>UI.ph(null,UI.emp('🔒','Войдите ещё раз','Вас не было 15 минут, и мы закрыли вход. Вернём на портфель.','Войти')),
+offNo:()=>P(UI.emp('📡','Нет сети','Портфель появится, как только вернётся связь. С деньгами всё в порядке.','Проверить ещё раз'),{net:'off'}),
+offOld:()=>P(old(UI.ban('Нет сети. Показываем, что было вчера в 18:40','w'),'Купить можно, когда появится сеть'),{net:'off'}),
+slow:()=>P(UI.sk(4)+UI.txt('<span style="color:var(--mut)">Связь медленная, ещё немного…</span>'),{net:'slow'}),
+slowOld:()=>P(old(UI.ban('Обновляем… Пока вчерашнее, 18:40'),'Включится, когда придут свежие цены'),{net:'slow'}),
+err:()=>P(UI.emp('🛠','Не можем показать портфель','Поломка у нас. Бумаги и деньги на месте. Уже чиним, загляните через 10 минут.','Повторить')),
+errOld:()=>P(old(UI.ban('Не удалось обновить. Показываем вчерашнее, 18:40','w'),'Пока недоступно, чиним')),
+part:()=>P(UI.ban('Цены временно недоступны','w')+UI.big('3 бумаги','стоимость покажем, когда придут цены')+rows.map(r=>UI.row(r[0],r[1],{rs:'цены нет'})).join('')),
+none:()=>P(UI.emp('⛵','Здесь появятся ваши бумаги','Начать можно с одной акции, от 460 ₽','Выбрать первую')),
+many:()=>P(UI.big('4 812 300 ₽','340 бумаг')+UI.fld('','',{ph:'🔍 Найти бумагу'})+R(rows.slice(0,2))+UI.txt('<span style="color:var(--mut)">показано 20 из 340, листайте</span>')),
+long:()=>P(UI.big('1,28 трлн ₽','1 284 530 219 846,33 ₽')+UI.row('Паевой инвестиционный фонд рыночных фин…','998,4 млрд ₽',{s:'1 шт.'})+R(rows.slice(0,1))+buy),
+view:()=>P(UI.big('53 541 ₽','+1,2 % за день','up')+R(rows.slice(0,2))+UI.ban('У вас доступ только на просмотр. Покупает хозяин счёта: Анна Л.'))};
+const norm=()=>P(UI.big('53 541 ₽','+1,2 % за день','up')+R()+buy);
+const show=(s,v)=>{const k=id(s);return k?(v?good:bad)[k]():norm()};
+return{K,I,id,show}})();
+/*@end*/
+const $=i=>document.getElementById(i),N={net:'Связь',srv:'Сервер',data:'Что у клиента',who:'Кто смотрит',old:'Память телефона'},S0={net:'ok',srv:'ok',data:'few',who:'own',old:'no'};let s,F,v;
+const IT={exp:{who:'exp'},offNo:{net:'off'},offOld:{net:'off',old:'yes'},slow:{net:'slow'},slowOld:{net:'slow',old:'yes'},err:{srv:'err'},errOld:{srv:'err',old:'yes'},part:{srv:'part'},none:{data:'none'},many:{data:'many'},long:{data:'long'},view:{who:'view'}};
+const say=t=>$('lbR').innerHTML=t;
+const draw=()=>{$('lbK').innerHTML=Object.keys(N).map(k=>`<fieldset><legend>${N[k]}</legend><div class="o">${LAB.K[k].map(([i,l])=>`<button type="button" data-k="${k}" data-i="${i}" aria-pressed="${s[k]===i}">${l}</button>`).join('')}</div></fieldset>`).join('');
+$('lbK').querySelectorAll('button').forEach(b=>b.onclick=()=>{s[b.dataset.k]=b.dataset.i;v=0;const k=LAB.id(s);say(k&&F.has(k)?`<b>${LAB.I[k][0]}</b> — это вы уже нашли.`:'Посмотрите на телефон. Что поймёт клиент?');draw();$('lbK').querySelector(`[data-k="${b.dataset.k}"][data-i="${b.dataset.i}"]`).focus()});
+const k=LAB.id(s),can=!k||F.has(k);$('lbV').innerHTML=['Как сдали','Как надо'].map((t,i)=>`<button type="button" data-v="${i}" aria-pressed="${v===i}" ${i&&!can?'disabled title="Сначала найдите беду"':''}>${t}</button>`).join('');$('lbV').querySelectorAll('button').forEach(b=>b.onclick=()=>{v=+b.dataset.v;draw()});
+$('lbP').innerHTML=LAB.show(s,v);const n=F.size;$('lbS').textContent=`Найдено ${n} из 12.`+(n===12?' Вот теперь экран можно сдавать.':'');
+$('lbL').innerHTML=Object.keys(LAB.I).map((i,j)=>F.has(i)?`<button type="button" data-g="${i}">✓ ${LAB.I[i][0]}</button>`:`<button type="button" disabled>${j+1}. ещё не найдено</button>`).join('');$('lbL').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{s={...S0,...IT[b.dataset.g]};v=1;tell(b.dataset.g);draw()})};
+const tell=k=>say(`<b>${LAB.I[k][0]}.</b> ${LAB.I[k][1]}<br><b>Как надо:</b> ${LAB.I[k][2]}`);
+$('lbB').onclick=()=>{const k=LAB.id(s);if(!k)return say('Здесь всё в порядке: этот день и нарисовали в макете. Испортите что-нибудь.');if(F.has(k))return say(`<b>${LAB.I[k][0]}</b> уже в списке. Меняйте условия дальше.`);F.add(k);tell(k);v=0;draw()};
+$('lbZ').onclick=()=>{s={...S0};v=0;say('Снова всё красиво.');draw()};const init=()=>{s={...S0};F=new Set();v=0;say('Пока всё красиво. Именно это и видел заказчик.');draw()};$('lbX').onclick=init;init()}</script>
+<h3>Что забрать с собой</h3>
+<ul><li><b>Беда главнее данных.</b> Кончился вход — неважно, сколько бумаг. Нет сети — неважно, жив ли сервер. Поэтому двести шестнадцать сочетаний свелись к двенадцати экранам.</li><li><b>Вчерашнее лучше пустоты</b>, если подписано временем и покупка погашена.</li><li><b>Пять рычажков годятся любому экрану:</b> связь, сервер, данные, человек, память. Возьмите их на следующий разбор макета.</li></ul>
+<div class="note"><b>А в жизни?</b>Попросите у разработчиков сборку с такими же рычажками. Она называется отладочным меню, и часто оно уже есть, просто аналитикам о нём не рассказали.</div>
+</section>

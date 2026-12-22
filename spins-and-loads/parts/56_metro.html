@@ -1,0 +1,46 @@
+<section class="mod wide" id="metro" data-title="Метро: симулятор плохой сети" data-group="Часть 4. Данные и сеть" data-desc="Пять решений, шесть поездок и десять бумаг, которые надо купить ровно один раз" data-min="25-40" data-noterms>
+<style>.mt5 .kn{display:grid;gap:10px;margin:12px 0}.mt5 fieldset{border:1px solid var(--line);border-radius:10px;padding:9px 13px 12px;margin:0;min-width:0}.mt5 legend{font-weight:600;font-size:15px;padding:0 5px}.mt5 .o{display:flex;flex-wrap:wrap;gap:7px}.mt5 button{min-height:44px;text-align:left}.mt5 .o button{font-size:15px;padding:6px 12px;line-height:1.3}.mt5 [aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.mt5 .tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px;margin-top:14px}.mt5 .tr>div{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:9px;padding:10px 13px;font-size:15px;line-height:1.4}.mt5 .tr>.g{border-left-color:var(--ok)}.mt5 .tr b{display:block;font-size:16px}.mt5 .tr small{display:block;color:var(--mut);font-size:14px;margin-bottom:5px}.mt5 .tr p{margin:5px 0 0}</style>
+<h2>Метро: симулятор плохой сети</h2>
+<p class="lead">Клиент покупает десять бумаг, а поезд въезжает в тоннель. Связь не починить. Зато можно решить, как приложение поведёт себя без неё.</p>
+<p>Примите пять решений и отправьте приложение в шесть поездок. <b>Цель:</b> в каждой куплено ровно десять бумаг, и клиент это знает. Начальные настройки — такие, какими их сдают чаще всего.</p>
+<div class="widget mt5"><div class="kn" id="mtK"></div><button type="button" id="mtG" style="background:var(--acc);color:var(--onacc);font-weight:600">Поехали</button> <button type="button" id="mtZ">Как было</button><p id="mtS" style="font-weight:600;margin:14px 0 0" aria-live="polite"></p><div class="tr" id="mtO"></div></div>
+<script>{/*@metro_engine.js*/
+/* «Метро»: клиент покупает 10 бумаг, а связь рвётся. P — решения приложения, S — поездки. Итог: сколько куплено и что клиент думает */
+const MET=(()=>{
+const Q=[['wait','Сколько ждать ответа',[['inf','Пока не ответит'],['3','3 секунды'],['15','15 секунд']]],
+['say','Ответа нет. Что сказать?',[['err','«Ошибка. Попробуйте ещё раз»'],['ok','«Готово!» Наверняка же прошло'],['chk','«Проверяем» и спросить сервер']]],
+['num','Повторный запрос',[['new','Как новая заявка'],['same','С тем же номером заявки']]],
+['btn','Кнопка после нажатия',[['live','Остаётся активной'],['lock','Гаснет и крутится']]],
+['kill','Приложение закрыли в тоннеле',[['forget','Начать с чистого листа'],['keep','Помнить номер и проверить при входе']]]];
+const S=[
+{k:'fine',t:'Связь есть',w:'Сервер ответил за секунду.'},
+{k:'lost',t:'Тоннель сразу после нажатия',w:'Запрос не ушёл. На следующей станции связь вернулась.'},
+{k:'half',t:'Тоннель через полсекунды',w:'Сервер получил заявку и купил, но ответ до телефона не доехал.'},
+{k:'slow',t:'Одна палочка',w:'Сервер купил, а ответ полз восемь секунд.'},
+{k:'tap',t:'Нетерпеливый',w:'Клиент нажал «Купить» три раза подряд.'},
+{k:'gone',t:'Убрал телефон',w:'Нажал и закрыл приложение. Сервер купил, ответа никто не увидел.'}];
+/* возвращает {n: куплено раз, th: что думает клиент ('да','нет','не знает'), msg, ok} */
+const ride=(p,k)=>{const r=(n,th,msg,why)=>({n,th,msg,why,ok:n===1&&th==='да'});
+const taps=p.btn==='live'?3:1,dup=p.num==='new';
+if(k==='fine')return r(1,'да','«Куплено 10 бумаг»','');
+if(k==='tap'){if(p.btn==='lock')return r(1,'да','Второе нажатие никуда не ушло. «Куплено 10 бумаг»','');return dup?r(3,'да','«Куплено». И ещё раз. И ещё','Три нажатия — три заявки. Купили 30 бумаг вместо 10.'):r(1,'да','Три запроса с одним номером, сервер узнал повтор. «Куплено 10 бумаг»','')}
+if(k==='slow'){if(p.wait!=='3')return r(1,'да','Подождали восемь секунд. «Куплено 10 бумаг»','')}
+if(k==='gone')return p.kill==='keep'?r(1,'да','При входе: «Заявка исполнена, 10 бумаг»',''):r(1,'не знает','При входе — пустая форма, как будто ничего не было','Бумаги куплены, а приложение о них молчит. Клиент купит ещё раз.');
+/* ответа нет: lost, half, slow при 3 секундах */
+const done=k!=='lost';
+if(p.wait==='inf'&&k!=='slow')return r(done?1:0,'не знает','Колёсико крутится до конечной','Ответ не придёт никогда, а экран этого не говорит.');
+if(p.say==='ok')return done?r(1,'да','«Готово!»',''):r(0,'да','«Готово!»','Заявки нет вовсе. Клиент уверен, что купил, и узнает правду завтра.');
+if(p.say==='err'){if(done)return dup?r(2,'да','«Ошибка. Попробуйте ещё раз». Он попробовал','Первая заявка прошла, вторая тоже. Куплено 20 вместо 10.'):r(1,'нет','«Ошибка». Он огорчился и убрал телефон','Бумаги куплены, а клиент уверен, что нет. Повторить с тем же номером было бы безопасно, но он не обязан это знать.');return r(1,'да','«Ошибка». Повторил на станции: «Куплено 10 бумаг»','')}
+/* chk */if(done)return r(1,'да','«Проверяем…» На станции: «Куплено 10 бумаг»','');
+return r(1,'да','«Проверяем…» Сервер не видел заявку. «Не ушла. Отправить?» — «Куплено»','')};
+const all=p=>S.map(s=>({s,...ride(p,s.k)}));
+return{Q,S,ride,all}})();
+/*@end*/
+const $=i=>document.getElementById(i),P0={wait:'inf',say:'err',num:'new',btn:'live',kill:'forget'};let p,ran,tries;
+const out=()=>{if(!ran){$('mtO').innerHTML='';$('mtS').textContent=tries?'Настройки изменены. Поехали ещё раз?':'';return}const R=MET.all(p),n=R.filter(x=>x.ok).length;$('mtO').innerHTML=R.map(x=>`<div class="${x.ok?'g':''}"><b>${x.ok?'✓':'✗'} ${x.s.t}</b><small>${x.s.w}</small>${x.msg}<p><b style="display:inline;font-size:15px">Куплено: ${x.n*10}.</b> Клиент ${x.th==='да'?'думает, что купил':x.th==='нет'?'думает, что не купил':'не знает, купил ли'}.</p>${x.why?`<p>${x.why}</p>`:''}</div>`).join('');$('mtS').textContent=`Доехали без потерь: ${n} из 6.`+(n===6?` Попыток: ${tries}. Заметьте: сеть лучше не стала.`:n>=4?' Почти. Читайте карточки с крестиком.':' Читайте карточки с крестиком: в каждой подсказка.')};
+const draw=()=>{$('mtK').innerHTML=MET.Q.map(([k,t,o])=>`<fieldset><legend>${t}</legend><div class="o">${o.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${p[k]===v}">${l}</button>`).join('')}</div></fieldset>`).join('');$('mtK').querySelectorAll('button').forEach(b=>b.onclick=()=>{p[b.dataset.k]=b.dataset.v;ran=0;draw();out();$('mtK').querySelector(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`).focus()})};
+$('mtG').onclick=()=>{ran=1;tries++;out()};const init=()=>{p={...P0};ran=0;tries=0;draw();out()};$('mtZ').onclick=init;init()}</script>
+<h3>Что вы только что доказали</h3>
+<ul><li><b>«Ошибка» — опасное слово.</b> Когда ответа нет, мы не знаем, купили или нет. Скажете «ошибка» — человек повторит или уйдёт расстроенным, и оба раза зря.</li><li><b>«Готово» наугад — хуже.</b> Он узнает правду завтра, когда цена ушла.</li><li><b>Номер и кнопка страхуют друг друга.</b> Хватает одного из двух, но в жизни ставят оба: кнопку однажды сломают.</li><li><b>Память переживает закрытие.</b> Приложение убили, а вопрос «чем кончилось?» остался.</li></ul>
+<div class="note"><b>Чего в симуляторе нет</b>Настоящая сеть бывает и медленной, и дырявой сразу, а сервер может узнать правду от биржи через минуту. Тогда «Проверяем» превращается в статус в истории: «Заявка отправлена, ждём биржу». Это уже из курса «Статус: всё сложно».</div>
+</section>

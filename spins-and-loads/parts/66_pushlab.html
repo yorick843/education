@@ -1,0 +1,54 @@
+<section class="mod wide" id="pushlab" data-title="Конструктор push" data-group="Часть 5. Навигация и push" data-desc="Три новости, шесть ручек и шесть человек, которым вы их пошлёте" data-min="25-40" data-noterms>
+<style>.pc .bt,.pc .o{display:flex;flex-wrap:wrap;gap:7px}.pc button{min-height:44px;text-align:left;line-height:1.3}.pc [aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.pc fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 13px 12px;margin:0 0 10px;min-width:0}.pc legend{font-weight:600;font-size:15px;padding:0 5px}.pc .o button{font-size:15px;padding:6px 12px}.pc .pv{background:var(--hero);border-radius:14px;padding:14px;margin:12px 0;max-width:430px}.pc .tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px;margin-top:12px}.pc .tr>div{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:9px;padding:10px 13px;font-size:15px;line-height:1.4}.pc .tr>.g{border-left-color:var(--ok)}.pc .tr b{font-size:16px}.pc .tr small{display:block;color:var(--mut);font-size:14px;margin-bottom:5px}.pc .tr p{margin:5px 0 0;color:var(--mut)}</style>
+<h2>Конструктор push</h2>
+<p class="lead">Один и тот же push получат шесть человек. Один спит, другой на совещании, третий сменил телефон. Настройте так, чтобы никому не стало хуже.</p>
+<p>Новостей три, и правильные настройки у них <b>разные</b>. Начните с любой.</p>
+<div class="widget pc"><div class="bt" id="pcT"></div><p id="pcW" style="margin:12px 0 0"></p><div class="pv" id="pcP"></div><div id="pcK"></div><button type="button" id="pcG" style="background:var(--acc);color:var(--onacc);font-weight:600">Отправить</button><p id="pcS" style="font-weight:600;margin:14px 0 0" aria-live="polite"></p><div class="tr" id="pcO"></div></div>
+<script>{/*@push_engine.js*/
+/* Конструктор push: событие + настройки → что произошло с шестью людьми */
+const PSH=(()=>{
+const Q=[['who','Кому',[['all','На все телефоны, где клиент когда-либо входил'],['now','Только туда, где он вошёл сейчас']]],
+['text','Что видно на заблокированном экране',[['full','Всё: суммы, бумаги, имена'],['short','Суть без сумм и имён']]],
+['when','Когда',[['now','Сразу'],['day','С 9 до 21 по часам клиента'],['srv','С 9 до 21 по Москве']]],
+['ttl','Телефон выключен. Сколько хранить',[['long','Сколько получится, до четырёх недель'],['due','Пока новость ещё важна']]],
+['tap','Куда ведёт нажатие',[['home','На главный экран'],['deep','Прямо к делу']]],
+['alt','Клиент запретил уведомления',[['none','Ничего не делать'],['sms','Послать СМС'],['in','Показать в приложении при входе']]]];
+const E=[
+{k:'margin',t:'Не хватает залога до 18:00',w:'Если клиент не пополнит счёт до 18:00, брокер продаст часть его бумаг. Сейчас 11:00 по Москве.',urgent:1,loss:1,due:'до 18:00',full:'Пополните счёт на 214 000 ₽ до 18:00 мск, иначе продадим «Парусник»',short:'Нужно ваше внимание до 18:00 мск',late:'Пополните счёт до 18:00'},
+{k:'done',t:'Заявка исполнена',w:'Купили то, что клиент просил вчера. Он ждёт, но ничего не горит. Сейчас 7:05 по Москве, торги открылись рано.',urgent:1,due:'пару дней',full:'Куплено: «Парусник», 40 шт., 100 520 ₽',short:'Ваша заявка исполнена'},
+{k:'promo',t:'Акция: месяц без комиссии',w:'Приятно, но не срочно. Акция кончается завтра. Сейчас 18:30 по Москве.',promo:1,due:'до завтра',full:'Анна, месяц без комиссии: у вас 1,2 млн, сэкономите 900 ₽',short:'Месяц без комиссии'}];
+const run=(ev,p)=>{const A=[],o=(n,w,ok,t,why)=>A.push({n,w,ok,t,why});
+o('Анна','Год назад входила с телефона подруги и вышла',p.who==='now','now'===p.who?'На телефон подруги ничего не пришло':'Подруга читает: «'+(p.text==='full'?ev.full:ev.short)+'»',p.who==='now'?'':'После выхода телефон должен быть отвязан от клиента.');
+o('Борис','Телефон лежит экраном вверх на совещании',p.text==='short',p.text==='short'?`Коллеги видят: «${ev.short}»`:`Весь стол читает: «${ev.full}»`,p.text==='short'?'':'Деньги на чужих глазах. Подробности — после разблокировки.');
+let vt,vok,vw='';
+if(ev.k==='margin'){vok=p.when==='now'||p.when==='srv'||p.when==='day';vt='У неё уже 18:00, но в тексте сказано «мск»: семь часов в запасе'}
+else if(ev.k==='done'){vok=p.when!=='srv';vt=p.when==='srv'?'У неё 14:05, а пришло в 16:00: ждали, пока проснётся Москва':'У неё 14:05, узнала сразу';vw=vok?'':'Часы чужого города задержали новость на два часа.'}
+else{vok=p.when==='day';vt=p.when==='day'?'Получила в 9 утра по своему времени':'У неё 1:30 ночи. Проснулась ради скидки';vw=vok?'':'Реклама ночью — самый быстрый способ потерять разрешение.'}
+o('Вера','Живёт во Владивостоке, на семь часов впереди',vok,vt,vw);
+let gt,gok;if(ev.k==='margin'){gok=p.ttl==='due';gt=gok?'Включил телефон завтра: устаревшее не пришло, в приложении честная история':'Включил завтра и читает: «Пополните счёт до 18:00». Бумаги уже проданы'}
+else if(ev.k==='done'){gok=true;gt='Включил завтра: заявка исполнена, новость ещё годится'}
+else{gok=p.ttl==='due';gt=gok?'Включил послезавтра: про кончившуюся акцию ничего не пришло':'Включил послезавтра, обрадовался — а акция кончилась вчера'}
+o('Глеб','Телефон выключен, включит через день-два',gok,gt,gok?'':'У новости есть срок годности. Его надо задать.');
+let dt,dok,dw='';
+if(ev.k==='margin'){dok=p.alt==='sms';dt=p.alt==='sms'?'Получила СМС и успела':p.alt==='in'?'Открыла приложение вечером. Бумаги проданы':'Не узнала ничего. Бумаги проданы';dw=dok?'':'Когда человек теряет деньги, одного push мало.'}
+else if(ev.k==='done'){dok=p.alt==='in';dt=p.alt==='in'?'Зашла в приложение, там отметка':p.alt==='sms'?'СМС о каждой сделке. К вечеру их двадцать':'Нигде ни следа, полезла в историю';dw=dok?'':p.alt==='sms'?'Запретила уведомления, а получает их платно для вас и назойливо для неё.':'Новость должна быть видна и без push.'}
+else{dok=p.alt!=='sms';dt=p.alt==='sms'?'Запретила рекламу — получила её по СМС':'Ничего назойливого не случилось';dw=dok?'':'Это уже повод для жалобы регулятору.'}
+o('Дина','Запретила уведомления в настройках',dok,dt,dw);
+o('Егор','Нажал на уведомление',p.tap==='deep',p.tap==='deep'?({margin:'Открылся экран пополнения с готовой суммой',done:'Открылась та самая заявка',promo:'Открылись условия акции'})[ev.k]:'Попал на главный экран и ищет, о чём шла речь',p.tap==='deep'?'':'Обещали дело — ведите к делу.');
+return A};
+return{Q,E,run}})();
+/*@end*/
+const $=i=>document.getElementById(i),P0={who:'all',text:'full',when:'now',ttl:'long',tap:'home',alt:'none'};let i=0,p={...P0},ran=0;const done=new Set();
+const draw=()=>{const ev=PSH.E[i];$('pcT').innerHTML=PSH.E.map((e,j)=>`<button type="button" data-j="${j}" aria-pressed="${i===j}">${done.has(j)?'✓ ':''}${e.t}</button>`).join('');$('pcT').querySelectorAll('button').forEach(b=>b.onclick=()=>{i=+b.dataset.j;p={...P0};ran=0;draw()});
+$('pcW').textContent=ev.w;$('pcP').innerHTML=UI.push('Тихая гавань',ev[p.text]);
+$('pcK').innerHTML=PSH.Q.map(([k,t,o])=>`<fieldset><legend>${t}</legend><div class="o">${o.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${p[k]===v}">${l}</button>`).join('')}</div></fieldset>`).join('');$('pcK').querySelectorAll('button').forEach(b=>b.onclick=()=>{p[b.dataset.k]=b.dataset.v;ran=0;draw();$('pcK').querySelector(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`).focus()});
+if(!ran){$('pcO').innerHTML='';$('pcS').textContent=done.size===3?'Все три новости настроены.':'';return}const R=PSH.run(ev,p),n=R.filter(x=>x.ok).length;$('pcO').innerHTML=R.map(x=>`<div class="${x.ok?'g':''}"><b>${x.ok?'✓':'✗'} ${x.n}</b><small>${x.w}</small>${x.t}${x.why?`<p>${x.why}</p>`:''}</div>`).join('');$('pcS').textContent=`Довольны ${n} из 6.`+(n===6?done.size===3?' Все три новости настроены. Сравните, чем они отличаются.':' Эта готова, берите следующую.':'')};
+$('pcG').onclick=()=>{ran=1;if(PSH.run(PSH.E[i],p).every(x=>x.ok))done.add(i);draw()};draw()}</script>
+<h3>Чем отличались ответы</h3>
+<table class="stack"><tr><th></th><th>Не хватает залога</th><th>Заявка исполнена</th><th>Акция</th></tr>
+<tr><td><b>Когда</b></td><td>Сразу</td><td>Сразу</td><td>Днём, по часам клиента</td></tr>
+<tr><td><b>Срок</b></td><td>До 18:00 мск</td><td>Пара дней не повредит</td><td>До конца акции</td></tr>
+<tr><td><b>Запретили push</b></td><td>СМС: человек теряет деньги</td><td>Отметка в приложении</td><td>Ничего или отметка. СМС нельзя</td></tr>
+<tr><td><b>Одинаково у всех</b></td><td colspan="3">Только туда, где вошёл сейчас. Без сумм. Прямо к делу</td></tr></table>
+<div class="note"><b>Последняя строка — готовое общее правило</b>Его пишут один раз на всё приложение. А три верхние заполняют для каждого push заново: это и есть работа аналитика.</div>
+</section>
