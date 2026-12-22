@@ -1,0 +1,60 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, книги, статьи, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Три вопроса</h4><p>Что действует? Что изменилось? Почему так? Отвечать должен документ, а не человек.</p></div>
+<div class="card"><h4>Один адрес</h4><p>Git — текст требования. Jira — кто и когда. Confluence — копия от робота.</p></div>
+<div class="card"><h4>В git или нет</h4><p>Надо согласовывать? Нужна прошлая версия? Два «да» — в git.</p></div>
+<div class="card"><h4>Переезд</h4><p>Разобрать правки в Word → перевести как есть → причесать → разложить → править → погасить старое.</p></div>
+<div class="card"><h4>Номер</h4><p>LIM-03. Не меняется, другому не отдаётся. Снятое остаётся строкой.</p></div>
+<div class="card"><h4>Перед PR</h4><p><code>git grep -n -E "600.{0,2}000"</code>, <code>git diff main...HEAD --stat</code>, перечитать своё.</p></div>
+<div class="card"><h4>Описание</h4><p>Зачем · что изменилось · чего не менял · основание · кому что смотреть · не знаю.</p></div>
+<div class="card"><h4>Ревью</h4><p>Описание → файлы → красное → зелёное → чего нет в диффе.</p></div>
+<div class="card"><h4>Пометки</h4><p>Блокирует. Вопрос. Мелочь. Остались мелочи — одобряйте.</p></div>
+<div class="card"><h4>Три состояния</h4><p>Ветка — спорим. main — согласовано. Метка — действует.</p></div>
+<div class="card"><h4>Выпуск</h4><p>Ветка от прошлой метки → cherry-pick от старых к новым → прочесть целиком → метка, когда вышло.</p></div>
+<div class="card"><h4>Срочно</h4><p>Ветка от метки → 1.4.1 → <b>вернуть в main</b>.</p></div>
+<div class="card"><h4>История</h4><p><code>git show v1.3.0:файл</code> · <code>git blame -w</code> · <code>git log -S</code> · <code>git tag --contains</code></p></div>
+<div class="card"><h4>Агент</h4><p>Своя ветка, своя папка, копия на сервере. Сливать нельзя. «Найди и покажи», а не «исправь везде».</p></div>
+<div class="card"><h4>Проверка агента</h4><p>Список файлов → красное → числа и «не» → источники → отчёт последним.</p></div>
+<div class="card"><h4>Защита main</h4><p>Только PR, без переписывания, без удаления, зелёная сборка. Строгость по риску.</p></div>
+<div class="card"><h4>Уход</h4><p>Передать PR и роли. Спросить: «Что работает от твоего имени?» Отозвать токены.</p></div></div>
+<div class="more" data-checked="2026-12-23">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> прочтите рассказ о неудаче, потом найдите в своём BRD три копии одного числа. После этого переезд перестанет казаться чужой прихотью.</p>
+<h3>Чужой опыт на русском</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/articles/824866/" target="_blank" rel="noopener">Как мы пытались в Docs as code и проиграли</a><br><small>Хабр, 2024 · бесплатно</small></td><td>Честный рассказ об отказе. Прочтите до переезда, а не после</td><td><a href="#notall">Что не класть</a>, <a href="#diff">Дифф</a></td></tr>
+<tr><td><a href="https://habr.com/ru/amp/publications/1035488/" target="_blank" rel="noopener">Как 100+ авторов пишут 100+ процессов в 3 версиях</a><br><small>Хабр, блог Gramax, 2026 · бесплатно</small></td><td>Три версии через ветки и что пришлось ослабить</td><td><a href="#notall">Что не класть</a>, <a href="#states">Три состояния</a>, <a href="#slow">Согласование</a></td></tr>
+<tr><td><a href="https://habr.com/ru/articles/1109110/" target="_blank" rel="noopener">Docs-as-code на максималках</a><br><small>Хабр, пять частей, 2026 · бесплатно</small></td><td>Bitbucket, Jira и выкладка в Confluence у системных аналитиков. Там main — то, что работает</td><td><a href="#states">Три состояния</a>, <a href="#conf">Confluence</a>, <a href="#jira">Jira</a></td></tr>
+<tr><td><a href="https://habr.com/ru/companies/barsgroup/articles/1027168/" target="_blank" rel="noopener">Документация как «код»: хаос версий и GitLab</a><br><small>Хабр, БАРС Груп, 2026 · бесплатно</small></td><td>Требования по ГОСТу и несколько выпусков сразу</td><td><a href="#release">Выпуск</a>, <a href="#tree">Папки</a></td></tr>
+<tr><td><a href="https://habr.com/ru/articles/1123400/" target="_blank" rel="noopener">Чем забилось контекстное окно аналитика</a><br><small>Хабр, декабрь 2026 · бесплатно</small></td><td>Постановки в git, правила и скиллы для ИИ рядом с ними</td><td><a href="#rules">Правила для ИИ</a>, <a href="#agent">Агент</a></td></tr>
+</table>
+<h3>Документация, к которой возвращаются</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://confluence.atlassian.com/bitbucketserver104/checks-for-merging-pull-requests-1822591164.html" target="_blank" rel="noopener">Проверки перед слиянием в Bitbucket Data Center</a><br><small>Atlassian · на английском · бесплатно</small></td><td>Все проверки одним списком</td><td><a href="#protect">Кто сливает</a>, <a href="#protlab">Защити ветку</a></td></tr>
+<tr><td><a href="https://confluence.atlassian.com/bitbucketserver104/code-owners-1822591060.html" target="_blank" rel="noopener">Владельцы кода в Bitbucket Data Center</a><br><small>Atlassian · на английском · бесплатно</small></td><td>Как писать CODEOWNERS и группы ревьюеров</td><td><a href="#protect">Кто сливает</a></td></tr>
+<tr><td><a href="https://docs.gitlab.com/user/project/merge_requests/approvals" target="_blank" rel="noopener">Одобрения в GitLab</a><br><small>GitLab · на английском · бесплатно</small></td><td>Что обязывает каждый тариф</td><td><a href="#protect">Кто сливает</a></td></tr>
+<tr><td><a href="https://github.com/kovetskiy/mark" target="_blank" rel="noopener">mark: Markdown в Confluence</a><br><small>GitHub · на английском · бесплатно</small></td><td>Инструмент выкладки с примерами для сборки</td><td><a href="#conf">Confluence</a></td></tr>
+<tr><td><b>Руководство pandoc</b><br><small>pandoc.org · на английском · бесплатно</small></td><td>Раздел о ключе --track-changes и о таблицах</td><td><a href="#word">Из Word</a></td></tr>
+</table>
+<h3>Про ревью и письмо</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/" target="_blank" rel="noopener">Лучшие приёмы ревью</a><br><small>SmartBear · на английском · бесплатно</small></td><td>Откуда взялись 200–400 строк</td><td><a href="#diff">Дифф</a>, <a href="#rev">Ревью</a></td></tr>
+<tr><td><b>How to Do a Code Review</b><br><small>Google, раздел engineering practices · на английском · бесплатно</small></td><td>Как одобрять несовершенное и не спорить о вкусе. Почти всё верно и для требований</td><td><a href="#rev">Ревью</a>, <a href="#slow">Согласование</a></td></tr>
+<tr><td><b>Энн Джентл. Docs Like Code</b><br><small>Книга · на английском · платно</small></td><td>Первая книга о подходе. Полезны главы о людях, а не об инструментах</td><td><a href="#why">Какая версия</a>, <a href="#notall">Что не класть</a></td></tr>
+</table>
+<h3>Требования и ИИ</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener">OpenSpec</a><br><small>GitHub · на английском · бесплатно</small></td><td>Посмотрите, как разработчики раскладывают требование для агента</td><td><a href="#rules">Правила для ИИ</a></td></tr>
+<tr><td><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">GitHub Spec Kit</a><br><small>GitHub · на английском · бесплатно</small></td><td>То же от GitHub, с большим числом шагов</td><td><a href="#rules">Правила для ИИ</a></td></tr>
+</table>
+<h3>Попробовать руками</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><b>Git happens</b><br><small>Первый курс · бесплатно</small></td><td>Команды, конфликты и аварии: модули «Реши конфликт» и «Авария»</td><td><a href="#path">От задачи</a>, <a href="#release">Выпуск</a></td></tr>
+<tr><td><b>Свой BRD</b><br><small>У вас уже есть</small></td><td>Лучший материал из списка. Переведите одну главу и посчитайте, сколько раз в ней повторяется главное число</td><td><a href="#word">Из Word</a>, <a href="#ids">Номера</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 23 декабря 2026 года, открывались не все. У материалов без ссылки ищите по названию.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>

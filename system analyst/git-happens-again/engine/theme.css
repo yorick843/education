@@ -1,0 +1,9 @@
+/* Палитра и шрифты курса. Меняются под тему курса; остальной CSS берёт цвета только отсюда.
+   Шрифт обязан поддерживать язык курса: у многих шрифтов Google нет кириллицы. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17100d);--ink:light-dark(#21130d,#f6ece7);--mut:light-dark(#6b554b,#c0aca3);
+--acc:light-dark(#b83a0c,#ff9b70);--acc2:light-dark(#8a2905,#ffc3a8);--onacc:light-dark(#ffffff,#331002);
+--soft:light-dark(#fdeee6,#3a2015);--line:light-dark(#ead8cf,#503a30);--panel:light-dark(#fdf8f5,#221814);
+--code:#241712;--codeink:#f8e9e1;--ok:light-dark(#2f7a1c,#93d46a);--warn:light-dark(#8a5200,#f0b14a);
+--bad:light-dark(#ad1f3f,#ff7f93);--blue:light-dark(#1f5fd1,#7aa7ff);--hero:#7f2606;--heroink:#ffffff;
+--txt:"Golos Text",system-ui,sans-serif;--hd:"Sofia Sans Condensed","Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}

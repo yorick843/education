@@ -1,0 +1,14 @@
+<section class="mod wide" id="protlab" data-title="Защити ветку" data-group="Часть 7. Руководителю" data-desc="Тренажёр: настройте правила main и переживите месяц из двенадцати событий" data-min="20-30" data-noterms>
+<style>#prW .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px;margin:12px 0}#prW .set>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px}#prW .set b{display:block;margin-bottom:6px;font-size:15.5px}#prW .set button{padding:4px 12px}#prW .set .x{color:var(--mut);font-size:14.5px}</style>
+<h2>Защити ветку</h2>
+<p class="lead">Вы — владелец репозитория требований. Впереди месяц. В нём будет одна ночь, одна спешка, один агент и один Пётр.</p>
+<p>Выберите сервис, расставьте правила и нажмите «Прожить месяц». Десять событий надо остановить, два — пропустить. Слишком строгие правила — тоже ошибка.</p>
+<div class="gw" id="prW"></div>
+<h3>Что видно по трём площадкам</h3>
+<p>На Bitbucket Data Center и платном GitLab одобрения держит сервер. На бесплатном GitLab их не обязать, и единственный выход — отдать право слияния двоим. Это работает, но у способа есть цена: двое становятся узким местом и должны знать, кто за какой раздел отвечает.</p>
+<script>{const R=document.getElementById('prW'),N={bb:'Bitbucket Data Center',gl:'GitLab Free',gp:'GitLab Premium'},D={pr:0,hist:0,del:0,build:0,thr:0,appr:0,own:0,reset:0,mt:0,agent:1,over:2};let p='bb',S={...D},run=false;
+const draw=()=>{const res=PRE.map(e=>{const go=e[2](S);return[go,go===!e[1]]}),n=res.filter(x=>x[1]).length;
+R.innerHTML=`<div class="row">${Object.entries(N).map(([k,v])=>`<button type="button" data-p="${k}" class="${k===p?'on':''}" aria-pressed="${k===p}">${v}</button>`).join('')}</div><div class="set">${Object.entries(PRS).map(([k,[t]])=>`<div><b>${t}</b>${PRN[p][k]?'<span class="x">На этом тарифе нельзя</span>':(PRV[k]||['нет','да']).map((v,j)=>`<button type="button" data-k="${k}" data-v="${j}" class="${S[k]===j?'on':''}" aria-pressed="${S[k]===j}">${v}</button>`).join(' ')}</div>`).join('')}</div>
+<div class="row"><button type="button" class="pri" data-a="go">Прожить месяц</button><button type="button" data-a="r">Сбросить</button></div><div aria-live="polite">${run?`<div class="out ${n===12?'y':'n'}"><b>${n} из 12.</b> ${n===12?'Месяц прошёл скучно. Это и есть хорошая защита.':!res[10][1]||!res[11][1]?'Есть перебор: правила остановили и полезное.':'Ниже видно, что проскочило.'}</div>${PRE.map((e,i)=>`<div class="it ${res[i][1]?'y':'n'}"><b>${i+1}. ${e[0]}</b><small class="w">${res[i][0]?e[3]:e[4]}</small></div>`).join('')}`:''}</div>`};
+R.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.p){p=d.p;for(const k in PRN[p])S[k]=0;run=false}else if(d.k){S[d.k]=+d.v;run=false}else if(d.a==='go')run=true;else if(d.a==='r'){S={...D};run=false}else return;const y=scrollY;draw();scrollTo(0,y)});draw()}</script>
+</section>
