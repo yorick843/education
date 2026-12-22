@@ -1,0 +1,17 @@
+<section class="mod wide" id="buglab" data-title="Найди ошибку" data-group="Часть 2. Алгоритмы" data-desc="Тренажёр: пять чужих алгоритмов, в каждом что-то одно не так" data-min="10-15" data-noterms>
+<h2>Найди ошибку</h2>
+<p class="lead">Пять алгоритмов. Каждый кто-то проверил глазами и сказал «вроде нормально».</p>
+<p>Сначала нажмите «Запустить» и сравните, что надо и что вышло. Потом пройдите алгоритм по строкам с листком бумаги и нажмите на строку, в которой ошибка. После находки запустите исправленный.</p>
+<div class="gw widget" id="bgW"></div>
+<h3>Пять ошибок, которые встречаются всегда</h3>
+<table class="stack"><tr><th>Ошибка</th><th>Вопрос, который её ловит</th></tr>
+<tr><td>Вечный цикл</td><td>Что меняется на каждом круге?</td></tr>
+<tr><td>Промах на единицу</td><td>Сколько получится, если посчитать на пальцах?</td></tr>
+<tr><td>Пустой список</td><td>А если их ноль?</td></tr>
+<tr><td>Потерянный остаток</td><td>Куда делось то, что отбросили?</td></tr>
+<tr><td>Неверный порядок</td><td>Не посчитано ли что-то до того, как изменилось?</td></tr></table>
+<script>{const R=document.getElementById('bgW'),S=BG.map(()=>({ran:0,pick:0,ok:0,fx:0}));let i=0;const e=s=>s.replace(/</g,'&lt;');
+const code=(b,s)=>{let c=b.c.slice();if(s.ok){if(b.swap)[c[1],c[2]]=[c[2],c[1]];else c[b.bad[0]-1]=b.fix}return c};
+const d=()=>{const b=BG[i],s=S[i];R.innerHTML=`<div class="row">${BG.map((x,j)=>`<button type="button" data-p="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}">${j+1}${S[j].ok?' ✓':''}</button>`).join('')}</div><h3 style="margin:.3em 0">${b.t}</h3><p>${b.d}</p><ol style="list-style:none;margin:0;padding:8px 0;background:var(--code);border-radius:10px">${code(b,s).map((l,k)=>`<li><button type="button" data-k="${k+1}" ${s.ok?'disabled':''} style="display:block;width:100%;text-align:left;border:0;border-radius:0;opacity:1;font:15px/1.5 var(--mono);padding:8px 12px 8px ${14+l.search(/\S/)*9}px;overflow-wrap:anywhere;${s.ok&&b.bad.includes(k+1)?'background:#93d46a;color:#14202b':s.pick===k+1&&!s.ok?'background:#ff9d94;color:#14202b':'background:none;color:var(--codeink)'}">${k+1}. ${e(l.trim())}</button></li>`).join('')}</ol><div class="row"><button type="button" class="${s.ok&&!s.fx||!s.ran?'pri':''}" data-a="run">${s.ok?'Запустить исправленный':'Запустить'}</button></div><div aria-live="polite">${s.ran?`<div class="out ${s.fx?'y':''}"><b>Надо:</b> ${b.w}<br><b>Вышло:</b> ${b.run(s.fx)}</div>`:''}${s.pick?`<div class="out ${s.ok?'y':'n'}">${s.ok?'<b>Нашли.</b> '+b.why:'Эта строка работает верно. Проверьте, какие числа в неё приходят и какие уходят.'}</div>`:''}</div>${s.ok&&i<4?'<div class="row"><button type="button" class="pri" data-a="n">Следующий →</button></div>':s.ok&&S.every(x=>x.ok)?'<p class="st">Все пять найдены. Дайте эти алгоритмы коллеге и засеките время.</p>':''}`};
+R.onclick=ev=>{const t=ev.target.closest('button')?.dataset;if(!t)return;const s=S[i];if(t.p)i=+t.p;else if(t.k){s.pick=+t.k;s.ok=+BG[i].bad.includes(+t.k)}else if(t.a==='run'){s.ran=1;s.fx=s.ok}else i++;const y=scrollY;d();scrollTo(0,y)};d()}</script>
+</section>

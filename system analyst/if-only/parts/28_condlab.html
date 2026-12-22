@@ -2,7 +2,7 @@
 <h2>Где условие врёт</h2>
 <p class="lead">Задумали одно, записали почти то же самое. Найдите, кто пострадает от слова «почти».</p>
 <p>Для каждого правила даны задумка, запись и несколько случаев. Ровно в одном из них запись отвечает не так, как задумано. Проведите каждый случай по записи сверху вниз, как машина, и укажите его.</p>
-<div class="gw" id="cdW"></div>
+<div class="gw widget" id="cdW"></div>
 <script>{const R=document.getElementById('cdW'),A=CD.map(()=>null),F=CD.map(()=>null);let i=0;
 const bad=c=>c[3].findIndex(k=>c[4](k[1])!==c[5](k[1]));
 const d=()=>{const c=CD[i],b=bad(c),ok=A[i]===b,n=F.filter((x,j)=>x===bad(CD[j])).length;R.innerHTML=`<div class="row">${CD.map((_,j)=>`<button type="button" data-p="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}">${j+1}${A[j]===bad(CD[j])?' ✓':''}</button>`).join('')}</div><h3 style="margin:.3em 0">${c[0]}</h3><p><b>Задумано:</b> ${c[1]}</p><pre>${c[2].replace(/</g,'&lt;')}</pre><p class="st">Где запись ошибётся?</p><div class="row">${c[3].map((k,j)=>`<button type="button" data-k="${j}" class="${A[i]===j?'on':''}">${k[0]}</button>`).join('')}</div><div aria-live="polite">${A[i]===null?'':`<div class="out ${ok?'y':'n'}">${ok?'<b>Нашли.</b> '+c[6]:'Здесь запись и задумка отвечают одинаково. Проверьте следующий.'}</div>`}</div><div class="row">${ok&&i<7?'<button type="button" class="pri" data-a="1">Следующее →</button>':''}<span class="st">С первой попытки: ${n} из 8</span></div>`};

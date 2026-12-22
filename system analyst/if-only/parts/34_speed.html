@@ -7,7 +7,22 @@
 <tr><td><b>Каждый с каждым</b></td><td>Для каждого нашего платежа пролистать весь список банка</td><td>Строк × строк</td></tr>
 <tr><td><b>Сначала отсортировать оба</b></td><td>Потом идти по двум спискам рядом, как двумя пальцами</td><td>Строк × немножко</td></tr>
 <tr><td><b>Словарь</b></td><td>Разложить банк по ячейкам с номерами. Для каждого нашего открыть одну ячейку</td><td>Примерно две на строку</td></tr></table>
-<div class="gw" id="spW"></div>
+<div class="gw widget" id="spW"></div>
+<h3>Посмотрите сами</h3>
+<p>Наши платежи и список банка. Нужно найти, чего нет у нас и чего нет у них. Сначала <b>двумя пальцами</b>: оба списка по порядку, палец стоит на первой строке каждого.</p>
+<div id="mgA"></div>
+<p>Каждый шаг сдвигает хотя бы один палец, и назад они не ходят. Поэтому шагов не больше, чем строк в двух списках вместе.</p>
+<p>Теперь <b>словарём</b>. Порядок не нужен: у каждого номера своя ячейка.</p>
+<div id="dcA"></div>
+<div class="fig"><div class="cap">Сверка со словарём схемой</div><pre class="mermaid">flowchart LR
+  A[Разложить банк<br/>по ячейкам] --> B{Есть ещё<br/>наш платёж?}
+  B -- да --> C{Ячейка<br/>нашлась?}
+  C -- да --> D[Отметить]
+  C -- нет --> E[Записать:<br/>нет у банка]
+  D --> B
+  E --> B
+  B -- нет --> F([Без отметки:<br/>нет у нас])</pre>
+<p class="how">Как читать: слева направо. Средняя часть — круг, его проходят для каждого нашего платежа. Последний блок легко забыть, и тогда лишние платежи банка не найдёт никто.</p></div>
 <h3>Как называют рост</h3>
 <table class="stack"><tr><th>Запись</th><th>Данных вдвое больше — времени…</th><th>Пример</th></tr>
 <tr><td>O(1)</td><td>Столько же</td><td>Открыть ячейку словаря</td></tr>
@@ -29,5 +44,12 @@
 <div class="ana"><b>Аналогия</b>Гардероб. Без номерков гардеробщик ходит вдоль всех пальто. С номерком идёт прямо к крючку.<small>Где аналогия хромает: номерок помогает, только если спросили по номеру. «Найдите синее пальто» — и он снова идёт вдоль всех.</small></div>
 <div class="quiz" data-q="speed"></div>
 <script>{const R=document.getElementById('spW'),V=[100,1000,10000,100000,1000000];R.innerHTML='<label style="font-weight:600">Строк в каждом списке: <output></output><input type="range" min="0" max="4" value="0" style="width:100%;accent-color:var(--acc);min-height:36px"></label><div class="o"></div><p style="font-size:14.5px;color:var(--mut);margin:6px 0 0">Считаем, что машина делает 100 миллионов взглядов в секунду. Настоящая может быть быстрее или медленнее, но соотношение останется.</p>';
-const t=s=>s<.001?'мгновенно':s<1?'доли секунды':s<60?Math.round(s)+' с':s<3600?'около '+Math.round(s/60)+' мин':'около '+(s/3600).toFixed(1).replace('.',',')+' ч',r=R.querySelector('input'),d=()=>{const n=V[r.value],L=[['Каждый с каждым',n*n],['Отсортировать оба',Math.round(2*n*Math.log2(n)+2*n)],['Словарь',2*n]],m=Math.log10(1e12);R.querySelector('output').textContent=num(n);R.querySelector('.o').innerHTML=L.map(([a,x])=>`<div style="margin:12px 0"><b>${a}</b>: ${num(x)} взглядов, <b>${t(x/1e8)}</b><div style="height:12px;border-radius:6px;background:var(--line);margin-top:4px"><div style="height:100%;border-radius:6px;background:var(${x>1e10?'--bad':'--acc'});width:${Math.max(1,Math.log10(x)/m*100)}%"></div></div></div>`).join('')+'<p style="font-size:14.5px;color:var(--mut);margin:0">Длина полосок сжата: в честном масштабе верхняя не поместилась бы на экран.</p>'};r.oninput=d;d()}</script>
+const t=s=>s<.001?'мгновенно':s<1?'доли секунды':s<60?Math.round(s)+' с':s<3600?'около '+Math.round(s/60)+' мин':'около '+(s/3600).toFixed(1).replace('.',',')+' ч',r=R.querySelector('input'),d=()=>{const n=V[r.value],L=[['Каждый с каждым',n*n],['Отсортировать оба',Math.round(2*n*Math.log2(n)+2*n)],['Словарь',2*n]],m=Math.log10(1e12);R.querySelector('output').textContent=num(n);R.querySelector('.o').innerHTML=L.map(([a,x])=>`<div style="margin:12px 0"><b>${a}</b>: ${num(x)} взглядов, <b>${t(x/1e8)}</b><div style="height:12px;border-radius:6px;background:var(--line);margin-top:4px"><div style="height:100%;border-radius:6px;background:var(${x>1e10?'--bad':'--acc'});width:${Math.max(1,Math.log10(x)/m*100)}%"></div></div></div>`).join('')+'<p style="font-size:14.5px;color:var(--mut);margin:0">Длина полосок сжата: в честном масштабе верхняя не поместилась бы на экран.</p>'};r.oninput=d;d()}
+{const X=[101,103,104,107],Y=[101,102,104,108],show=(i,j,o)=>'<b>Наши</b>'+CL(X,Object.fromEntries(X.map((_,k)=>[k,k<i?'o':k===i?'h':''])))+'<b>Банк</b>'+CL(Y,Object.fromEntries(Y.map((_,k)=>[k,k<j?'o':k===j?'h':''])))+`<p style="margin:4px 0 0"><b>Нашли:</b> ${o.join(', ')||'пока ничего'}</p>`;
+const F=[[1,show(0,0,[]),'Пальцы на первых строках.']];let i=0,j=0,o=[];while(i<X.length&&j<Y.length){const a=X[i],b=Y[j];let l,t;if(a===b){i++;j++;l=3;t=`${a} и ${b} равны. Пара сошлась, двигаем оба пальца.`}else if(a<b){o=[...o,a+' нет у банка'];i++;l=4;t=`${a} меньше ${b}. Дальше у банка только больше, значит, ${a} там уже не встретится.`}else{o=[...o,b+' нет у нас'];j++;l=5;t=`${b} меньше ${a}. Значит, у нас ${b} нет.`}F.push([[2,l],show(i,j,o),t])}
+const rest=[...X.slice(i).map(x=>x+' нет у банка'),...Y.slice(j).map(x=>x+' нет у нас')];o=[...o,...rest];F.push([6,show(X.length,Y.length,o),'Один список кончился. Всё, что осталось во втором, пары не имеет.']);
+AN('mgA',['палец на первую строку каждого списка','пока ни один список не кончился:','  номера равны: сошлось, сдвинуть оба','  наш меньше: его нет у банка, сдвинуть наш','  банковский меньше: его нет у нас, сдвинуть банковский','всё, что осталось в другом списке: без пары'],F);
+const U=[107,101,104,103],V=[104,108,101,102],m={},G=[],sh=(k,o)=>'<b>Наши, как пришли</b>'+CL(U,Object.fromEntries(U.map((_,q)=>[q,q<k?'o':q===k?'h':''])))+'<b>Ячейки банка</b>'+CL(V.map(x=>x+(m[x]?' ✓':'')),Object.fromEntries(V.map((x,q)=>[q,m[x]?'g':''])))+`<p style="margin:4px 0 0"><b>Нашли:</b> ${o.join(', ')||'пока ничего'}</p>`;let q=[];
+G.push([1,sh(-1,q),'Четыре номера банка лежат по ячейкам. Порядок неважен.']);U.forEach((x,k)=>{const h=V.includes(x);if(h)m[x]=1;else q=[...q,x+' нет у банка'];G.push([[2,h?3:4],sh(k,q),h?`Открываем ячейку ${x}: есть. Отмечаем.`:`Ячейки ${x} нет. Остальные не листаем.`])});q=[...q,...V.filter(x=>!m[x]).map(x=>x+' нет у нас')];G.push([5,sh(4,q),'Два номера остались без отметки. Их нет у нас.']);
+AN('dcA',['разложить список банка по ячейкам','для каждого нашего платежа:','  ячейка есть: отметить','  ячейки нет: нет у банка','ячейки без отметки: нет у нас'],G)}</script>
 </section>
