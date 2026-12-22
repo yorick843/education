@@ -1,0 +1,81 @@
+<section class="mod wide" id="play" data-title="Проигрыватель BPMN" data-group="Часть 3. BPMN" data-desc="Семь схем, шесть из них с ошибкой. Двигайте фишку и доведите процесс до беды, а потом почините" data-min="40-60" data-noterms>
+<style>.pl{border:1px solid var(--line);border-radius:12px;padding:15px;margin:0 0 14px;min-width:0}.pl h3{margin:0 0 6px;font-size:20px}.pl .tb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pl .tb button{min-height:44px;font-size:14px;padding:6px 11px}.pl .tb button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.pl .mv{display:flex;flex-direction:column;gap:7px;margin-top:10px}.pl .mv button{text-align:left;min-height:44px;padding:8px 13px;line-height:1.35}.pl .rs{border-radius:8px;padding:11px 14px;margin:10px 0 0;font-size:16px;background:var(--soft)}.pl .rs.b{background:color-mix(in srgb,var(--bad) 13%,var(--bg))}.pl .rs.g{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.pl .hs{font-size:14.5px;color:var(--mut);margin:10px 0 0}.pl circle.tk{transition:none}</style>
+<h2>Проигрыватель BPMN</h2>
+<p class="lead">Красная точка — фишка. Нажимайте, что произошло, и смотрите, куда она пойдёт. В шести схемах спрятана ошибка: доведите процесс до беды, а потом включите исправленную.</p>
+<p>Беда бывает трёх видов: <b>завис</b> (фишка есть, а идти ей некуда), <b>сделано дважды</b> и <b>кончился без результата</b>.</p>
+<div class="widget"><div class="pl"><div class="tb" id="plT"></div><h3 id="plN"></h3><p id="plW" style="margin:0 0 10px"></p><div class="tb" id="plV"></div><div class="scroll"><svg id="plS"></svg></div><div id="plR" aria-live="polite"></div><div class="mv" id="plM"></div><p class="hs" id="plH"></p><p style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0"><button type="button" id="plZ">Сначала</button><button type="button" id="plU">Шаг назад</button></p></div>
+<div class="pl"><h3>Что пройдено</h3><p id="plP" style="margin:0"></p></div></div>
+<script>{/*@tok_engine.js*/
+/* Фишки на схеме процесса. Фишка: {at,via}. Правила — упрощение BPMN 2.0 для одного экземпляра. */
+const TOK=(()=>{
+const prep=D=>{const out={},inn={};for(const k in D.n)out[k]=[],inn[k]=[];(D.e||[]).forEach(E=>{const[s,o]=Array.isArray(E)?E:[E,{}];if(o.k==='m'||o.k==='a'||o.k==='da')return;const[pr,l]=s.split('|'),[a,b]=pr.split('>');out[a].push({a,b,l,e:pr});inn[b].push(pr)});const att={};for(const k in D.n)if(D.n[k].on)(att[D.n[k].on]=att[D.n[k].on]||[]).push(k);return{D,out,inn,att}};
+const nm=n=>(n.l||'').replace(/\|/g,' ');
+const go=(G,S,e)=>{const n=G.D.n[e.b];if(n.t==='n'){S.log.push(['end',e.b]);S.ends[e.b]=(S.ends[e.b]||0)+1;S.trail.push(e.e);if(n.m==='term'){S.tok=[];S.killed=1}return}S.tok.push({at:e.b,via:e.e,id:S.id++});S.trail.push(e.e)};
+const copy=S=>({tok:S.tok.map(t=>({...t})),ends:{...S.ends},done:{...S.done},log:[],trail:[],id:S.id,rem:{...S.rem},never:{...S.never}});
+const reach=(G,from,to,seen=new Set())=>{if(seen.has(from))return false;seen.add(from);const nx=[...G.out[from].map(e=>e.b),...(G.att[from]||[]).flatMap(b=>G.out[b].map(e=>e.b))];return nx.some(b=>b===to||reach(G,b,to,seen))};
+/* сами срабатывают: слияния, параллельный шлюз, брошенные события */
+const settle=(G,S)=>{for(let g=0;g<200;g++){let ch=0;for(const t of S.tok){const n=G.D.n[t.at],O=G.out[t.at];if(n.t==='g'){const joins=G.inn[t.at].length>1;
+if(n.k==='+'){const need=G.inn[t.at],take=[];if(need.every(v=>{const q=S.tok.find(z=>z.at===t.at&&z.via===v&&!take.includes(z));if(q)take.push(q);return q})){S.tok=S.tok.filter(z=>!take.includes(z));O.forEach(e=>go(G,S,e));ch=1}}
+else if(n.k==='o'&&joins){if(!S.tok.some(z=>z.at!==t.at&&reach(G,z.at,t.at))){S.tok=S.tok.filter(z=>z.at!==t.at);O.forEach(e=>go(G,S,e));ch=1}}
+else if(O.length===1&&n.k==='x'){S.tok=S.tok.filter(z=>z!==t);go(G,S,O[0]);ch=1}}
+else if(n.t==='s'||n.t==='i'&&(n.th||!n.m)){S.tok=S.tok.filter(z=>z!==t);O.forEach(e=>go(G,S,e));ch=1}
+if(ch)break}if(!ch)break}return S};
+const start=G=>{const s=Object.keys(G.D.n).find(k=>G.D.n[k].t==='s');return settle(G,{tok:[{at:s,via:'',id:0}],ends:{},done:{},log:[],trail:[],id:1,rem:{},never:{}})};
+const moves=(G,S)=>{const M=[],seen=new Set();for(const t of S.tok){const key=t.at+'|'+(G.D.n[t.at].t==='g'?t.via:'');if(seen.has(key))continue;seen.add(key);const n=G.D.n[t.at],O=G.out[t.at];
+if(n.t==='t'){M.push({t:t.id,k:'do',l:'Сделано: '+nm(n)});(G.att[t.at]||[]).forEach(b=>{if(!(G.D.n[b].ni&&S.rem[b]))M.push({t:t.id,k:'b',b,l:nm(G.D.n[b])})})}
+else if(n.t==='i'){if(!S.never[t.at]){M.push({t:t.id,k:'ev',l:'Случилось: '+nm(n)});if(n.may)M.push({t:t.id,k:'no',l:'Так и не случилось: '+nm(n)})}}
+else if(n.t==='g'&&n.k==='x'&&O.length>1)O.forEach((e,i)=>M.push({t:t.id,k:'x',i,l:(nm(n)?nm(n)+' — ':'')+(e.l||nm(G.D.n[e.b]))}));
+else if(n.t==='g'&&n.k==='e')O.forEach((e,i)=>M.push({t:t.id,k:'e',i,l:'Случилось первым: '+nm(G.D.n[e.b])}));
+else if(n.t==='g'&&n.k==='o'&&O.length>1)for(let m=1;m<1<<O.length;m++)M.push({t:t.id,k:'o',m,l:'Нужны: '+O.filter((_,i)=>m>>i&1).map(e=>e.l).join(' + ')})}return M};
+const step=(G,S0,m)=>{const S=copy(S0),t=S.tok.find(z=>z.id===m.t),O=G.out[t.at];const off=()=>S.tok=S.tok.filter(z=>z!==t);
+if(m.k==='do'||m.k==='ev'){off();if(m.k==='do')S.done[t.at]=(S.done[t.at]||0)+1;O.forEach(e=>go(G,S,e))}
+else if(m.k==='no')S.never[t.at]=1;
+else if(m.k==='b'){if(G.D.n[m.b].ni)S.rem[m.b]=1;else off();G.out[m.b].forEach(e=>go(G,S,e))}
+else if(m.k==='x'){off();go(G,S,O[m.i])}
+else if(m.k==='e'){off();S.trail.push(O[m.i].e);G.out[O[m.i].b].forEach(e=>go(G,S,e))}
+else if(m.k==='o'){off();O.forEach((e,i)=>{if(m.m>>i&1)go(G,S,e)})}
+return settle(G,S)};
+const status=(G,S)=>{const M=moves(G,S),w=G.D.watch,dup=w&&(S.done[w]||0)>1;if(M.length&&S.tok.length)return dup?'dup':'run';if(S.tok.length)return'hang';if(dup)return'dup';if(G.D.must&&!Object.keys(S.ends).some(k=>G.D.must.includes(k)))return'lost';return'ok'};
+const key=S=>S.tok.map(t=>t.at+'<'+t.via).sort().join(';')+'#'+Object.entries(S.ends).map(([k,v])=>k+Math.min(v,2)).sort()+'#'+Object.entries(S.done).map(([k,v])=>k+Math.min(v,2)).sort()+'#'+Object.keys(S.rem)+Object.keys(S.never);
+const explore=G=>{const R={ok:0,hang:0,dup:0,lost:0},seen=new Set(),q=[start(G)];while(q.length&&seen.size<20000){const S=q.pop(),k=key(S);if(seen.has(k))continue;seen.add(k);const st=status(G,S),M=moves(G,S);if(st==='dup'||!M.length){R[st]++;continue}if(S.tok.length>8)continue;M.forEach(m=>q.push(step(G,S,m)))}R.states=seen.size;return R};
+return{prep,start,moves,step,status,explore}})();
+/*@end*/
+/*@play_defs.js*/
+const PL=[
+{t:'Вывод денег',w:'Обычная развилка. Пройдите обе ветки.',bad:null,good:{w:800,h:230,n:{s:{t:'s',x:40,y:80,l:'Клиент|просит деньги',lw:12},c:{t:'t',x:165,y:80,k:'user',l:'Проверить заявку'},g:{t:'g',k:'x',x:300,y:80,l:'Всё в порядке?'},p:{t:'t',x:450,y:80,k:'service',l:'Отправить платёж'},r:{t:'t',x:450,y:180,k:'send',l:'Сообщить об отказе'},e:{t:'n',x:620,y:80,l:'Деньги отправлены',lp:'r'},f:{t:'n',x:620,y:180,l:'Отказано',lp:'r'}},e:['s>c','c>g','g>p|да','g>r|нет','p>e','r>f']}},
+{t:'Развилка и сбор',w:'Клиент либо новый, либо нет. А собирает ветки шлюз «и».',why:'Развилка «или» пустила фишку по одной ветке, а сборка «и» ждёт обе. Вторая не придёт никогда.',fix:'Собирать тем же шлюзом, каким развели: «или» — «или».',
+bad:{w:800,h:250,n:{s:{t:'s',x:40,y:125},g:{t:'g',k:'x',x:120,y:125,lp:'tl',l:'Клиент|новый?'},a:{t:'t',x:270,y:55,k:'user',l:'Заполнить анкету'},b:{t:'t',x:270,y:195,k:'service',l:'Взять прежнюю анкету'},j:{t:'g',k:'+',x:420,y:125},o:{t:'t',x:560,y:125,k:'service',l:'Открыть счёт'},e:{t:'n',x:690,y:125,l:'Счёт открыт'}},e:['s>g','g>a|да','g>b|нет','a>j','b>j','j>o','o>e']},gk:{j:'x'}},
+{t:'Две проверки',w:'Проверки идут одновременно, а потом платёж.',watch:'p',why:'Из двух веток пришли две фишки, и каждая сама запустила платёж. Деньги ушли дважды.',fix:'Перед платежом поставить сборку «и»: она дождётся обеих и пропустит одну фишку.',
+bad:{w:800,h:250,watch:'p',n:{s:{t:'s',x:40,y:125},g:{t:'g',k:'+',x:115,y:125},a:{t:'t',x:250,y:55,k:'service',l:'Проверить остаток'},b:{t:'t',x:250,y:195,k:'service',l:'Проверить реквизиты'},p:{t:'t',x:520,y:125,k:'service',l:'Отправить платёж'},e:{t:'n',x:670,y:125,l:'Готово'}},e:['s>g','g>a','g>b',['a>p',{p:[[400,55],[400,112]]}],['b>p',{p:[[400,195],[400,138]]}],'p>e']},
+good:{w:800,h:250,watch:'p',n:{s:{t:'s',x:40,y:125},g:{t:'g',k:'+',x:115,y:125},a:{t:'t',x:250,y:55,k:'service',l:'Проверить остаток'},b:{t:'t',x:250,y:195,k:'service',l:'Проверить реквизиты'},j:{t:'g',k:'+',x:395,y:125},p:{t:'t',x:530,y:125,k:'service',l:'Отправить платёж'},e:{t:'n',x:670,y:125,l:'Готово'}},e:['s>g','g>a','g>b','a>j','b>j','j>p','p>e']}},
+{t:'Ждём ответа биржи',w:'Отправили заявку и ждём сообщения.',why:'Схема верит, что ответ придёт. Если он потерялся, процесс будет ждать вечно, а клиент — смотреть на «Отправлена».',fix:'Ждать двух событий сразу: ответа и срока. Какое случится первым, туда и пойдём.',
+bad:{w:800,h:210,n:{s:{t:'s',x:40,y:80},a:{t:'t',x:150,y:80,k:'send',l:'Отправить заявку'},m:{t:'i',m:'msg',x:300,y:80,l:'Ответ биржи',may:1},u:{t:'t',x:440,y:80,k:'service',l:'Записать ответ'},e:{t:'n',x:570,y:80,l:'Готово'}},e:['s>a','a>m','m>u','u>e']},
+good:{w:800,h:250,n:{s:{t:'s',x:40,y:80},a:{t:'t',x:150,y:80,k:'send',l:'Отправить заявку'},g:{t:'g',k:'e',x:275,y:80},m:{t:'i',m:'msg',x:380,y:80,l:'Ответ биржи'},u:{t:'t',x:520,y:80,k:'service',l:'Записать ответ'},e:{t:'n',x:650,y:80,l:'Готово'},z:{t:'i',m:'timer',x:380,y:190,l:'Прошла минута'},q:{t:'t',x:520,y:190,k:'service',l:'Спросить статус у биржи'},f:{t:'n',x:650,y:190,l:'Разбираемся'}},e:['s>a','a>g','g>m','g>z','m>u','u>e','z>q','q>f']}},
+{t:'Клиент может передумать',w:'Пока собираем справку, ждём, не отменит ли клиент.',why:'Справка готова, а вторая ветка так и ждёт отмены. Процесс считается живым, хотя работа сделана.',fix:'Закончить событием «Стоп всему»: оно гасит все остальные фишки.',
+bad:{w:800,h:250,n:{s:{t:'s',x:40,y:125},g:{t:'g',k:'+',x:120,y:125},a:{t:'t',x:270,y:60,k:'user',l:'Подготовить справку'},b:{t:'t',x:430,y:60,k:'send',l:'Отправить клиенту'},e:{t:'n',x:570,y:60,l:'Справка отправлена',lp:'r'},m:{t:'i',m:'msg',x:270,y:190,l:'Клиент передумал',may:1},f:{t:'n',x:570,y:190,m:'term',l:'Отменено',lp:'r'}},e:['s>g','g>a','g>m','a>b','b>e','m>f']},gk:{e:{m:'term'}}},
+{t:'Напоминание',w:'Если проверка тянется больше четырёх часов, надо напомнить.',must:1,why:'Сплошная граница события прерывает работу. Напомнили — и проверку выбросили. Решения по заявке не будет.',fix:'Нужна пунктирная граница: напоминание уходит отдельной фишкой, а проверка продолжается.',
+bad:{w:800,h:250,must:['e'],n:{s:{t:'s',x:40,y:70},c:{t:'t',x:200,y:70,w:150,h:80,k:'user',l:'Проверить документы'},z:{t:'b',on:'c',m:'timer',x:240,y:110,l:'Прошло 4 часа',lp:'r'},d:{t:'t',x:380,y:70,k:'service',l:'Записать решение'},e:{t:'n',x:520,y:70,l:'Решение принято',lp:'r'},r:{t:'t',x:380,y:200,k:'send',l:'Напомнить проверяющему'},f:{t:'n',x:520,y:200,l:'Напомнили',lp:'r'}},e:['s>c','c>d','d>e',['z>r',{p:[[240,200]]}],'r>f']},gk:{z:{ni:1}}},
+{t:'Проверки по выбору',w:'Иногда нужна одна проверка, иногда обе.',why:'Развилка «и/или» пустила столько фишек, сколько нужно проверок. А сборка «и» всегда ждёт обе.',fix:'Собирать тоже шлюзом «и/или»: он ждёт только тех, кто вышел.',
+bad:{w:800,h:250,n:{s:{t:'s',x:40,y:125},g:{t:'g',k:'o',x:125,y:125,lp:'tl',l:'Что|проверить?'},a:{t:'t',x:290,y:55,k:'service',l:'Проверить доход'},b:{t:'t',x:290,y:195,k:'service',l:'Проверить гражданство'},j:{t:'g',k:'+',x:440,y:125},o:{t:'t',x:570,y:125,k:'user',l:'Принять решение'},e:{t:'n',x:695,y:125,l:'Готово'}},e:['s>g','g>a|сумма больше 600 тысяч','g>b|иностранный паспорт','a>j','b>j','j>o','o>e']},gk:{j:'o'}}];
+/* исправленная схема, если отличие в одном узле */
+PL.forEach(p=>{if(!p.good){const g=JSON.parse(JSON.stringify(p.bad));for(const k in p.gk)typeof p.gk[k]==='string'?g.n[k].k=p.gk[k]:Object.assign(g.n[k],p.gk[k]);p.good=g}});
+/*@end*/
+const $=i=>document.getElementById(i),D={};let c=0,v='bad',G,S,H,L;
+const load=()=>{const p=PL[c];if(!p.bad)v='good';G=TOK.prep(p[v]);S=TOK.start(G);H=[];L=[];$('plN').textContent=(c+1)+'. '+p.t;$('plW').textContent=p.w;$('plT').innerHTML=PL.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===c}">${q.t}${D[i+'bad']&&D[i+'good']||!q.bad&&D[i+'good']?' ✓':''}</button>`).join('');$('plT').querySelectorAll('button').forEach(b=>b.onclick=()=>{c=+b.dataset.i;v=PL[c].bad?'bad':'good';load()});
+$('plV').innerHTML=p.bad?`<button type="button" data-v="bad" aria-pressed="${v==='bad'}">Как нарисовали</button><button type="button" data-v="good" aria-pressed="${v==='good'}">Исправленная</button>`:'';$('plV').querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v;load()});draw()};
+const nm=k=>(G.D.n[k].l||'').replace(/\|/g,' ');
+const draw=()=>{const p=PL[c],d=p[v];BP.put('plS',{...d,a:'Схема процесса «'+p.t+'» с фишками'});const cnt={};let h='';S.tok.forEach(t=>{const n=d.n[t.at],i=cnt[t.at]=(cnt[t.at]||0)+1,[w,hh]=BP.size(n);let x=n.x+(i-1)*20,y=n.t==='t'?n.y+hh:n.t==='g'?n.y+hh+4:n.y-hh-2;h+=`<circle class="tk" cx="${x}" cy="${y}" r="9" fill="var(--bad)" stroke="var(--bg)" stroke-width="2.500"/>`});$('plS').insertAdjacentHTML('beforeend',h);
+$('plS').querySelectorAll('[data-e]').forEach(e=>{if(S.trail.includes(e.dataset.e)){e.setAttribute('stroke','var(--bad)');e.setAttribute('stroke-width','3')}});
+const st=TOK.status(G,S),M=TOK.moves(G,S);let r='';
+if(st==='hang')r=`<p class="rs b"><b>Процесс завис.</b> Фишка есть, а идти ей некуда: ${S.tok.map(t=>nm(t.at)||'сборка').filter((x,i,a)=>a.indexOf(x)===i).map(x=>'«'+x+'»').join(', ')}. ${p.why}<br><b>Как починить:</b> ${p.fix}</p>`;
+else if(st==='dup')r=`<p class="rs b"><b>Сделано дважды: «${nm(d.watch)}».</b> ${p.why}<br><b>Как починить:</b> ${p.fix}</p>`;
+else if(st==='lost')r=`<p class="rs b"><b>Процесс кончился без результата.</b> ${p.why}<br><b>Как починить:</b> ${p.fix}</p>`;
+else if(st==='ok')r=`<p class="rs g"><b>Процесс завершён:</b> ${Object.keys(S.ends).map(k=>'«'+(nm(k)||'конец')+'»').join(', ')}.${v==='bad'?' В этот раз повезло. Нажмите «Сначала» и попробуйте по-другому.':''}</p>`;
+$('plR').innerHTML=r;$('plM').innerHTML=st==='run'?M.map((m,i)=>`<button type="button" data-i="${i}">${m.l}</button>`).join(''):'';$('plM').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=M[+b.dataset.i];H.push(S);L.push(m.l);S=TOK.step(G,S,m);const z=TOK.status(G,S);if(v==='bad'?['hang','dup','lost'].includes(z):z==='ok')D[c+v]=1;draw();prog();const f=$('plM').querySelector('button');if(f)f.focus({preventScroll:true})});
+$('plH').textContent=L.length?'Что было: '+L.join(' → '):'Фишка на старте. Выберите, что случилось.'};
+const prog=()=>{const b=PL.filter((p,i)=>p.bad&&D[i+'bad']).length,g=PL.filter((p,i)=>D[i+'good']).length;$('plP').textContent=`Найдено бед: ${b} из 6. Исправленных схем пройдено: ${g} из 7.`+(b===6&&g===7?' Теперь вы найдёте такие ошибки и без фишки.':'')};
+$('plZ').onclick=load;$('plU').onclick=()=>{if(H.length){S=H.pop();L.pop();draw()}};load();prog()}</script>
+<h3>Что унести из проигрывателя</h3>
+<ul><li><b>Спрашивайте у каждой сборки: сколько фишек придёт?</b> Если ответ «когда как», значок выбран неверно.</li><li><b>У каждого ожидания должен быть срок.</b> Иначе однажды оно станет вечным.</li><li><b>Сплошная и пунктирная граница — разные процессы.</b> Одна прерывает, другая напоминает.</li><li><b>Прогоните фишку до ревью.</b> Три минуты пальцем по экрану находят то, чего не видят десять согласующих.</li></ul>
+<div class="note"><b>Как проверить свою схему</b>Бесплатный редактор bpmn.io умеет показывать фишки на настоящей схеме, если включить симуляцию. Здесь правила упрощены: один экземпляр процесса, без данных и подпроцессов.</div>
+</section>

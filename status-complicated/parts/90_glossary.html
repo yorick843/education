@@ -1,0 +1,57 @@
+<section class="mod wide" id="glossary" data-title="Шпаргалка, материалы, глоссарий" data-group="Справочник" data-desc="Главное на одной странице, статьи, книги и видео, словарь терминов" data-min="15" data-noterms>
+<h2>Шпаргалка</h2>
+<div class="cards"><div class="card"><h4>Проверяю модель</h4><p>Все достижимы. Из неконечных есть выход, и по времени тоже. Конечные не оживают.</p></div>
+<div class="card"><h4>Нужен ли статус</h4><p>Меняется, что можно сделать, чего ждём, кто отвечает или что видит клиент. Иначе — поле.</p></div>
+<div class="card"><h4>Подписываю переход</h4><p>Событие [условие] / действие. Плюс кто может и что пишем в историю.</p></div>
+<div class="card"><h4>Много статусов</h4><p>Одинаковые стрелки — группа. Союз «и» в названии — дорожки. «С того же места» — память.</p></div>
+<div class="card"><h4>Клиент отменяет</h4><p>Отозвать · прервать · вернуть · исправить · закрыть по сроку. Где точка невозврата?</p></div>
+<div class="card"><h4>Меняю статус</h4><p>Только если он ещё прежний. Опоздавшее событие назад не двигает.</p></div>
+<div class="card"><h4>Рисую BPMN</h4><p>Сплошная — внутри пула. Пунктир — между пулами. Глагол и предмет. Ромб — вопрос.</p></div>
+<div class="card"><h4>Ставлю шлюз</h4><p>Чем развели, тем и собрали. × одна дорога, + все, ○ сколько нужно.</p></div>
+<div class="card"><h4>Читаю событие</h4><p>Граница: тонкая — начало, двойная — середина, толстая — конец. Тёмный — сделали сами.</p></div>
+<div class="card"><h4>Ждём</h4><p>Чего · сколько · напомнить · что, если не дождались.</p></div>
+<div class="card"><h4>Не вышло</h4><p>Технический сбой — повторить. По существу — вернуть сделанное. Не знаем — «Уточняется».</p></div>
+<div class="card"><h4>Выбираю схему</h4><p>Что сейчас — статусы. Кто делает — BPMN. Кто кому говорит — последовательность. Что выбрать — таблица.</p></div></div>
+<div class="more" data-checked="2026-12-22">
+<h2 style="margin-top:30px">Что изучить дальше</h2>
+<p><b>С чего начать:</b> возьмите сценарии отмены из FIX и пройдите по ним со своей моделью. Затем откройте Сильвера на главе о стиле.</p>
+<h3>Статьи на русском</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/ru/articles/1059874/" target="_blank" rel="noopener">Статусы, переходы и пропущенные сценарии</a><br><small>Хабр · Андрей Бирюков · бесплатно</small></td><td>Как незнание полной модели переходов дошло до боевой системы. Матрица «состояния × события» из жизни</td><td><a href="#table">Таблица переходов</a>, <a href="#why">Зачем состояния</a></td></tr>
+<tr><td><a href="https://habr.com/ru/post/657373" target="_blank" rel="noopener">Конечные автоматы на задаче в Jira</a><br><small>Хабр · бесплатно</small></td><td>Та же модель глазами разработчика: полезно увидеть, во что превращается ваша таблица</td><td><a href="#parts">Состояние и переход</a>, <a href="#change">Кто меняет статус</a></td></tr>
+<tr><td><a href="https://habr.com/en/articles/697326" target="_blank" rel="noopener">Алфавит BPMN и примеры процессов</a><br><small>Хабр · на русском · бесплатно</small></td><td>Краткий справочник с уровнями моделирования</td><td><a href="#bpmn">Первая схема</a>, <a href="#gates">Шлюзы</a></td></tr>
+<tr><td><a href="https://habr.com/en/articles/970424" target="_blank" rel="noopener">Сложности BPMN</a><br><small>Хабр · на русском · бесплатно</small></td><td>Критический взгляд: где стандарт путает читателя. Прочтите после модуля о стиле</td><td><a href="#style">Как рисовать</a>, <a href="#data">Данные и участники</a></td></tr>
+</table>
+<h3>Книги</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://books.yandex.ru/books/OVVQII6G" target="_blank" rel="noopener">Брюс Сильвер. BPMN: метод и стиль, 2-е издание</a><br><small>На русском · по подписке · автор участвовал в разработке BPMN 2.0</small></td><td>Лучшая книга о том, как рисовать понятно, а не только правильно</td><td><a href="#style">Как рисовать</a>, <a href="#events">События</a></td></tr>
+<tr><td><a href="https://books.yandex.ru/books/DClbKquZ/read-online" target="_blank" rel="noopener">Владимир Репин. Моделирование бизнес-процессов в нотации BPMN</a><br><small>На русском · пособие для начинающих, с задачами и ответами</small></td><td>Для тех, кто хочет больше упражнений</td><td><a href="#bpmn">Первая схема</a></td></tr>
+<tr><td><b>Мартин Фаулер. UML. Основы</b><br><small>Краткое руководство по языку · есть на русском · платно</small></td><td>Тонкая книга о том, какая часть UML нужна в жизни</td><td><a href="#seq">Последовательность</a>, <a href="#act">Активность</a></td></tr>
+</table>
+<h3>Видео</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://habr.com/post/430010" target="_blank" rel="noopener">Нотация BPMN и типичные ошибки</a><br><small>Запись открытого вебинара, ведёт Радий Веснин · на русском · бесплатно</small></td><td>Послушать об ошибках голосом, а потом пройти «Найди ошибку в схеме»</td><td><a href="#style">Как рисовать</a>, <a href="#gates">Шлюзы</a></td></tr>
+</table>
+<h3>Курсы</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://stepik.org/252626" target="_blank" rel="noopener">BPMN: мини-курс для начинающих</a><br><small>Stepik · на русском · 4–5 часов</small></td><td>Рисование в bpmn.io и проверка фишкой</td><td><a href="#bpmn">Первая схема</a>, <a href="#play">Проигрыватель</a></td></tr>
+<tr><td><a href="https://stepik.org/232564" target="_blank" rel="noopener">BPMN для аналитиков</a><br><small>Stepik · на русском · платно</small></td><td>Задачи на проектирование и ревью чужих процессов</td><td><a href="#subs">Подпроцессы</a>, <a href="#style">Как рисовать</a></td></tr>
+</table>
+<h3>Стандарты и справочники</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.omg.org/spec/BPMN/" target="_blank" rel="noopener">BPMN 2.0.2</a><br><small>OMG · на английском · бесплатно</small></td><td>Первоисточник. Читать подряд не нужно, искать спорное — да</td><td><a href="#events">События</a>, <a href="#subs">Подпроцессы</a></td></tr>
+<tr><td><a href="https://plantuml.com/ru/state-diagram" target="_blank" rel="noopener">Диаграмма состояний в PlantUML</a><br><small>plantuml.com · частично на русском · бесплатно</small></td><td>Все знаки с примерами, включая память</td><td><a href="#tools">Инструменты</a>, <a href="#nest">Вложенные состояния</a></td></tr>
+<tr><td><a href="https://mermaid.js.org/syntax/stateDiagram.html" target="_blank" rel="noopener">Диаграмма состояний в Mermaid</a><br><small>mermaid.js.org · на английском · бесплатно</small></td><td>Синтаксис и ограничения текущей версии</td><td><a href="#tools">Инструменты</a></td></tr>
+<tr><td><a href="https://www.fixtrading.org/?p=55656" target="_blank" rel="noopener">Смена состояний заявки в FIX</a><br><small>FIX Trading Community · на английском · бесплатно</small></td><td>Десятки сценариев для заявки: отмена, замена, частичное исполнение</td><td><a href="#pick">Выбор статусов</a>, <a href="#cancel">Отмена</a></td></tr>
+</table>
+<h3>Исследования и истории</h3>
+<table class="stack"><tr><th>Материал</th><th>Зачем</th><th>К какому модулю</th></tr>
+<tr><td><a href="https://www.vdaalst.com/publications/p574.pdf" target="_blank" rel="noopener">Seven Process Modeling Guidelines</a><br><small>Mendling, Reijers, van der Aalst, 2010 · на английском · бесплатно</small></td><td>Откуда взялись семь правил и число пятьдесят</td><td><a href="#style">Как рисовать</a></td></tr>
+<tr><td><a href="https://cacm.acm.org/research/statecharts-in-the-making" target="_blank" rel="noopener">Statecharts in the Making</a><br><small>Давид Харел, 2009 · на английском · бесплатно</small></td><td>Автор рассказывает, как придумывал диаграммы состояний для авиации</td><td><a href="#nest">Вложенные состояния</a></td></tr>
+</table>
+<p><small>Адреса найдены поиском 22 декабря 2026 года. Если ссылка не открывается, ищите по названию и автору.</small></p>
+</div>
+<h2 style="margin-top:30px">Глоссарий</h2>
+<input id="glq" type="search" placeholder="Найти термин" aria-label="Поиск по глоссарию">
+<div id="gloss"></div>
+</section>
