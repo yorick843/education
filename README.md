@@ -1,6 +1,6 @@
 # Education
 
-Репозиторий для учебных курсов. Здесь только они. Курсы разложены по тем, для кого они: курсы для аналитиков лежат в папке [`system analyst`](system%20analyst). У каждого курса своя папка, он открывается в браузере как одна страница, без установки и регистрации. Автор курсов — Игорь Козик.
+Репозиторий для учебных курсов. Здесь только они. Курсы разложены по тем, для кого они: курсы для аналитиков лежат в папке [`system analyst`](system%20analyst). У каждого курса своя папка, он открывается в браузере как одна страница, без установки и регистрации. Не знаете, с чего начать, — откройте [маршруты](https://yorick843.github.io/education/). Автор курсов — Игорь Козик.
 
 ## Курсы
 
@@ -28,7 +28,7 @@
 
 **Внутри:** 21 модуль, 33 схемы, три тренажёра (решение конфликтов, аварии, дерево коммитов), разбор девятнадцати аварий, 170 вопросов (34 из них в итоговом тесте), 53 термина. Отдельные модули о Bitbucket, GitHub, GitLab и российских аналогах.
 
-Папка: [`system analyst/git-happens/`](system%20analyst/git-happens) · Что проверять и когда: [`freshness.md`](system%20analyst/git-happens/freshness.md)
+Папка: [`system analyst/git-happens/`](system%20analyst/git-happens) · Что проверять и когда: [`freshness.md`](system%20analyst/git-happens/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/git-happens/memo.pdf)
 
 ### Git happens... Again
 
@@ -36,7 +36,7 @@
 
 **Внутри:** 29 модулей, пять тренажёров («Разложи BRD», «Ревью», «Собери выпуск», «Проверь агента», «Защити ветку»), модель согласования, 144 вопроса (24 из них в итоговом тесте), 30 терминов, материалы для самостоятельного изучения. Примеры для Bitbucket Data Center и GitLab.
 
-Папка: [`system analyst/git-happens-again/`](system%20analyst/git-happens-again) · Что проверять и когда: [`freshness.md`](system%20analyst/git-happens-again/freshness.md)
+Папка: [`system analyst/git-happens-again/`](system%20analyst/git-happens-again) · Что проверять и когда: [`freshness.md`](system%20analyst/git-happens-again/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/git-happens-again/memo.pdf)
 
 ### Доверяй, но валидируй
 
@@ -44,7 +44,7 @@
 
 **Внутри:** 16 модулей, 11 схем, учебный стенд с восемью атаками и защитой, поиск ошибок в восьми фрагментах требований, пять реальных инцидентов, 84 вопроса (20 из них в итоговом тесте), 38 терминов.
 
-Папка: [`system analyst/trust-but-validate/`](system%20analyst/trust-but-validate) · Что проверять и когда: [`freshness.md`](system%20analyst/trust-but-validate/freshness.md)
+Папка: [`system analyst/trust-but-validate/`](system%20analyst/trust-but-validate) · Что проверять и когда: [`freshness.md`](system%20analyst/trust-but-validate/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/trust-but-validate/memo.pdf)
 
 ### Дошло, но дважды
 
@@ -52,7 +52,7 @@
 
 **Внутри:** 24 модуля, 17 схем, стенд, где Kafka и RabbitMQ работают рядом, конструктор события, тренажёр выбора, детектив из десяти обращений, калькулятор отставания, 119 вопросов (22 из них в итоговом тесте), 43 термина.
 
-Папка: [`system analyst/delivered-twice/`](system%20analyst/delivered-twice) · Что проверять и когда: [`freshness.md`](system%20analyst/delivered-twice/freshness.md)
+Папка: [`system analyst/delivered-twice/`](system%20analyst/delivered-twice) · Что проверять и когда: [`freshness.md`](system%20analyst/delivered-twice/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/delivered-twice/memo.pdf)
 
 ### Если бы да кабы
 
@@ -60,7 +60,7 @@
 
 **Внутри:** 15 модулей, из них семь тренажёров («Опровергни», «Где условие врёт», «Логические задачи», «Собери алгоритм», «Найди ошибку», «Исполни сам: биржа», «От фразы до алгоритма»), 59 вопросов (18 из них в итоговом тесте), 25 терминов, памятка для печати, материалы для самостоятельного изучения.
 
-Папка: [`system analyst/if-only/`](system%20analyst/if-only) · Что проверять и когда: [`freshness.md`](system%20analyst/if-only/freshness.md)
+Папка: [`system analyst/if-only/`](system%20analyst/if-only) · Что проверять и когда: [`freshness.md`](system%20analyst/if-only/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/if-only/memo.pdf)
 
 ### Квадратики и последствия
 
@@ -68,7 +68,7 @@
 
 **Внутри:** 33 модуля и вводный раздел, кресло архитектора на пять лет, симулятор кеша, тренажёр «Раздели монолит», 12 схем C4 с ошибками, 159 вопросов (из них 24 в итоговом тесте), 49 терминов, материалы для самостоятельного изучения.
 
-Папка: [`system analyst/boxes-and-consequences/`](system%20analyst/boxes-and-consequences) · Что проверять и когда: [`freshness.md`](system%20analyst/boxes-and-consequences/freshness.md)
+Папка: [`system analyst/boxes-and-consequences/`](system%20analyst/boxes-and-consequences) · Что проверять и когда: [`freshness.md`](system%20analyst/boxes-and-consequences/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/boxes-and-consequences/memo.pdf)
 
 ### Ключ от всех таблиц
 
@@ -76,7 +76,7 @@
 
 **Внутри:** 30 модулей, 18 схем, SQL-тренажёр, где запросы выполняются прямо на странице (18 задач), конструктор модели данных, стенд блокировок, детектив из десяти писем, 144 вопроса (24 из них в итоговом тесте), 48 терминов.
 
-Папка: [`system analyst/key-to-all-tables/`](system%20analyst/key-to-all-tables) · Что проверять и когда: [`freshness.md`](system%20analyst/key-to-all-tables/freshness.md)
+Папка: [`system analyst/key-to-all-tables/`](system%20analyst/key-to-all-tables) · Что проверять и когда: [`freshness.md`](system%20analyst/key-to-all-tables/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/key-to-all-tables/memo.pdf)
 
 ### Контракт дороже денег
 
@@ -84,7 +84,7 @@
 
 **Внутри:** 19 модулей, 14 схем, стенд «Сломай клиента» с двенадцатью изменениями, конструктор контракта, восемь фрагментов с ошибками, 98 вопросов (20 из них в итоговом тесте), 40 терминов.
 
-Папка: [`system analyst/contract-over-money/`](system%20analyst/contract-over-money) · Что проверять и когда: [`freshness.md`](system%20analyst/contract-over-money/freshness.md)
+Папка: [`system analyst/contract-over-money/`](system%20analyst/contract-over-money) · Что проверять и когда: [`freshness.md`](system%20analyst/contract-over-money/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/contract-over-money/memo.pdf)
 
 ### Крутится, вертится, грузится
 
@@ -92,7 +92,7 @@
 
 **Внутри:** 33 модуля и вводный раздел, лаборатория экрана, симулятор плохой сети, конструктор push, 12 макетов с забытым, 159 вопросов (из них 24 в итоговом тесте), 40 терминов, материалы для самостоятельного изучения.
 
-Папка: [`system analyst/spins-and-loads/`](system%20analyst/spins-and-loads) · Что проверять и когда: [`freshness.md`](system%20analyst/spins-and-loads/freshness.md)
+Папка: [`system analyst/spins-and-loads/`](system%20analyst/spins-and-loads) · Что проверять и когда: [`freshness.md`](system%20analyst/spins-and-loads/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/spins-and-loads/memo.pdf)
 
 ### Пинг есть, а сети нет
 
@@ -100,7 +100,7 @@
 
 **Внутри:** 19 модулей, 13 схем, стенд «Проследи запрос» с двенадцатью поломками, детектив из девяти обращений, ревью сетевой схемы, команды для Windows и Mac, 100 вопросов (20 из них в итоговом тесте), 42 термина.
 
-Папка: [`system analyst/ping-no-network/`](system%20analyst/ping-no-network) · Что проверять и когда: [`freshness.md`](system%20analyst/ping-no-network/freshness.md)
+Папка: [`system analyst/ping-no-network/`](system%20analyst/ping-no-network) · Что проверять и когда: [`freshness.md`](system%20analyst/ping-no-network/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/ping-no-network/memo.pdf)
 
 ### Пять девяток и одна пятница
 
@@ -108,7 +108,7 @@
 
 **Внутри:** 27 модулей и вводный раздел, переводчик требований, калькулятор мощности и доступности, симулятор аварии, детектив из десяти происшествий, 131 вопрос (24 из них в итоговом тесте), 46 терминов.
 
-Папка: [`system analyst/five-nines-friday/`](system%20analyst/five-nines-friday) · Что проверять и когда: [`freshness.md`](system%20analyst/five-nines-friday/freshness.md)
+Папка: [`system analyst/five-nines-friday/`](system%20analyst/five-nines-friday) · Что проверять и когда: [`freshness.md`](system%20analyst/five-nines-friday/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/five-nines-friday/memo.pdf)
 
 ### Работает как написано
 
@@ -116,7 +116,7 @@
 
 **Внутри:** 30 модулей и вводный раздел, тренажёры «Почини критерий», «Найди границу», «Сборка таблицы решений» и «Приёмка», подбор попарных проверок для своей задачи, 144 вопроса (из них 24 в итоговом тесте), 31 термин, материалы для самостоятельного изучения.
 
-Папка: [`system analyst/works-as-written/`](system%20analyst/works-as-written) · Что проверять и когда: [`freshness.md`](system%20analyst/works-as-written/freshness.md)
+Папка: [`system analyst/works-as-written/`](system%20analyst/works-as-written) · Что проверять и когда: [`freshness.md`](system%20analyst/works-as-written/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/works-as-written/memo.pdf)
 
 ### Статус: всё сложно
 
@@ -124,7 +124,7 @@
 
 **Внутри:** 30 модулей и вводный раздел, конструктор статусов с 14 историями клиентов, проигрыватель BPMN на 7 схемах, тренажёр выбора схемы, 12 чужих схем с ошибками, 146 вопросов (из них 24 в итоговом тесте), 43 термина, материалы для самостоятельного изучения.
 
-Папка: [`system analyst/status-complicated/`](system%20analyst/status-complicated) · Что проверять и когда: [`freshness.md`](system%20analyst/status-complicated/freshness.md)
+Папка: [`system analyst/status-complicated/`](system%20analyst/status-complicated) · Что проверять и когда: [`freshness.md`](system%20analyst/status-complicated/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/status-complicated/memo.pdf)
 
 ### У меня всё работает, нет
 
@@ -132,20 +132,16 @@
 
 **Внутри:** 32 модуля и вводный раздел, детектив по логам с настоящим поиском, 8 трассировок, штаб аварии, тренажёр «Причина или следствие», 154 вопроса (из них 24 в итоговом тесте), 36 терминов, материалы для самостоятельного изучения.
 
-Папка: [`system analyst/works-on-my-machine/`](system%20analyst/works-on-my-machine) · Что проверять и когда: [`freshness.md`](system%20analyst/works-on-my-machine/freshness.md)
+Папка: [`system analyst/works-on-my-machine/`](system%20analyst/works-on-my-machine) · Что проверять и когда: [`freshness.md`](system%20analyst/works-on-my-machine/freshness.md) · Памятка на лист A4: [`memo.pdf`](system%20analyst/works-on-my-machine/memo.pdf)
 <!-- courses:end -->
 
 ## Как открыть курс
 
-GitHub показывает код страницы, а не сам курс, поэтому его нужно скачать:
+**Сайт: <https://yorick843.github.io/education/>.** Там же страница «С чего начать»: маршруты для новичка, бизнес-аналитика, системного аналитика и руководителя, короткая проверка, что можно пропустить, и все курсы.
 
-1. Нажмите на название курса в таблице.
-2. Справа над кодом нажмите «Download raw file».
-3. Откройте скачанный `index.html` в браузере.
+Сайт не открывается или нужен доступ без сети — скачайте всё сразу: кнопка «Code» → «Download ZIP», распакуйте и откройте `index.html` в корне папки. Один курс тоже можно скачать отдельно: откройте его `index.html` и нажмите «Download raw file». Сам GitHub показывает код страницы, а не курс.
 
-Или скачайте всё сразу: кнопка «Code» → «Download ZIP».
-
-Схемы и шрифты загружаются из интернета: без сети вместо схем виден их исходный текст, остальное работает. Отметки о пройденных модулях хранятся в вашем браузере и никуда не отправляются.
+Интернет для чтения не нужен: шрифты, схемы и тренажёры лежат внутри страниц. Пройденные модули, ход тренажёров и ответы в тестах хранятся в вашем браузере и никуда не отправляются.
 
 ## Что в папке курса
 
@@ -154,9 +150,12 @@ GitHub показывает код страницы, а не сам курс, п
 | `index.html` | готовый курс |
 | `course.json` | название, автор, описание для этого каталога |
 | `freshness.md` | что в курсе может устареть, где это написано и когда перепроверить |
+| `memo.pdf` | памятка на один лист A4: что спросить и что проверить |
 | `parts/`, `data/`, `engine/` | исходники: модули, вопросы и глоссарий, оформление. |
 
 Правьте исходники, а не `index.html`: он собирается из них заново.
+
+Стартовая страница — `index.html` в корне. Маршруты лежат в `start/routes.json`, вопросы проверки — в `start/check.json`, собирает её `python3 start/build.py`.
 
 Таблица и описания курсов между метками `courses:start` и `courses:end` собираются автоматически из файлов `course.json`. Правьте описание там, а не здесь.
 

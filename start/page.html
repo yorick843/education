@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С чего начать — курсы для аналитиков</title>
+<meta name="description" content="Маршруты по 14 курсам для бизнес- и системных аналитиков и короткая проверка: что можно пропустить.">
+<style>
+/*fonts*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#161a1e,#e9edf0);--mut:light-dark(#59636c,#a5b0b9);--line:light-dark(#d9dfe4,#333d46);--panel:light-dark(#f4f6f8,#1a2026);--acc:light-dark(#0a5a9c,#8fd0ff);--onacc:light-dark(#fff,#06243d);--ok:light-dark(#23702f,#86d08a);--bad:light-dark(#b3261e,#ff8a80);--txt:"Golos Text",system-ui,sans-serif;--hd:"Sofia Sans Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--txt);font-variant-ligatures:no-common-ligatures}
+main{max-width:980px;margin:0 auto;padding:44px 20px 70px}a{color:var(--acc)}h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,76px)}h2{font-size:36px;margin:58px 0 8px}h3{font-size:25px}p{margin:.5em 0;max-width:68ch}.lead{font-size:20px;color:var(--mut);margin-top:12px}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 15px;cursor:pointer;min-height:42px}button:hover:not(:disabled){border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}.roles button{font-weight:600}.roles button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.sum{display:flex;flex-wrap:wrap;gap:4px 34px;align-items:end;padding:18px 0 16px;border-bottom:2px solid var(--ink)}.sum div{color:var(--mut);font-size:15px}.sum b{display:block;font:800 34px/1 var(--hd);color:var(--ink)}
+.route>li,.all article{--c:var(--k)}
+.route{list-style:none;margin:0;padding:0}.route>li{position:relative;padding:24px 0 26px 62px;border-bottom:1px solid var(--line)}
+.route>li::before{content:"";position:absolute;left:19px;top:0;bottom:-1px;width:6px;background:var(--c)}.route>li:first-child::before{top:30px}.route>li:last-child::before{bottom:calc(100% - 46px)}
+.no{position:absolute;left:0;top:22px;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 24px/1 var(--hd);box-shadow:0 0 0 4px var(--bg)}
+.hd{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}.hd h3 a{color:inherit;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:4px}.hd span{color:var(--mut);font-size:15px;white-space:nowrap}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}.mods a{font-size:14.5px;line-height:1.3;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.mods a:hover{border-color:var(--acc)}.mods a.tr::before{content:"▶ ";font-size:.75em;color:var(--mut)}.mods a.done{color:var(--mut);text-decoration:line-through}.mods a.skip{opacity:.5;border-style:dashed;background:none}
+.verdict{font-weight:600;margin:0 0 12px}.verdict.ok{color:var(--ok)}
+.q{border-left:4px solid var(--c);padding:2px 0 2px 16px;margin:16px 0}.q p{font-weight:600;margin:0 0 8px}.q button{display:block;width:100%;text-align:left;margin:6px 0;font-size:16px}.q button.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.q button.n{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,var(--bg))}.q button:disabled{cursor:default;color:inherit}.q .dk{color:var(--mut)}.q small{display:block;font-size:15.5px;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin-top:14px}td{padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600;width:44%}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px;margin-top:16px}.all article{border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:14px 16px 12px}.all p{font-size:15.5px;color:var(--mut);margin:4px 0 8px}.all h3{font-size:23px}.all h3 a{color:inherit;text-decoration:none}.all h3 a:hover{text-decoration:underline}.all footer{all:unset;font-size:14.5px;display:flex;gap:14px;flex-wrap:wrap}
+.pg{height:6px;border-radius:3px;background:var(--panel);margin:8px 0;overflow:hidden}.pg i{display:block;height:100%;background:var(--c)}
+main+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px;padding:18px 20px 34px;text-align:center}
+@media(max-width:620px){main{padding-top:28px}.route>li{padding-left:50px}.route>li::before{left:15px}.no{width:36px;height:36px;font-size:20px}td{display:block;width:100%!important;border:0;padding:0 0 4px}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}h2{font-size:31px}}
+@media(prefers-color-scheme:dark){.route>li,.all article{--c:color-mix(in srgb,var(--k) 58%,#fff)}.no{color:#10151a}}
+</style>
+</head>
+<body>
+<main>
+<h1>С чего начать</h1>
+<p class="lead">Четырнадцать курсов целиком займут больше ста часов. Столько никому не нужно. Выберите, кто вы, и получите маршрут из тех модулей, которые пригодятся в работе.</p>
+<div class="roles" id="roles" role="group" aria-label="Кто вы"></div>
+<p id="rl" style="margin-top:20px"></p>
+<div class="sum" id="sum" aria-live="polite"></div>
+<ol class="route" id="route"></ol>
+<h2>Горит прямо сейчас</h2>
+<p>Маршрут подождёт. Найдите свою беду и откройте два-три модуля.</p>
+<table id="fire"></table>
+<h2>Все курсы</h2>
+<p>Памятка — один лист A4: что спросить и что проверить.</p>
+<div class="all" id="all"></div>
+</main>
+<footer>Автор курсов: <b>Игорь Козик</b>, руководитель управления бизнес и системного анализа, к.ф.-м.н. Подготовлено совместно с Claude.<br>Ответы и пройденные модули хранятся только в этом браузере.</footer>
+<script type="application/json" id="d">/*data*/</script>
+<script>{
+const $=s=>document.querySelector(s),{C,O,R,F,Q}=JSON.parse($('#d').textContent),SITE='https://yorick843.github.io/education/';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* Рядом лежит папка с курсами — ссылки короткие и работают без сети. Страницу открыли отдельно — ведём на сайт. */
+const near=/\/education[^/]*\/(index\.html)?$/.test(decodeURI(location.pathname)),base=near?'':SITE,url=(c,m)=>base+encodeURI(C[c].f)+'/index.html'+(m?'#'+m:'');
+const done=c=>new Set(get(c==='git-happens'?'gitcourse.done':c+'.done',[]));
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+const hrs=([a,b])=>{const f=m=>{const h=Math.round(m/30)/2;return String(h).replace('.',',')};if(b<55)return`≈ ${a===b?a:a+'–'+b} мин`;return`≈ ${f(a)===f(b)?f(a):f(a)+'–'+f(b)} ч`};
+const add=l=>l.reduce((s,m)=>[s[0]+m[2][0],s[1]+m[2][1]],[0,0]);
+let role=get('start.role','sa'),ans=get('start.ans',{});if(!R[role])role='sa';
+const open=new Set(),ord={};
+const mix=c=>ord[c]??=Q[c].map(()=>[0,1,2].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
+/* Три верных — остаётся практика. Одна ошибка — практика и модули об ошибке. Две и больше — весь набор маршрута. */
+function plan(c,ids){const all=C[c].m.filter(m=>ids.includes(m[0])),a=ans[c]||[],n=a.filter(x=>x!=null).length;if(n<3)return{all,left:all,v:''};
+ const wrong=Q[c].filter((q,i)=>a[i]!==0),w=wrong.length,need=new Set(wrong.flatMap(q=>q.m));
+ if(w>1)return{all,left:all,v:`Верно ${3-w} из 3. Пройдите все модули маршрута по порядку.`};
+ const extra=C[c].m.filter(m=>need.has(m[0])&&!ids.includes(m[0])),left=[...all.filter(m=>m[3]||need.has(m[0])),...extra];
+ return{all:[...all,...extra],left,ok:!w,v:w?`Верно 2 из 3. Хватит модулей об ошибке и практики.`:all.some(m=>m[3])?'Три из трёх. Чтение можно пропустить, начните с практики и итогового теста.':'Три из трёх. Модули можно пропустить, пройдите итоговый тест курса.'}}
+function draw(){const r=R[role];$('#roles').innerHTML=Object.entries(R).map(([k,v])=>`<button type="button" data-r="${k}" aria-pressed="${k===role}">${esc(v.short)}</button>`).join('');
+ $('#rl').textContent=r.lead;const P=r.steps.map(([c,why,ids])=>({c,why,...plan(c,ids),d:done(c)}));
+ const T=add(P.flatMap(p=>p.all)),L=add(P.flatMap(p=>p.left.filter(m=>!p.d.has(m[0]))));
+ $('#sum').innerHTML=`<div><b>${r.steps.length} ${plural(r.steps.length,'курс','курса','курсов')}</b>в маршруте</div><div><b>${hrs(T)}</b>все модули маршрута</div>`+(L[1]<T[1]?`<div><b>${L[1]?hrs(L):'всё пройдено'}</b>осталось вам</div>`:'')+(Object.keys(ans).length?'<div style="margin-left:auto"><button type="button" id="rst">Сбросить проверку</button></div>':'');
+ $('#route').innerHTML=P.map((p,i)=>{const k=C[p.c],left=new Set(p.left.map(m=>m[0])),a=ans[p.c]||[],n=a.filter(x=>x!=null).length;
+  return`<li style="--k:${k.c}" data-c="${p.c}"><span class="no" aria-hidden="true">${i+1}</span><div class="hd"><h3><a href="${url(p.c)}">${esc(k.t)}</a></h3><span>${p.left.length?hrs(add(p.left)):'только итоговый тест'}</span></div><p>${esc(p.why)}.</p>
+  <div class="mods">${p.all.map(m=>`<a href="${url(p.c,m[0])}" class="${m[3]?'tr ':''}${p.d.has(m[0])?'done':left.has(m[0])?'':'skip'}"${m[3]?' title="Тренажёр"':''}>${esc(m[1])}</a>`).join('')}</div>
+  ${p.v?`<p class="verdict${p.ok?' ok':''}">${p.v}</p>`:''}
+  <button type="button" data-o="${p.c}" aria-expanded="${open.has(p.c)}">${open.has(p.c)?'Скрыть вопросы':n===3?'Посмотреть ответы':'Что можно пропустить? Три вопроса'}</button>${open.has(p.c)?quiz(p.c,a):''}</li>`}).join('')}
+const quiz=(c,a)=>Q[c].map((q,i)=>{const was=a[i]!=null;return`<div class="q" data-i="${i}"><p>${esc(q.q)}</p>${mix(c)[i].map(j=>`<button type="button" data-j="${j}"${was?' disabled':''} class="${was?j===0?'y':a[i]===j?'n':'':''}">${esc(q.a[j])}</button>`).join('')}<button type="button" class="dk${was&&a[i]===3?' n':''}" data-j="3"${was?' disabled':''}>Не знаю</button>${was?`<small role="status">${a[i]===0?'<b>Верно.</b> ':''}${esc(q.e)}</small>`:''}</div>`}).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const foc=s=>document.querySelector(s)?.focus({preventScroll:true});
+ if(b.dataset.r){role=b.dataset.r;put('start.role',role);draw();foc(`[data-r="${role}"]`)}
+ else if(b.id==='rst'){ans={};put('start.ans',ans);open.clear();draw()}
+ else if(b.dataset.o){const c=b.dataset.o;open.has(c)?open.delete(c):open.add(c);draw();foc(`[data-o="${c}"]`)}
+ else if(b.dataset.j){const c=b.closest('li').dataset.c,i=+b.closest('.q').dataset.i,y=b.getBoundingClientRect().top;(ans[c]??=[null,null,null])[i]=+b.dataset.j;put('start.ans',ans);draw();
+  const n=document.querySelector(`li[data-c="${c}"] .q[data-i="${i}"]`);scrollBy(0,n.querySelector(`[data-j="${b.dataset.j}"]`).getBoundingClientRect().top-y)}});
+$('#fire').innerHTML=F.map(([t,c,ids])=>`<tr><td>${esc(t)}</td><td>${ids.map(i=>`<a href="${url(c,i)}">${esc(C[c].m.find(m=>m[0]===i)[1])}</a>`).join(', ')}<br><span style="color:var(--mut);font-size:15px">«${esc(C[c].t)}»</span></td></tr>`).join('');
+$('#all').innerHTML=O.map(c=>{const k=C[c],d=done(c).size;return`<article style="--k:${k.c}"><h3><a href="${url(c)}">${esc(k.t)}</a></h3><p>${esc(k.s)}</p>${d?`<div class="pg" role="img" aria-label="Пройдено ${d} из ${k.n}"><i style="width:${Math.min(100,d/k.n*100)}%"></i></div>`:''}<footer><span>${esc(k.h)}</span>${k.memo?`<a href="${base+encodeURI(k.f)}/memo.pdf">Памятка</a>`:''}</footer></article>`}).join('');
+draw();addEventListener('pageshow',e=>{if(e.persisted)draw()});
+}</script>
+</body>
+</html>

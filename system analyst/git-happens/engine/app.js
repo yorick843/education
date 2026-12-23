@@ -44,16 +44,20 @@ function mcfg(){const d=isDark();return{startOnLoad:false,securityLevel:'strict'
  actorBkg:d?'#2a1610':'#fff1ec',actorBorder:'#ff4a1c',actorTextColor:d?'#f3ece8':'#141110',signalColor:d?'#f3ece8':'#141110',signalTextColor:d?'#f3ece8':'#141110',
  labelBoxBkgColor:d?'#2a1610':'#fff1ec',noteBkgColor:d?'#2a1610':'#fff1ec',sequenceNumberColor:'#ffffff'},
  flowchart:{curve:'basis',htmlLabels:true,useMaxWidth:true,padding:12},gitGraph:{mainBranchName:'main',rotateCommitLabel:false,showCommitLabel:true},sequence:{useMaxWidth:true,mirrorActors:false}}}
+/* Схемы нарисованы заранее (data/diagrams.json), ключ — отпечаток исходника. Библиотека нужна только для схемы, которой там нет */
+const DIAG=JSON.parse($('#diag-data')?.textContent||'{}'),h32=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(16)},own=el=>DIAG[h32(el.dataset.src.trim())];
+if(location.pathname.split('/').at(-2)===document.documentElement.dataset.course)$$('a[data-course]').forEach(a=>a.href=a.dataset.course==='.'?'../../index.html':`../${a.dataset.course}/index.html${a.dataset.mod?'#'+a.dataset.mod:''}`);
 let mseq=0, mready=false;
 if(window.mermaid){try{mermaid.initialize(mcfg());mready=true}catch(e){}}
 async function renderM(sec){
  for(const el of $$('.mermaid:not([data-done])',sec)){
+  if(own(el)){el.innerHTML=own(el).replaceAll('MMID','mm'+(++mseq));el.dataset.done=1;continue}
   if(!mready){el.textContent=el.dataset.src;el.dataset.done=1;el.style.cssText='color:var(--ink);text-align:left;white-space:pre';continue}
   const id='mm'+(++mseq);
   try{const r=await mermaid.render(id,el.dataset.src);el.innerHTML=r.svg}
   catch(err){el.textContent=el.dataset.src;el.style.cssText='color:var(--ink);text-align:left;white-space:pre';console.warn('mermaid',err);document.getElementById('d'+id)?.remove()}
   el.dataset.done=1}}
-function rethemeM(){if(!mready)return;mermaid.initialize(mcfg());$$('.mermaid').forEach(el=>{delete el.dataset.done;el.innerHTML='';el.textContent=el.dataset.src});const a=$('section.mod.on');a&&renderM(a)}
+function rethemeM(){if(!mready)return;mermaid.initialize(mcfg());$$('.mermaid').filter(el=>!own(el)).forEach(el=>{delete el.dataset.done;el.innerHTML='';el.textContent=el.dataset.src});const a=$('section.mod.on');a&&renderM(a)}
 new MutationObserver(rethemeM).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.dataset.theme)rethemeM()});
 
@@ -85,12 +89,15 @@ $$('pre:not(.mermaid)').forEach(p=>{const b=document.createElement('button');b.c
 /* ---------- quizzes ---------- */
 const TITLE=Object.fromEntries(secs.map(s=>[s.id,s.dataset.title]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function drawQuiz(box){const key=box.dataset.q,qs=QUIZ[key];if(!qs)return;const exam=key==='exam';
- box.innerHTML=`<h3>${exam?'Вопросы':'Проверьте себя'}</h3><p style="color:var(--mut);font-size:14.5px;margin-top:-6px">${qs.length} вопросов · варианты перемешиваются при каждом запуске</p>`+qs.map((q,i)=>{const ord=shuffle(q.a.map((_,j)=>j));
+/* Ответы хранятся вместе с порядком вариантов: длинный тест редко проходят за один присест */
+const qv=qs=>h32(JSON.stringify(qs));
+function drawQuiz(box,fresh){const key=box.dataset.q,qs=QUIZ[key];if(!qs)return;const exam=key==='exam',old=store.get('gitcourse.q.'+key,null),keep=fresh!==1&&old?.v===qv(qs),ordAll=keep?old.o:qs.map(q=>shuffle(q.a.map((_,j)=>j)));box.ord=ordAll;if(!keep&&old)store.set('gitcourse.q.'+key,null);
+ box.innerHTML=`<h3>${exam?'Вопросы':'Проверьте себя'}</h3><p style="color:var(--mut);font-size:14.5px;margin-top:-6px">${qs.length} вопросов · варианты перемешиваются при каждом запуске</p>`+qs.map((q,i)=>{const ord=ordAll[i];
   return`<div class="qq" data-i="${i}"><p>${i+1}. ${esc(q.q)}${exam&&q.m?` <span class="tag">${esc(TITLE[q.m]||'')}</span>`:''}</p>${ord.map(j=>`<button type="button" data-j="${j}">${esc(q.a[j])}</button>`).join('')}<div class="ex">${esc(q.e)}</div></div>`}).join('')+
-  `<p class="qscore" aria-live="polite"></p><div class="qbreak"></div><button type="button" class="qreset">Пройти заново</button>`}
-document.addEventListener('click',e=>{const r=e.target.closest('.qreset');if(r){const box=r.closest('.quiz');drawQuiz(box);box.scrollIntoView({block:'start'});return}
- const b=e.target.closest('.qq button');if(!b)return;const box=b.closest('.quiz'),qs=QUIZ[box.dataset.q],qq=b.closest('.qq');if(qq.classList.contains('ans'))return;
+  `<p class="qscore" aria-live="polite"></p><div class="qbreak"></div><button type="button" class="qreset">Пройти заново</button>`;if(keep)for(const[i,j]of old.a){const b=box.querySelector(`.qq[data-i="${i}"] [data-j="${j}"]`);if(b)pick(b)}}
+document.addEventListener('click',e=>{const r=e.target.closest('.qreset');if(r){const box=r.closest('.quiz');drawQuiz(box,1);box.scrollIntoView({block:'start'});return}
+ const b=e.target.closest('.qq button');if(!b||b.closest('.qq').classList.contains('ans'))return;pick(b);const x=b.closest('.quiz'),k='gitcourse.q.'+x.dataset.q,o=store.get(k,null)||{v:qv(QUIZ[x.dataset.q]),o:x.ord,a:[]};o.a.push([+b.closest('.qq').dataset.i,+b.dataset.j]);store.set(k,o)});
+function pick(b){const box=b.closest('.quiz'),qs=QUIZ[box.dataset.q],qq=b.closest('.qq');if(qq.classList.contains('ans'))return;
  const q=qs[+qq.dataset.i],j=+b.dataset.j,ok=j===0;qq.classList.add('ans');b.classList.add(ok?'y':'n');qq.querySelector('button[data-j="0"]').classList.add('y');qq.dataset.ok=ok?1:0;
  const ans=$$('.qq.ans',box),good=ans.filter(x=>x.dataset.ok==='1').length,sc=box.querySelector('.qscore');
  if(ans.length<qs.length){sc.textContent=`Отвечено ${ans.length} из ${qs.length}, верно ${good}`;return}
@@ -98,8 +105,8 @@ document.addEventListener('click',e=>{const r=e.target.closest('.qreset');if(r){
  const by={};ans.forEach(x=>{const m=qs[+x.dataset.i].m;by[m]=by[m]||[0,0];by[m][1]++;if(x.dataset.ok==='1')by[m][0]++});
  sc.textContent=`Итог: ${good} из ${qs.length}. `+(good>=31?'Уверенное владение.':good>=24?'Хорошая база — перечитайте темы с ошибками.':'Пройдите тренажёр и ключевые модули ещё раз.');
  const weak=Object.entries(by).filter(([m,[g,t]])=>g<t);
- box.querySelector('.qbreak').innerHTML=`<table class="stack"><tr><th>Тема</th><th>Верно</th></tr>${Object.entries(by).map(([m,[g,t]])=>`<tr><td><a href="#${m}">${esc(TITLE[m]||m)}</a></td><td>${g} из ${t}</td></tr>`).join('')}</table>`+(weak.length?`<p>Перечитать: ${weak.map(([m])=>`<a href="#${m}">${esc(TITLE[m]||m)}</a>`).join(', ')}.</p>`:'')});
-$$('.quiz').forEach(drawQuiz);
+ box.querySelector('.qbreak').innerHTML=`<table class="stack"><tr><th>Тема</th><th>Верно</th></tr>${Object.entries(by).map(([m,[g,t]])=>`<tr><td><a href="#${m}">${esc(TITLE[m]||m)}</a></td><td>${g} из ${t}</td></tr>`).join('')}</table>`+(weak.length?`<p>Перечитать: ${weak.map(([m])=>`<a href="#${m}">${esc(TITLE[m]||m)}</a>`).join(', ')}.</p>`:'')}
+$$('.quiz').forEach(x=>drawQuiz(x));
 
 /* ---------- incidents filter ---------- */
 $('#incFilt')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#incFilt button').forEach(x=>x.classList.toggle('on',x===b));

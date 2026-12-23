@@ -57,7 +57,7 @@ Content-Type: application/problem+json
   { "field": "quantity", "code": "too_large", "detail": "Не больше 10 000" },
   { "field": "limitPrice.amount", "code": "bad_step", "detail": "Шаг цены 0.05" }
 ]</pre>
-<div class="warn"><b>Чего в ошибке быть не должно</b>Текста запроса к базе, имён внутренних серверов, чужих данных. И подсказок злоумышленнику: «пароль неверный» вместо «логин или пароль неверны». Подробно — в курсе «Доверяй, но валидируй».</div>
+<div class="warn"><b>Чего в ошибке быть не должно</b>Текста запроса к базе, имён внутренних серверов, чужих данных. И подсказок злоумышленнику: «пароль неверный» вместо «логин или пароль неверны». Подробно — в курсе <a data-course="trust-but-validate" data-mod="access" href="https://yorick843.github.io/education/system%20analyst/trust-but-validate/index.html#access">«Доверяй, но валидируй»</a>.</div>
 <h3>Таблица ошибок в постановке</h3>
 <p>Для каждого метода приложите такую таблицу. Она заменяет фразу «вернуть ошибку»:</p>
 <table class="stack"><tr><th>Причина</th><th>Код</th><th><code>code</code></th><th>Что видит инвестор</th><th>Что делает приложение</th></tr>
