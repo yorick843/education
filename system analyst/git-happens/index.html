@@ -390,7 +390,7 @@ flowchart LR
 
 <h3>Три зоны и четвёртая — сервер</h3>
 <style>
-.cm{position:relative;min-width:700px;margin:6px 0 4px}
+.cm{position:relative;min-width:610px;margin:6px 0 4px}
 .cm .cols,.cm .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .cm .cols{position:absolute;inset:0}
 .cm .cols div{border-radius:12px;background:var(--panel);border:1px dashed var(--line)}
@@ -398,7 +398,7 @@ flowchart LR
 .cm .hdr div{padding:12px 12px 8px;font-size:14px;line-height:1.35}
 .cm .hdr b{display:block;font-size:16px;margin-bottom:2px}.cm .hdr span{color:var(--mut)}
 .cm .row{position:relative;padding:5px 0}
-.cm .ar{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border-radius:8px;font-size:13.5px;line-height:1.25;color:#fff;background:var(--acc);margin:0 6px}
+.cm .ar{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border-radius:8px;font-size:13.5px;line-height:1.25;color:#fff;background:var(--acc);margin:0 13px}
 .cm .ar span{flex:1;min-width:0}.cm .ar code{flex:none;background:rgba(0,0,0,.25);border:0;color:#fff;white-space:nowrap;font-size:13px}
 .cm .ar::after{content:"";position:absolute;top:50%;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;transform:translateY(-50%)}
 .cm .ar.r::after{right:-11px;border-left:12px solid var(--acc)}
@@ -407,7 +407,7 @@ flowchart LR
 .cmleg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:8px}
 .cmleg i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 </style>
-<p>Главная идея, которую стоит понять раньше команд: у файла есть четыре «места», и каждая команда git перемещает изменения из одного места в другое. Три места находятся на вашем компьютере, четвёртое — на сервере.</p>
+<p>Главная идея, которую стоит понять раньше команд: у файла есть четыре месторасположения, и каждая команда git перемещает изменения из одного в другое. Три из них находятся на вашем компьютере, четвёртое — на сервере.</p>
 <div class="fig"><div class="cap">Куда перемещают изменения основные команды</div>
 <div class="scroll"><div class="cm" role="img" aria-label="Схема: четыре зоны и команды, которые переносят изменения между ними">
 <div class="cols" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
