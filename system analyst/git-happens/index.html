@@ -397,12 +397,17 @@ flowchart LR
 .cm .hdr{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .cm .hdr div{padding:12px 12px 8px;font-size:14px;line-height:1.35}
 .cm .hdr b{display:block;font-size:16px;margin-bottom:2px}.cm .hdr span{color:var(--mut)}
-.cm .row{position:relative;padding:5px 0}
-.cm .ar{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border-radius:8px;font-size:13.5px;line-height:1.25;color:#fff;background:var(--acc);margin:0 13px}
-.cm .ar span{flex:1;min-width:0}.cm .ar code{flex:none;background:rgba(0,0,0,.25);border:0;color:#fff;white-space:nowrap;font-size:13px}
-.cm .ar::after{content:"";position:absolute;top:50%;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;transform:translateY(-50%)}
-.cm .ar.r::after{right:-11px;border-left:12px solid var(--acc)}
-.cm .ar.l{background:#2457c5;flex-direction:row}.cm .ar.l::after{left:-11px;border-right:12px solid #2457c5}
+.cm .row{position:relative;padding:7px 0 5px}
+.cm .ar{--n:2;--c:var(--acc);display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;line-height:1.3}
+.cm .ar.l{--c:var(--blue)}
+.cm .ar p{margin:0 8px;padding:3px 10px 3px 4px;border-radius:8px;background:var(--bg);display:flex;align-items:center;gap:8px}
+.cm .ar code{flex:none;background:var(--c);border:0;color:var(--bg);white-space:nowrap;font-size:13px;font-weight:600;padding:2px 7px}
+/* линия идёт от середины одной колонки до середины другой; 10px — просвет между колонками */
+.cm .ar>i{align-self:stretch;position:relative;height:4px;margin:5px calc((100% - (var(--n) - 1)*10px)/(2*var(--n)));background:var(--c);border-radius:2px}
+.cm .ar>i::before,.cm .ar>i b{content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--c);transform:translate(-50%,-50%);left:0}
+.cm .ar>i::after{content:"";position:absolute;top:50%;transform:translateY(-50%);border:9px solid transparent;right:-6px;border-right:0;border-left:17px solid var(--c)}
+.cm .ar.l>i::before{left:100%}.cm .ar.l>i::after{right:auto;left:-6px;border:9px solid transparent;border-left:0;border-right:17px solid var(--c)}
+.cm .ar>i b{left:66.7%;background:var(--bg);border:3px solid var(--c)}
 .cm .last{height:10px}
 .cmleg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:8px}
 .cmleg i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
@@ -412,18 +417,19 @@ flowchart LR
 <div class="scroll"><div class="cm" role="img" aria-label="Схема: четыре зоны и команды, которые переносят изменения между ними">
 <div class="cols" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
 <div class="hdr"><div><b>1. Рабочая папка</b><span>файлы, которые вы видите и правите в редакторе</span></div><div><b>2. Индекс (staging)</b><span>список правок, отобранных в следующий коммит</span></div><div><b>3. Локальный репозиторий</b><span>история коммитов в папке .git на вашем компьютере</span></div><div><b>4. Сервер (origin)</b><span>общая копия в Bitbucket, GitHub или GitLab</span></div></div>
-<div class="row"><div class="ar r" style="grid-column:1/3"><code>git add</code><span>отобрать правки в следующий коммит</span></div></div>
-<div class="row"><div class="ar r" style="grid-column:2/4"><code>git commit</code><span>сохранить отобранное как новый снимок</span></div></div>
-<div class="row"><div class="ar r" style="grid-column:3/5"><code>git push</code><span>отправить свои коммиты на сервер</span></div></div>
-<div class="row"><div class="ar l" style="grid-column:3/5"><code>git fetch</code><span>скачать чужие коммиты, файлы не трогать</span></div></div>
-<div class="row"><div class="ar l" style="grid-column:1/5"><code>git pull</code><span>то же, что fetch, плюс влить новые коммиты в вашу ветку — файлы в папке обновятся</span></div></div>
-<div class="row"><div class="ar l" style="grid-column:1/5"><code>git clone</code><span>один раз скачать весь репозиторий: создаёт и папку, и историю, и связь с сервером</span></div></div>
-<div class="row"><div class="ar l" style="grid-column:1/3"><code>git restore --staged</code><span>убрать из индекса, правка остаётся</span></div></div>
-<div class="row"><div class="ar l" style="grid-column:1/4"><code>git switch</code><span>перейти на другую ветку — файлы станут как в ней</span></div></div>
-<div class="row"><div class="ar l" style="grid-column:1/4"><code>git restore файл</code><span>выбросить несохранённые правки файла</span></div></div>
+<div class="row"><div class="ar r" style="grid-column:1/3;--n:2"><p><code>git add</code><span>отобрать правки в следующий коммит</span></p><i></i></div></div>
+<div class="row"><div class="ar r" style="grid-column:2/4;--n:2"><p><code>git commit</code><span>сохранить отобранное как новый снимок</span></p><i></i></div></div>
+<div class="row"><div class="ar r" style="grid-column:3/5;--n:2"><p><code>git push</code><span>отправить свои коммиты на сервер</span></p><i></i></div></div>
+<div class="row"><div class="ar l" style="grid-column:3/5;--n:2"><p><code>git fetch</code><span>скачать чужие коммиты, файлы не трогать</span></p><i></i></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/5;--n:4"><p><code>git pull</code><span>то же, что fetch, плюс влить новые коммиты в вашу ветку — файлы в папке обновятся</span></p><i><b></b></i></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/5;--n:4"><p><code>git clone</code><span>один раз скачать весь репозиторий: создаёт и папку, и историю, и связь с сервером</span></p><i><b></b></i></div></div>
+<div class="row"><div class="ar l" style="grid-column:2/4;--n:2"><p><code>git restore --staged</code><span>убрать из индекса, правка остаётся</span></p><i></i></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/4;--n:3"><p><code>git switch</code><span>перейти на другую ветку — файлы станут как в ней</span></p><i></i></div></div>
+<div class="row"><div class="ar l" style="grid-column:1/3;--n:2"><p><code>git restore файл</code><span>выбросить несохранённые правки файла</span></p><i></i></div></div>
 <div class="last"></div>
 </div></div>
-<div class="cmleg"><span><i style="background:var(--acc)"></i>от вас к серверу: сохранить и поделиться</span><span><i style="background:#2457c5"></i>от сервера и истории к вам: получить или откатить</span></div>
+<div class="cmleg"><span><i style="background:var(--acc)"></i>от вас к серверу: сохранить и поделиться</span><span><i style="background:var(--blue)"></i>от сервера и истории к вам: получить или откатить</span></div>
+<p class="how">Как читать: жирная точка — откуда берут, остриё — куда кладут. Пустой кружок у <code>git pull</code> и <code>git clone</code> — остановка по пути: изменения остаются и в локальном репозитории.</p>
 </div>
 <h4>Как читать схему: путь одной правки</h4>
 <ol class="steps">
