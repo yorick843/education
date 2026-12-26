@@ -2843,9 +2843,11 @@ drawG();$('#glq').addEventListener('input',e=>drawG(e.target.value));
 {const EXC='pre,code,h1,h2,h3,h4,h5,button,a,.mermaid,.quiz,svg,.zout,.term,.simw,.cfw,.avw,.cm,.lc,.chain,.tl,.bh,input,textarea,summary,th,.tag,.cap,.done-row,.fun small,.tm,#gloss,.hero,.map,.legend,.filt';
  const L='\\p{L}\\p{N}_';
  const RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![${L}/.-])(?:${g.re})(?![${L}])`,g.cs?'gu':'giu')}:null).filter(Boolean);
- secs.filter(s=>!['intro','cheat','exam'].includes(s.id)).forEach(sec=>{const used=new Set();const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(EXC)?1:2});
+ secs.filter(s=>!['intro','cheat','exam'].includes(s.id)).forEach(sec=>{
+  /* Термин подчёркнут один раз в каждом подразделе: модуль длинный, и до первого упоминания в нём бывает несколько экранов */
+  const used=new Set(),H=$$('h3',sec);let hi=0;const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(EXC)?1:2});
   const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
-  for(let node of nodes){for(;;){let best=null;const txt=node.nodeValue;
+  for(let node of nodes){while(H[hi]&&H[hi].compareDocumentPosition(node)&4){hi++;used.clear()}for(;;){let best=null;const txt=node.nodeValue;
     for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(txt);if(m&&(!best||m.index<best.ix||(m.index===best.ix&&m[0].length>best.len)))best={ix:m.index,len:m[0].length,i:t.i}}
     if(!best)break;used.add(best.i);const mid=node.splitText(best.ix),rest=mid.splitText(best.len);
     const sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=best.i;
