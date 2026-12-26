@@ -103,6 +103,7 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 @media(max-width:700px){.mermaid svg.big{min-width:620px}}
 .stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
 /* термины */
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
@@ -286,11 +287,11 @@ return{put,inner,node,size,text,wrap}})();
 <table class="stack"><tr><th>Причина</th><th>Как это выглядит</th><th>Чего не было в задаче</th><th>Где лечим</th></tr>
 <tr><td><b>Не описали отказ и край</b></td><td>«Что будет, если вывести 0? А ровно лимит? А если банк отказал?»</td><td>Ответов на «а если»</td><td>Части 2 и 3</td></tr>
 <tr><td><b>Поняли по-разному</b></td><td>«До 600 000» — а сами 600 000 можно?</td><td>Одного прочтения</td><td>Следующий модуль и часть 6</td></tr>
-<tr><td><b>Правила спорят</b></td><td>«Премиум бесплатно» и «большие суммы — 1 % со всех»</td><td>Кто главнее</td><td>Часть 4</td></tr>
+<tr><td><b><dfn>Правила спорят</dfn></b></td><td>«Премиум бесплатно» и «большие суммы — 1 % со всех»</td><td>Кто главнее</td><td>Часть 4</td></tr>
 <tr><td><b>Нечем проверить</b></td><td>«Дайте клиента с двумя счетами и третьим выводом»</td><td>Данных и ожидаемого ответа</td><td>Часть 6</td></tr></table>
 <p class="how">Как читать: по строкам. Предложение было такое: «Клиент может вывести до 600 000 ₽, комиссия по тарифу». Каждый нашёл в нём своё, и каждый был уверен, что другого смысла там нет.</p></div>
 <h3>Что значит «проверяемо»</h3>
-<p>Требование проверяемо, если <b>два человека, не сговариваясь, скажут одно и то же: выполнено или нет</b>. Не «поймут примерно одинаково», а вынесут один приговор. Для этого нужны три вещи:</p>
+<p>Требование <dfn>проверяемо</dfn>, если <b>два человека, не сговариваясь, скажут одно и то же: выполнено или нет</b>. Не «поймут примерно одинаково», а вынесут один приговор. Для этого нужны три вещи:</p>
 <table class="stack"><tr><th>Что</th><th>Вопрос</th><th>Пример</th></tr>
 <tr><td><b>С чего начать</b></td><td>Какой клиент, что у него есть?</td><td>Тариф «Обычный», на счёте 700 000 ₽, выводов в этом месяце не было</td></tr>
 <tr><td><b>Что сделать</b></td><td>Какое одно действие?</td><td>Вывести 600 000 ₽</td></tr>
@@ -389,7 +390,7 @@ return{put,inner,node,size,text,wrap}})();
 <h3>Какой брать</h3>
 <table class="stack"><tr><th>Что описываем</th><th>Вид</th><th>Почему</th></tr>
 <tr><td>Правило без хитростей: «что есть на экране», «кому доступно»</td><td><b>Список</b></td><td>Сценарий тут только разбавит</td></tr>
-<tr><td>Последовательность: было, сделали, стало; повторы, отказы, ожидание</td><td><b>Дано — Когда — Тогда</b></td><td>Важно, с чего начали и в каком порядке</td></tr>
+<tr><td>Последовательность: было, сделали, стало; повторы, отказы, ожидание</td><td><b><dfn>Дано — Когда — Тогда</dfn></b></td><td>Важно, с чего начали и в каком порядке</td></tr>
 <tr><td>Расчёт или правило с условиями</td><td><b>Правило словами и таблица примеров</b></td><td>Словами — чтобы понять, числами — чтобы проверить</td></tr></table>
 <div class="note"><b>Предложение для группы, где у каждого свой вид</b>Не вводите один вид на всё. Договоритесь о трёх вещах: список — по умолчанию; у каждого правила с числом есть таблица примеров; повторы и отказы пишем сценарием. И один вид внутри одной задачи для одного и того же: не половину отказов списком, половину сценарием.</div>
 <h3>«Дано — Когда — Тогда»: где спотыкаются</h3>
@@ -398,7 +399,7 @@ return{put,inner,node,size,text,wrap}})();
 <tr><td><b>Два «Когда»</b></td><td>Когда выводит… Тогда… Когда отменяет… Тогда…</td><td>Два сценария</td></tr>
 <tr><td><b>Туманное «Дано»</b></td><td>Дано клиент</td><td>Дано клиент с тарифом «Обычный», два вывода в этом месяце</td></tr>
 <tr><td><b>«Тогда» без итога</b></td><td>Тогда всё проходит успешно</td><td>Тогда со счёта списано 30 050 ₽</td></tr></table>
-<p>По-русски писать можно: язык сценариев (Gherkin) понимает слова «Дано», «Когда», «Тогда», «И», «Но», «Структура сценария», «Примеры», если первой строкой стоит <code># language: ru</code>. Но если сценарии никто не запускает, эта строка не нужна, а формат всё равно полезен: он заставляет назвать начало.</p>
+<p>По-русски писать можно: язык сценариев (<dfn>Gherkin</dfn>) понимает слова «Дано», «Когда», «Тогда», «И», «Но», «Структура сценария», «Примеры», если первой строкой стоит <code># language: ru</code>. Но если сценарии никто не запускает, эта строка не нужна, а формат всё равно полезен: он заставляет назвать начало.</p>
 <div class="deep"><b>Сценарий и таблица вместе</b>«Структура сценария» — сценарий с пустыми местами и таблицей «Примеры» под ним. Один текст, шесть строк чисел, шесть проверок. Удобно, когда последовательность одна, а числа разные.</div>
 <div class="ana"><b>Аналогия</b>Рецепт, кулинарное видео и таблица «вес индейки — часы в духовке». Блюдо одно. Но время по видео не посчитаешь, а как связать ножки, в таблице не увидишь.<small>Где хромает: у повара рецепт, видео и таблица могут разойтись, и ужин всё равно выйдет. У вас разошедшиеся правило и пример — это возврат.</small></div>
 <div class="quiz" data-q="forms"></div>
@@ -602,7 +603,7 @@ if(!er)for(const l of L.filter(l=>l[0]==='!')){const w=l.slice(1).split('+').map
 if(er){$('pwS').textContent=er;$('pwO').innerHTML='';return}
 const r=PW.make(P,B);$('pwS').textContent=`Всего сочетаний: ${r.full}. Пар, которые надо накрыть: ${r.pairs}. Хватило проверок: ${r.rows.length}.`;
 $('pwO').innerHTML=`<table><tr><th>№</th>${P.map(p=>`<th>${es(p[0])}</th>`).join('')}</tr>${r.rows.map((x,i)=>`<tr><td>${i+1}</td>${x.map((v,k)=>`<td>${es(P[k][1][v])}</td>`).join('')}</tr>`).join('')}</table>`};$('pwG').onclick=go;go()}</script>
-<p>Сочетаний считаем все, вместе с невозможными. Наименьшего числа проверок подбор не обещает: иногда можно обойтись одной меньше. Для настоящей работы есть бесплатная программа PICT от Microsoft, там запреты можно писать целыми условиями.</p>
+<p>Сочетаний считаем все, вместе с невозможными. Наименьшего числа проверок подбор не обещает: иногда можно обойтись одной меньше. Для настоящей работы есть бесплатная программа <dfn>PICT</dfn> от Microsoft, там запреты можно писать целыми условиями.</p>
 <h3>Когда брать, а когда нет</h3>
 <table class="stack"><tr><th>Берите</th><th>Не берите</th></tr>
 <tr><td>Условия почти не связаны: телефон, версия, язык, сеть</td><td>Условия вместе решают ответ: тариф, сумма, счётчик. Тут нужна таблица решений</td></tr>
@@ -660,7 +661,7 @@ const init=()=>{S=BD.map(()=>({L:[],ok:0,msg:'',v:''}));$('blB').innerHTML=BD.ma
 <style>.dt{border-collapse:collapse;width:100%;font-size:15px}.dt th,.dt td{border:1px solid var(--line);padding:8px 9px;text-align:center;min-width:62px}.dt td:first-child,.dt th:first-child{text-align:left;min-width:210px;font-weight:600}.dt .r td{background:var(--soft)}.dt .on{outline:3px solid var(--acc);outline-offset:-3px}.dt .new{background:color-mix(in srgb,var(--acc) 22%,var(--bg))}</style>
 <h2>Таблицы решений</h2>
 <p class="lead">«Если карта новая, просим код, а если телефон незнакомый, то всегда, даже когда карта старая, и ещё письмо, ну и с крупными суммами поаккуратнее». Дочитали? Теперь проверьте, не забыт ли случай.</p>
-<p>Правило с тремя условиями словами не удержать. <b>Таблица решений</b> (decision table) раскладывает его по столбцам: сверху условия, снизу что делаем, каждый столбец — один возможный случай.</p>
+<p>Правило с тремя условиями словами не удержать. <b>Таблица решений</b> (<dfn>decision table</dfn>) раскладывает его по столбцам: сверху условия, снизу что делаем, каждый столбец — один возможный случай.</p>
 <h3>Строим по шагам</h3>
 <div class="fig stepper"><div class="cap">Когда просить код из СМС при выводе денег</div>
 <div class="st on"><p><b>Шаг 1. Выписываем условия.</b> Каждое — вопрос, на который отвечают «да» или «нет». Не «какая сумма», а «больше 50 000?».</p><div class="scroll"><table class="dt" id="dt1"></table></div></div>
@@ -692,8 +693,8 @@ T('dt1',[['?','?','?']],0);T('dt2',all,null);T('dt3',all,1);T('dt4',[['Д','–'
 <h3>Три вида беды</h3>
 <table class="stack"><tr><th>Беда</th><th>Как звучит</th><th>Что сделает программа</th></tr>
 <tr><td><b>Спор</b></td><td>«Премиум бесплатно» и «больше 100 000 — 1 % со всех»</td><td>Что проверили первым, то и победит. Порядок выбрал программист</td></tr>
-<tr><td><b>Дыра</b></td><td>«Новым — письмо, старым с просрочкой — звонок». А старым без просрочки?</td><td>Ничего, ноль или ошибку. Как повезёт</td></tr>
-<tr><td><b>Мёртвое правило</b></td><td>«Первый вывод новичка свыше 700 000 — на проверку», а предел 600 000</td><td>Никогда не сработает. Но его напишут, проверят и будут беречь годами</td></tr></table>
+<tr><td><b><dfn>Дыра</dfn></b></td><td>«Новым — письмо, старым с просрочкой — звонок». А старым без просрочки?</td><td>Ничего, ноль или ошибку. Как повезёт</td></tr>
+<tr><td><b><dfn>Мёртвое правило</dfn></b></td><td>«Первый вывод новичка свыше 700 000 — на проверку», а предел 600 000</td><td>Никогда не сработает. Но его напишут, проверят и будут беречь годами</td></tr></table>
 <p>Самая подлая — дыра. Спор хотя бы виден, если положить правила рядом. Дыру не видно: о ней никто ничего не сказал.</p>
 <h3>Где искать спор</h3>
 <ul><li><b>Слова «все», «всегда», «любой», «никогда».</b> Рядом почти наверняка живёт исключение.</li><li><b>Два хозяина.</b> Тарифы пишет один отдел, пределы — другой. На стыке и ищите.</li><li><b>Старое и новое.</b> Новое правило добавили, старое не вычеркнули.</li><li><b>Общее и частное.</b> «Вывод в течение дня» и «новичков проверяем сутки».</li></ul>
@@ -898,7 +899,7 @@ const init=()=>{A=Array(8).fill('');B=[{P:'-',B:'-',T:'-',a:'0'}];done=0;$('dl2'
 <tr><td>Денег уже нет?</td><td>Невозможно: они в запасе с создания</td></tr>
 <tr><td>Сотрудник проверяет сам себя?</td><td>Свой вывод одобрить нельзя</td></tr></table>
 <h3>Критерии</h3>
-<ol><li>На проверку попадает вывод <b>больше 100 000 ₽</b> от клиента, у которого счёту <b>не больше 30 дней</b>. Проверено на четырёх углах: 100 000 и 100 000,01 ₽, 30-й и 31-й день.</li><li>Решение принимает один сотрудник; второй, нажавший позже, видит, что уже решено и кем.</li><li>При отказе причину выбрать обязательно. Клиент видит её словами из утверждённого списка.</li><li>Отмена клиентом и одобрение в один миг: побеждает то, что записано первым, другому говорим правду.</li><li>После 30 минут без действий вывод возвращается в очередь. На стенде срок можно укоротить.</li><li>Во всей истории видно, кто, когда и что сделал.</li><li>Программа не даёт одобрить собственный вывод.</li></ol>
+<ol><li>На проверку попадает вывод <b>больше 100 000 ₽</b> от клиента, у которого счёту <b>не больше 30 дней</b>. Проверено на <dfn>четырёх углах</dfn>: 100 000 и 100 000,01 ₽, 30-й и 31-й день.</li><li>Решение принимает один сотрудник; второй, нажавший позже, видит, что уже решено и кем.</li><li>При отказе причину выбрать обязательно. Клиент видит её словами из утверждённого списка.</li><li>Отмена клиентом и одобрение в один миг: побеждает то, что записано первым, другому говорим правду.</li><li>После 30 минут без действий вывод возвращается в очередь. На стенде срок можно укоротить.</li><li>Во всей истории видно, кто, когда и что сделал.</li><li>Программа не даёт одобрить собственный вывод.</li></ol>
 <h3>Четыре угла</h3>
 <p>Два условия с краями дают четыре угла, и на проверку должен уйти <b>ровно один</b>:</p>
 <table class="stack"><tr><th></th><th>30-й день</th><th>31-й день</th></tr>
@@ -912,9 +913,9 @@ const init=()=>{A=Array(8).fill('');B=[{P:'-',B:'-',T:'-',a:'0'}];done=0;$('dl2'
 <section class="mod wide" id="three" data-title="Разговор трёх" data-group="Часть 6. Вместе" data-desc="Двадцать пять минут и четыре цвета карточек до первой строки кода">
 <h2>Разговор трёх</h2>
 <p class="lead">Аналитик знает, чего хотят. Разработчик — что получится. Тестировщик — как это сломать. Обычно они встречаются по очереди и по переписке. Дешевле — сразу и на полчаса.</p>
-<p>Приём называют «три друга» (three amigos): до начала работы над задачей садятся трое с тремя взглядами. Не обязательно ровно трое. Обязательно три взгляда.</p>
+<p>Приём называют «три друга» (<dfn>three amigos</dfn>): до начала работы над задачей садятся трое с тремя взглядами. Не обязательно ровно трое. Обязательно три взгляда.</p>
 <h3>Четыре цвета</h3>
-<p>Как провести такой разговор, в 2015 году описал Мэтт Уинн и назвал <b>картой примеров</b> (example mapping). Нужны карточки четырёх цветов и таймер на 25 минут.</p>
+<p>Как провести такой разговор, в 2015 году описал Мэтт Уинн и назвал <b>картой примеров</b> (<dfn>example mapping</dfn>). Нужны карточки четырёх цветов и таймер на 25 минут.</p>
 <div class="fig"><div class="cap">Карта примеров для комиссии, на двадцатой минуте</div><div class="scroll"><svg viewBox="0 0 900 372" id="f_th" style="min-width:760px" role="img" aria-label="Сверху задача, под ней три правила, под каждым примеры, справа два вопроса"></svg></div><p class="how">Как читать: сверху задача. Под ней правила, под каждым правилом — примеры. Справа отдельно — вопросы, на которые за столом никто не ответил. Много вопросов — задача не готова. Много правил — задача велика.</p></div>
 <script>{const C={y:['#ffe27a','#3a2c00'],b:['#a9cdff','#06264f'],g:['#b5e8a8','#123b06'],r:['#ffb6ad','#4d0b04']},o=[],c=(k,x,y,w,h,t)=>{const L=C4.wrap(t,Math.floor((w-16)/7.6));o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${C[k][0]}" stroke="var(--line)"/>`+L.map((l,i)=>`<text x="${x+w/2}" y="${y+h/2+5+(i-(L.length-1)/2)*17}" font-size="14.5" text-anchor="middle" fill="${C[k][1]}">${l}</text>`).join(''))};
 c('y',20,10,640,46,'Задача: комиссия за вывод денег');[['«Премиум» не платит',['Анна, «Премиум», 5-й вывод, 600 000 → 0 ₽']],['Больше 100 000 — 1 %',['Олег, 1-й вывод, 100 000 → 0 ₽','Олег, 1-й вывод, 100 001 → 1 000,01 ₽','Олег, 3-й вывод, 200 000 → 2 000 ₽, не 2 050']],['До 100 000: с третьего 50 ₽',['Ира, 2-й вывод, 30 000 → 0 ₽','Ира, 3-й вывод, 30 000 → 50 ₽']]].forEach(([r,E],i)=>{const x=20+i*220;c('b',x,72,200,52,r);E.forEach((e,j)=>c('g',x+12,140+j*76,176,64,e))});
@@ -972,7 +973,7 @@ c('r',700,72,180,72,'Отклонённый вывод идёт в счёт тр
 <h2>Требование и его проверка</h2>
 <p class="lead">«Всё проверено». — «Что именно всё?» — «Ну всё». После такого разговора обычно и находят требование, о котором вспомнили только сейчас.</p>
 <h3>Одна таблица, два вопроса</h3>
-<p>Связь «требование — проверка» (трассировка требований, traceability) отвечает на два вопроса: <b>что мы обещали и не проверили</b> и <b>что проверяем, хотя никто не просил</b>.</p>
+<p>Связь «требование — проверка» (трассировка требований, <dfn>traceability</dfn>) отвечает на два вопроса: <b>что мы обещали и не проверили</b> и <b>что проверяем, хотя никто не просил</b>.</p>
 <div class="fig"><div class="cap">Вывод денег: правила слева, проверки справа</div>
 <table class="stack"><tr><th>Правило</th><th>Откуда</th><th>Проверки</th><th>Итог</th></tr>
 <tr><td><b>П1.</b> Сумма 100–600 000 ₽</td><td>заказчик, 14 января</td><td>99,99 · 100 · 600 000 · 600 000,01</td><td>✓</td></tr>
@@ -1034,7 +1035,7 @@ c('r',700,72,180,72,'Отклонённый вывод идёт в счёт тр
 <h3>Что ей поручать</h3>
 <table class="stack"><tr><th>Поручайте</th><th>Не поручайте</th></tr>
 <tr><td>Искать туманные слова в вашем тексте</td><td>Решать, что должно быть в тумане</td></tr>
-<tr><td>Задавать «а если» по списку из десяти вопросов</td><td>Отвечать на них</td></tr>
+<tr><td>Задавать <dfn>«а если»</dfn> по списку из десяти вопросов</td><td>Отвечать на них</td></tr>
 <tr><td>Переписать список сценариями или таблицей</td><td>Посчитать ожидаемый налог</td></tr>
 <tr><td>Искать спор между правилами</td><td>Выбрать, какое главнее</td></tr>
 <tr><td>Придумать имена и странные строки для полей</td><td>Работать с данными живых клиентов</td></tr></table>
@@ -1362,9 +1363,17 @@ $$('.quiz').forEach(x=>drawQuiz(x));
 const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
 if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
 /* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
 const SKIP='script,style,pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
-learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
- for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),near=new Set(),H=$$('h3',sec);let hi=0;const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){while(H[hi]&&H[hi].compareDocumentPosition(n)&4){hi++;near.clear()}for(;;){let b=null;for(const t of RX){if(used.has(t.i)||near.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;if(told(n,b.x,b.l)){near.add(b.i);n=n.splitText(b.x+b.l);continue}used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}}});
 const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
 function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
 function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';

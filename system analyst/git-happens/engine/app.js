@@ -118,7 +118,15 @@ function drawG(q=''){q=q.toLowerCase();gb.innerHTML=GSORT.filter(g=>(g.t+' '+g.j
 drawG();$('#glq').addEventListener('input',e=>drawG(e.target.value));
 
 /* ---------- term tooltips ---------- */
-{const EXC='pre,code,h1,h2,h3,h4,h5,button,a,.mermaid,.quiz,svg,.zout,.term,.simw,.cfw,.avw,.cm,.lc,.chain,.tl,.bh,input,textarea,summary,th,.tag,.cap,.done-row,.fun small,.tm,#gloss,.hero,.map,.legend,.filt';
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
+{const EXC='script,style,pre,code,h1,h2,h3,h4,h5,button,a,.mermaid,.quiz,svg,.zout,.term,.simw,.cfw,.avw,.cm,.lc,.chain,.tl,.bh,input,textarea,summary,th,.tag,.cap,.done-row,.fun small,.tm,#gloss,.hero,.map,.legend,.filt';
  const L='\\p{L}\\p{N}_';
  const RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![${L}/.-])(?:${g.re})(?![${L}])`,g.cs?'gu':'giu')}:null).filter(Boolean);
  secs.filter(s=>!['intro','cheat','exam'].includes(s.id)).forEach(sec=>{
@@ -127,7 +135,7 @@ drawG();$('#glq').addEventListener('input',e=>drawG(e.target.value));
   const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   for(let node of nodes){while(H[hi]&&H[hi].compareDocumentPosition(node)&4){hi++;used.clear()}for(;;){let best=null;const txt=node.nodeValue;
     for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(txt);if(m&&(!best||m.index<best.ix||(m.index===best.ix&&m[0].length>best.len)))best={ix:m.index,len:m[0].length,i:t.i}}
-    if(!best)break;used.add(best.i);const mid=node.splitText(best.ix),rest=mid.splitText(best.len);
+    if(!best)break;used.add(best.i);if(told(node,best.ix,best.len)){node=node.splitText(best.ix+best.len);continue}const mid=node.splitText(best.ix),rest=mid.splitText(best.len);
     const sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=best.i;
     sp.textContent=mid.nodeValue;sp.title='';mid.replaceWith(sp);node=rest}}});
  const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);let cur=null;

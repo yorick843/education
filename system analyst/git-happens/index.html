@@ -105,6 +105,7 @@ details summary{cursor:pointer;font-weight:600}
 .fun{border-left:3px solid var(--ink);padding:4px 0 4px 16px;margin:20px 0;font-size:15.5px;max-width:72ch}
 .fun>b:first-child{display:block;font-family:var(--hd);font-size:19px;margin-bottom:2px}.fun>b:first-child::before{content:"Курьёз · ";color:var(--acc)}
 .fun small{display:block;color:var(--mut);margin-top:4px;font-size:13.5px}
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help;border-radius:2px}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#tip .th b{font-size:16px}
@@ -324,9 +325,9 @@ flowchart LR
 
 <h3>Шесть идей, на которых стоит git</h3>
 <div class="cards">
-<div class="card"><h4>1. Снимки, а не разница</h4><p>Каждый коммит (commit) хранит полный снимок всех файлов проекта. Неизменённые файлы не копируются, а переиспользуются по ссылке, поэтому снимки дешёвые.</p></div>
+<div class="card"><h4>1. Снимки, а не разница</h4><p>Каждый <dfn>коммит</dfn> (commit) хранит полный снимок всех файлов проекта. Неизменённые файлы не копируются, а переиспользуются по ссылке, поэтому снимки дешёвые.</p></div>
 <div class="card"><h4>2. Почти всё локально</h4><p>История, сравнение, ветки, коммиты работают без сети. Сеть нужна только для обмена с сервером: <code>fetch</code>, <code>pull</code>, <code>push</code>.</p></div>
-<div class="card"><h4>3. Целостность</h4><p>Каждый объект имеет имя-отпечаток (хеш), вычисленный из содержимого. Изменишь один байт в прошлом — изменятся отпечатки всех последующих коммитов.</p></div>
+<div class="card"><h4>3. Целостность</h4><p>Каждый объект имеет имя-отпечаток (<dfn>хеш</dfn>), вычисленный из содержимого. Изменишь один байт в прошлом — изменятся отпечатки всех последующих коммитов.</p></div>
 <div class="card"><h4>4. Git почти только добавляет</h4><p>Закоммиченное очень трудно потерять: даже «удалённые» коммиты какое-то время лежат в базе и находятся через <code>reflog</code>.</p></div>
 <div class="card"><h4>5. Ветки бесплатны</h4><p>Ветка — это не копия папки, а по сути запись в 41 байт: хеш коммита и перевод строки. Создать ветку под каждую задачу — нормальная практика.</p></div>
 <div class="card"><h4>6. История — граф</h4><p>Коммиты ссылаются на родителей и образуют направленный ацикличный граф (DAG): ветки расходятся и снова сливаются.</p></div>
@@ -346,7 +347,7 @@ flowchart LR
 <small>Где аналогия хромает: в облачный альбом git отправляет не отдельные фото, а целые цепочки снимков вместе с историей.</small></div></div>
 
 <h3>Что git даёт аналитику</h3>
-<p>Подход docs-as-code: требования, спецификации и документацию хранят так же, как код, — в текстовых форматах в git-репозитории.</p>
+<p>Подход <dfn>docs-as-code</dfn>: требования, спецификации и документацию хранят так же, как код, — в текстовых форматах в git-репозитории.</p>
 <ul>
 <li><b>История требований</b>: видно, кто и когда поменял правило расчёта и по какой задаче.</li>
 <li><b>Ревью требований через pull request</b>: разработчик, тестировщик и архитектор комментируют конкретные строки BRD, изменение принимается после аппрува.</li>
@@ -427,7 +428,7 @@ flowchart LR
 <h4>Как читать схему: путь одной правки</h4>
 <ol class="steps">
 <li><div><b>Вы поправили раздел BRD и сохранили файл в редакторе.</b> Изменение существует только в рабочей папке. Git видит, что файл отличается, но ещё нигде его не сохранил.</div></li>
-<li><div><b><code>git add docs/brd.md</code></b> — правка попадает в индекс: вы говорите git «вот это войдёт в следующий коммит». Остальные изменённые файлы остаются в стороне.</div></li>
+<li><div><b><code>git add docs/brd.md</code></b> — правка попадает в <dfn>индекс</dfn>: вы говорите git «вот это войдёт в следующий коммит». Остальные изменённые файлы остаются в стороне.</div></li>
 <li><div><b><code>git commit -m "INV-1234: правило округления"</code></b> — из индекса создаётся коммит в локальном репозитории. Теперь к этой версии всегда можно вернуться, но коллеги её пока не видят.</div></li>
 <li><div><b><code>git push</code></b> — коммит уходит на сервер. Теперь его видят все, у кого есть доступ.</div></li>
 <li><div><b>Коллега выполняет <code>git pull</code></b> — ваш коммит приходит в его локальный репозиторий, а файл обновляется в его рабочей папке.</div></li>
@@ -578,7 +579,7 @@ flowchart LR
 <tr><td><code>git commit</code></td><td>Остаётся на той же ветке</td><td>Текущая ветка переезжает на новый коммит</td></tr>
 <tr><td><code>git switch feature</code></td><td>Переходит на ветку feature</td><td>Не двигаются; файлы в папке меняются на версию feature</td></tr>
 <tr><td><code>git switch -c new</code></td><td>Переходит на новую ветку</td><td>Появляется новое имя на текущем коммите</td></tr>
-<tr><td><code>git merge feature</code> (в main)</td><td>Остаётся на main</td><td>main переезжает на коммит слияния или просто вперёд (fast-forward)</td></tr>
+<tr><td><code>git merge feature</code> (в main)</td><td>Остаётся на main</td><td>main переезжает на коммит слияния или просто вперёд (<dfn>fast-forward</dfn>)</td></tr>
 <tr><td><code>git checkout a1f3c90</code></td><td>Указывает прямо на коммит — detached HEAD</td><td>Не двигаются</td></tr>
 </table>
 <div class="ana"><div><b>Аналогия: стикеры-закладки</b>История — тетрадь с пронумерованными страницами-снимками. Ветка — стикер-закладка с названием, например «main» или «feature/rounding». HEAD — ваш палец: где он лежит, на ту страницу вы сейчас смотрите. Когда вы дописываете новую страницу, стикер текущей ветки переклеивается на неё.
@@ -592,7 +593,7 @@ flowchart LR
 
 <h3>Удалённый репозиторий: origin и origin/main</h3>
 <p><b>Удалённый репозиторий</b> (remote) — копия репозитория на сервере. По умолчанию после <code>git clone</code> он называется <code>origin</code>.</p>
-<p>Самое неочевидное здесь — <b>ветки слежения</b> (remote-tracking branches) вида <code>origin/main</code>. Это не ветка на сервере, а ваша локальная <b>запомненная картинка</b> того, где была ветка <code>main</code> на сервере в момент последней синхронизации.</p>
+<p>Самое неочевидное здесь — <b><dfn>ветки слежения</dfn></b> (remote-tracking branches) вида <code>origin/main</code>. Это не ветка на сервере, а ваша локальная <b>запомненная картинка</b> того, где была ветка <code>main</code> на сервере в момент последней синхронизации.</p>
 <div class="ana"><div><b>Аналогия: фото доски объявлений</b><code>origin/main</code> — фотография общей доски, сделанная при последнем визите. Пока вы не сходите снова (<code>git fetch</code>), фото не обновится, даже если коллеги уже повесили новые объявления.<small>Где аналогия хромает: фотографию вы делаете сами и нарочно. А <code>origin/main</code> обновляют и <code>git pull</code>, и редактор в фоне, так что снимок может смениться без вас.</small></div></div>
 <table class="stack">
 <tr><th>Что</th><th>Где живёт</th><th>Кто двигает</th></tr>
@@ -608,7 +609,7 @@ flowchart LR
 <li><b>blob</b> — содержимое одного файла, без имени;</li>
 <li><b>tree</b> — оглавление папки: имена файлов и ссылки на blob и вложенные tree;</li>
 <li><b>commit</b> — ссылка на корневой tree, на родителей, автор, сообщение;</li>
-<li><b>tag</b> — аннотированный тег: подписанная метка на коммит.</li>
+<li><b>tag</b> — аннотированный <dfn>тег</dfn>: подписанная метка на коммит.</li>
 </ul>
 <p>Ветки обычно лежат в <code>.git/refs/heads/</code>: это текстовые файлы с хешем внутри (давно не менявшиеся ветки git может упаковать в общий файл <code>packed-refs</code>, а новые версии git умеют хранить ссылки в формате reftable — суть та же). HEAD — файл <code>.git/HEAD</code>, в котором обычно написано <code>ref: refs/heads/main</code>. Поэтому создание ветки ничего не стоит.</p>
 <pre><span class="c"># посмотреть сам объект коммита</span>
@@ -759,7 +760,7 @@ git show HEAD~1   # предыдущий</div><div class="gui">GUI: клик п�
 
 <h3>Сохранить изменения</h3>
 <div class="cards">
-<div class="card"><h4>git add &lt;файлы&gt;</h4><p>Положить изменения в индекс, то есть отобрать их в следующий коммит. Можно добавлять отдельные куски файла.</p><div class="ex">git add docs/brd.md
+<div class="card"><h4>git add &lt;файлы&gt;</h4><p>Положить изменения в <dfn>индекс</dfn>, то есть отобрать их в следующий коммит. Можно добавлять отдельные куски файла.</p><div class="ex">git add docs/brd.md
 git add .         # всё в текущей папке
 git add -p        # по кускам, с вопросами</div><div class="gui">VS Code: «+» у файла · GUI: Stage</div></div>
 <div class="card"><h4>git commit -m "сообщение"</h4><p>Зафиксировать содержимое индекса как новый коммит в текущей ветке. Сообщение отвечает на вопрос «что и зачем».</p><div class="ex">git commit -m "INV-1234: описать округление ставки"</div><div class="gui">VS Code: поле сообщения и кнопка Commit</div></div>
@@ -780,7 +781,7 @@ git switch -c feature/rounding</div><div class="gui">VS Code: клик по им
 <div class="card"><h4>git checkout</h4><p>Старая универсальная команда: переключает ветки, восстанавливает файлы, переходит на коммит. С 2019 года её разделили на <code>switch</code> и <code>restore</code>, но в инструкциях она встречается постоянно.</p><div class="ex">git checkout main          # = git switch main
 git checkout -b feature/x  # = git switch -c feature/x
 git checkout -- file.md    # = git restore file.md</div><div class="gui">GUI: Checkout</div></div>
-<div class="card"><h4>git merge &lt;ветка&gt;</h4><p>Влить указанную ветку в текущую. Если обе ветки менялись — создаётся коммит слияния с двумя родителями. Если менялась только вливаемая — указатель просто сдвигается вперёд (fast-forward).</p><div class="ex">git switch main
+<div class="card"><h4>git merge &lt;ветка&gt;</h4><p>Влить указанную ветку в текущую. Если обе ветки менялись — создаётся коммит <dfn>слияния</dfn> с двумя родителями. Если менялась только вливаемая — указатель просто сдвигается вперёд (<dfn>fast-forward</dfn>).</p><div class="ex">git switch main
 git merge feature/rounding</div><div class="gui">GUI: правый клик по ветке → Merge into current</div></div>
 </div>
 
@@ -824,11 +825,11 @@ gitGraph
   checkout main
   merge feature id: "M"
 </pre>
-<p style="font-size:14.5px">Git берёт общего предка B, версию main (E) и версию feature (D) и сводит их в коммит слияния M с двумя родителями. Если одни и те же строки поменяли в обеих ветках, возникает конфликт: решать будет человек.</p><p class="how">Как читать: обе линии ушли от B. В M они сходятся: у него два родителя, D и E.</p></div>
+<p style="font-size:14.5px">Git берёт общего предка B, версию main (E) и версию feature (D) и сводит их в коммит слияния M с двумя родителями. Если одни и те же строки поменяли в обеих ветках, возникает <dfn>конфликт</dfn>: решать будет человек.</p><p class="how">Как читать: обе линии ушли от B. В M они сходятся: у него два родителя, D и E.</p></div>
 </div>
 
 <h3>Что такое конфликт</h3>
-<p>Конфликт — не ошибка, а вопрос git к вам: «в одном и том же месте две разные правки, какую оставить?». Git помечает такое место в файле маркерами:</p>
+<p>Конфликт — не ошибка, а вопрос git к вам: «в одном и том же месте две разные правки, какую оставить?». Git помечает такое место в файле <dfn>маркерами</dfn>:</p>
 <pre>Ставка округляется
 <span class="k">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
 до двух знаков после запятой по правилам банковского округления.
@@ -1042,7 +1043,7 @@ git branch</pre></div></li>
 <div class="warn"><b>Золотое правило</b>Не переписывайте историю, которую уже видели другие, то есть коммиты, отправленные в общую ветку. <code>rebase</code>, <code>commit --amend</code> и <code>reset</code> безопасны для ваших локальных коммитов и личной ветки. Применённые к опубликованным коммитам в общей ветке, они ломают работу коллег.</div>
 
 <h3>Временно отложить: stash</h3>
-<div class="ana"><div><b>Аналогия</b>Stash — ящик стола. Вы на середине правок, и тут просят срочно посмотреть другую ветку. Сгребаете незаконченное в ящик, стол чистый, переключаетесь. Вернулись — достаёте всё обратно.
+<div class="ana"><div><b>Аналогия</b><dfn>Stash</dfn> — ящик стола. Вы на середине правок, и тут просят срочно посмотреть другую ветку. Сгребаете незаконченное в ящик, стол чистый, переключаетесь. Вернулись — достаёте всё обратно.
 <small>Ящиков может быть много, они складываются стопкой: последний положенный достаётся первым.</small></div></div>
 <div class="cards">
 <div class="card"><h4>git stash</h4><p>Убрать незакоммиченные правки отслеживаемых файлов в «ящик». Рабочая папка станет чистой.</p><div class="ex">git stash push -m "недописанный раздел 5"
@@ -1167,7 +1168,7 @@ git reset --hard HEAD~1</pre>
 <div class="note"><b>Как адресовать коммиты</b><code>HEAD</code> — текущий; <code>HEAD~1</code> — его родитель; <code>HEAD~3</code> — три шага назад; <code>main~2</code> — два шага назад от main; <code>a1f3c90</code> — по хешу (хватит первых 7 символов).</div>
 
 <h3>Найти потерянное: reflog</h3>
-<p>Git записывает в журнал (reflog) каждое перемещение HEAD: коммиты, переключения, reset, rebase. Записи хранятся только локально: по умолчанию 90 дней, а записи о коммитах, которые уже не достижимы ни из одной ветки, — 30 дней. После этого сборщик мусора может удалить и сами коммиты. Это страховочная сетка: коммит, «потерянный» после <code>reset --hard</code> или неудачного rebase, почти всегда можно вернуть.</p>
+<p>Git записывает в журнал (<dfn>reflog</dfn>) каждое перемещение HEAD: коммиты, переключения, reset, rebase. Записи хранятся только локально: по умолчанию 90 дней, а записи о коммитах, которые уже не достижимы ни из одной ветки, — 30 дней. После этого сборщик мусора может удалить и сами коммиты. Это страховочная сетка: коммит, «потерянный» после <code>reset --hard</code> или неудачного rebase, почти всегда можно вернуть.</p>
 <pre>git reflog
 <span class="o">c3f9a21 HEAD@{0}: reset: moving to HEAD~2
 e5d1b02 HEAD@{1}: commit: Добавить примеры расчёта
@@ -1214,7 +1215,7 @@ git clean -fd</div></div>
 git tag v1.4.0-rc1                                      <span class="c"># лёгкий: просто метка</span>
 git push origin v1.4.0                                  <span class="c"># теги не уходят на сервер обычным push</span>
 git push origin --tags                                  <span class="c"># все теги сразу</span></pre>
-<p>Номер версии обычно ведут по семантическому версионированию (SemVer): <code>MAJOR.MINOR.PATCH</code>. MAJOR растёт при несовместимых изменениях (например, в контракте API), MINOR — при новых совместимых возможностях, PATCH — при исправлениях.</p>
+<p>Номер версии обычно ведут по семантическому версионированию (<dfn>SemVer</dfn>): <code>MAJOR.MINOR.PATCH</code>. MAJOR растёт при несовместимых изменениях (например, в контракте API), MINOR — при новых совместимых возможностях, PATCH — при исправлениях.</p>
 
 <h3>Инструменты на потом</h3>
 <p>В первый месяц они не понадобятся. Пролистайте, запомните, что такое бывает, и вернитесь, когда заболит.</p>
@@ -1248,7 +1249,7 @@ git config --global commit.gpgsign true</pre>
 <tr><td>Shallow clone</td><td>Скачать только последние коммиты, без всей истории (CI, быстрый просмотр)</td><td><code>git clone --depth 1 адрес</code></td></tr>
 <tr><td>Partial clone</td><td>Скачать историю, а содержимое файлов — по мере надобности</td><td><code>git clone --filter=blob:none адрес</code></td></tr>
 <tr><td>Sparse checkout</td><td>Держать в рабочей папке только нужные каталоги огромного репозитория</td><td><code>git sparse-checkout set docs api</code></td></tr>
-<tr><td>Git LFS</td><td>Хранить большие бинарные файлы отдельно: в репозитории остаётся только ссылка</td><td><code>git lfs track "*.pdf"</code></td></tr>
+<tr><td><dfn>Git LFS</dfn></td><td>Хранить большие бинарные файлы отдельно: в репозитории остаётся только ссылка</td><td><code>git lfs track "*.pdf"</code></td></tr>
 <tr><td>Submodule</td><td>Подключить другой репозиторий как папку по фиксированному коммиту</td><td><code>git submodule add адрес libs/x</code></td></tr>
 </table>
 <div class="warn"><b>Submodule — с осторожностью</b>Подмодули фиксируют конкретный коммит чужого репозитория, и о них постоянно забывают: клонировать нужно с <code>--recurse-submodules</code>, обновлять отдельно. Для общих спецификаций часто проще публиковать их как пакет или копировать по тегу через CI.</div>
@@ -1355,7 +1356,7 @@ flowchart LR
   class S,A1,A2 act
   class OK fin
 </pre><p class="how">Как читать: слева направо. Серые блоки — работа в редакторе, остальное — команды.</p></div>
-<p>Альтернатива — не чистить историю руками, а включить на сервере слияние со склейкой (squash merge): вся ветка попадёт в main одним коммитом.</p>
+<p>Альтернатива — не чистить историю руками, а включить на сервере слияние со склейкой (<dfn>squash</dfn> merge): вся ветка попадёт в main одним коммитом.</p>
 
 <h3>Сценарий 5. Доставить исправление в ветку релиза</h3>
 <div class="fig"><div class="cap">Исправление едет в релиз</div><pre class="mermaid">
@@ -1832,7 +1833,7 @@ const y=scrollY;draw();scrollTo(0,y);if(d.i||d.n)R.scrollIntoView({block:'start'
 
 <section class="mod wide" id="branching" data-title="Модели ветвления" data-group="Часть 3. Команда" data-desc="GitFlow, GitHub flow, GitLab flow, trunk-based и как выбрать">
 <h2>Модели ветвления</h2>
-<p class="lead">Git не диктует, как называть ветки и куда что вливать. Это договорённость команды — модель ветвления (branching strategy). Ниже четыре распространённые модели, их сравнение и подсказка, как выбрать.</p>
+<p class="lead">Git не диктует, как называть ветки и куда что вливать. Это договорённость команды — <dfn>модель ветвления</dfn> (branching strategy). Ниже четыре распространённые модели, их сравнение и подсказка, как выбрать.</p>
 
 <h3>GitFlow</h3>
 <p>Модель Винсента Дриссена (2010). Две постоянные ветки: <code>main</code> (то, что в продакшене, с тегами версий) и <code>develop</code> (интеграция следующего релиза). Плюс временные: <code>feature/*</code> от develop, <code>release/*</code> для стабилизации версии, <code>hotfix/*</code> от main для срочных исправлений.</p>
@@ -1899,7 +1900,7 @@ flowchart LR
 <p><b>Подходит</b>, когда выкатка в продакшен идёт по согласованию (регламент, окно изменений), а в тестовые среды — постоянно.</p>
 
 <h3>Trunk-based development</h3>
-<p>Все вливают изменения в main (trunk) минимум раз в день, ветки живут часы, а не недели. Незаконченная функциональность прячется за флагами (feature flags): код уже в продакшене, но выключен.</p>
+<p>Все вливают изменения в main (trunk) минимум раз в день, ветки живут часы, а не недели. Незаконченная функциональность прячется за флагами (<dfn>feature flags</dfn>): код уже в продакшене, но выключен.</p>
 <div class="fig"><div class="cap">Trunk-based: ветки на несколько часов</div><pre class="mermaid">
 gitGraph
   commit id: "a"
@@ -1967,7 +1968,7 @@ flowchart TD
 <p class="lead">Сам git ничего не знает о ревью, аппрувах и автотестах. Всё это добавляют сервисы. Но устроено оно везде одинаково, поэтому общие принципы — здесь, а особенности Bitbucket, GitHub и GitLab — в части 4.</p>
 
 <h3>Pull request и merge request — одно и то же</h3>
-<p>Запрос на слияние: «я сделал изменения в ветке X, посмотрите и влейте их в ветку Y». На GitHub и в Bitbucket он называется pull request (PR), в GitLab — merge request (MR).</p>
+<p>Запрос на <dfn>слияние</dfn>: «я сделал изменения в ветке X, посмотрите и влейте их в ветку Y». На GitHub и в Bitbucket он называется pull request (PR), в GitLab — merge request (MR).</p>
 <div class="ana"><div><b>Аналогия</b>PR — как служебная записка на согласование с приложенным документом в режиме правок: видно ровно что поменялось, согласующие оставляют замечания на полях и ставят визы, а подписывает тот, у кого есть право.
 <small>В отличие от бумажной записки, PR живой: новые коммиты в ветке сразу появляются в нём, а автоматические проверки перезапускаются.</small></div></div>
 <div class="fig"><div class="cap">Жизнь pull request</div>
@@ -2018,8 +2019,8 @@ sequenceDiagram
 <table class="stack">
 <tr><th>Стратегия</th><th>Что получается в main</th><th>Когда</th></tr>
 <tr><td>Merge commit (no-ff)</td><td>Все коммиты ветки + коммит слияния. Видно, что была отдельная ветка</td><td>Нужна полная история и границы задач</td></tr>
-<tr><td>Squash</td><td>Один новый коммит со всеми изменениями ветки</td><td>Коммиты в ветке «грязные»; одна задача — один коммит</td></tr>
-<tr><td>Rebase / fast-forward</td><td>Коммиты ветки переносятся поверх main, без коммита слияния</td><td>Нужна линейная история, а коммиты в ветке аккуратные</td></tr>
+<tr><td><dfn>Squash</dfn></td><td>Один новый коммит со всеми изменениями ветки</td><td>Коммиты в ветке «грязные»; одна задача — один коммит</td></tr>
+<tr><td><dfn>Rebase</dfn> / <dfn>fast-forward</dfn></td><td>Коммиты ветки переносятся поверх main, без коммита слияния</td><td>Нужна линейная история, а коммиты в ветке аккуратные</td></tr>
 </table>
 
 <h3>Защита веток</h3>
@@ -2030,7 +2031,7 @@ sequenceDiagram
 <div class="card"><h4>Зелёные проверки</h4><p>Слить нельзя, пока CI не прошёл: сборка, тесты, линтер, проверка орфографии в документации.</p></div>
 <div class="card"><h4>Запрет force push и удаления</h4><p>Историю main нельзя переписать или стереть.</p></div>
 <div class="card"><h4>Сброс аппрувов</h4><p>После нового коммита одобрения снимаются: нельзя согласовать одно, а влить другое.</p></div>
-<div class="card"><h4>Владельцы кода</h4><p>Изменения в определённых папках требуют аппрува конкретных людей или групп (CODEOWNERS).</p></div>
+<div class="card"><h4>Владельцы кода</h4><p>Изменения в определённых папках требуют аппрува конкретных людей или групп (<dfn>CODEOWNERS</dfn>).</p></div>
 </div>
 <h4>CODEOWNERS</h4>
 <p>Файл в репозитории, где указано, кто отвечает за какие пути. Сервис автоматически добавляет этих людей ревьюерами, а с правилом защиты делает их аппрув обязательным. Есть в GitHub (файл в корне, в <code>.github/</code> или <code>docs/</code>), в GitLab (на платных тарифах) и в Bitbucket — и Cloud, и Data Center с версии 8.14 (файл <code>.bitbucket/CODEOWNERS</code>). Синтаксис похож, но не одинаков: в Bitbucket, например, можно выбирать ревьюеров случайно из группы.</p>
@@ -2105,7 +2106,7 @@ flowchart LR
 <h3>Где лежит ваш вход</h3>
 <table class="stack">
 <tr><th>Место</th><th>Хорошо или плохо</th></tr>
-<tr><td data-l="Место">Менеджер учётных данных: Git Credential Manager в Windows, Связка ключей в macOS</td><td data-l="Оценка"><b>Хорошо.</b> Токен зашифрован, система отдаёт его только вам</td></tr>
+<tr><td data-l="Место"><dfn>Менеджер учётных данных</dfn>: Git Credential Manager в Windows, Связка ключей в macOS</td><td data-l="Оценка"><b>Хорошо.</b> Токен зашифрован, система отдаёт его только вам</td></tr>
 <tr><td data-l="Место"><code>git config credential.helper store</code></td><td data-l="Оценка"><b>Плохо.</b> Токен лежит открытым текстом в файле <code>~/.git-credentials</code></td></tr>
 <tr><td data-l="Место">Токен прямо в адресе: <code>https://имя:токен@сервер/…</code></td><td data-l="Оценка"><b>Плохо.</b> Он осядет в <code>.git/config</code>, в истории терминала и на снимках экрана</td></tr>
 <tr><td data-l="Место">Заметки, чат с собой, файл «пароли.txt»</td><td data-l="Оценка"><b>Плохо.</b> Держите в менеджере паролей, который разрешила компания</td></tr>
@@ -2415,7 +2416,7 @@ pipelines:
 <h3>Две модели совместной работы</h3>
 <div class="vs">
 <div class="card"><h4>Общий репозиторий</h4><p>У всех участников есть право записи, каждый создаёт ветки прямо в репозитории и открывает PR. Так работают внутри компаний.</p></div>
-<div class="card"><h4>Форк (fork)</h4><p>Личная копия чужого репозитория в вашем аккаунте. Вы пушите в свой форк и открываете PR в оригинал. Так вносят вклад в open source без прав записи в оригинал.</p></div>
+<div class="card"><h4>Форк (fork)</h4><p>Личная копия чужого репозитория в вашем аккаунте. Вы пушите в свой <dfn>форк</dfn> и открываете PR в оригинал. Так вносят вклад в open source без прав записи в оригинал.</p></div>
 </div>
 
 <h3>Pull request на GitHub</h3>
@@ -2533,7 +2534,7 @@ flowchart TD
 <p>Settings → Repository → Protected branches. Для каждой ветки или шаблона (<code>release/*</code>) задаётся, кто может сливать (Allowed to merge) и кто может пушить (Allowed to push and merge): обычно «Maintainers» и «No one». Отдельно — разрешён ли force push. Защищённые теги (Protected tags) не дают создать или удалить тег версии кому попало.</p>
 
 <h3>GitLab CI/CD</h3>
-<p>Главная сила GitLab. Конвейер описывается в <code>.gitlab-ci.yml</code> в корне репозитория. Задачи (jobs) выполняют раннеры (runners) — машины, которые администраторы подключают к GitLab.</p>
+<p>Главная сила GitLab. Конвейер описывается в <code>.gitlab-ci.yml</code> в корне репозитория. Задачи (jobs) выполняют <dfn>раннеры</dfn> (runners) — машины, которые администраторы подключают к GitLab.</p>
 <div class="fig"><div class="cap">Конвейер GitLab</div><pre class="mermaid">
 flowchart LR
   P["push / MR"] --> S1["stage: lint"] --> S2["stage: test"] --> S3["stage: build"] --> S4["stage: deploy<br/>(test-стенд)"] --> S5["stage: deploy<br/>(prod, вручную)"]
@@ -2840,7 +2841,15 @@ function drawG(q=''){q=q.toLowerCase();gb.innerHTML=GSORT.filter(g=>(g.t+' '+g.j
 drawG();$('#glq').addEventListener('input',e=>drawG(e.target.value));
 
 /* ---------- term tooltips ---------- */
-{const EXC='pre,code,h1,h2,h3,h4,h5,button,a,.mermaid,.quiz,svg,.zout,.term,.simw,.cfw,.avw,.cm,.lc,.chain,.tl,.bh,input,textarea,summary,th,.tag,.cap,.done-row,.fun small,.tm,#gloss,.hero,.map,.legend,.filt';
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
+{const EXC='script,style,pre,code,h1,h2,h3,h4,h5,button,a,.mermaid,.quiz,svg,.zout,.term,.simw,.cfw,.avw,.cm,.lc,.chain,.tl,.bh,input,textarea,summary,th,.tag,.cap,.done-row,.fun small,.tm,#gloss,.hero,.map,.legend,.filt';
  const L='\\p{L}\\p{N}_';
  const RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![${L}/.-])(?:${g.re})(?![${L}])`,g.cs?'gu':'giu')}:null).filter(Boolean);
  secs.filter(s=>!['intro','cheat','exam'].includes(s.id)).forEach(sec=>{
@@ -2849,7 +2858,7 @@ drawG();$('#glq').addEventListener('input',e=>drawG(e.target.value));
   const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   for(let node of nodes){while(H[hi]&&H[hi].compareDocumentPosition(node)&4){hi++;used.clear()}for(;;){let best=null;const txt=node.nodeValue;
     for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(txt);if(m&&(!best||m.index<best.ix||(m.index===best.ix&&m[0].length>best.len)))best={ix:m.index,len:m[0].length,i:t.i}}
-    if(!best)break;used.add(best.i);const mid=node.splitText(best.ix),rest=mid.splitText(best.len);
+    if(!best)break;used.add(best.i);if(told(node,best.ix,best.len)){node=node.splitText(best.ix+best.len);continue}const mid=node.splitText(best.ix),rest=mid.splitText(best.len);
     const sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=best.i;
     sp.textContent=mid.nodeValue;sp.title='';mid.replaceWith(sp);node=rest}}});
  const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);let cur=null;

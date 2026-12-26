@@ -7,7 +7,7 @@
 <script>{const s=document.getElementById('ev1'),D=[['Открыли анкету',1000],['Начали заполнять',820],['Загрузили паспорт',410],['Подписали',300],['Счёт открыт',240]],F='font-family="Inter,Arial,sans-serif"';s.innerHTML=D.map(([l,v],i)=>{const y=6+i*50,w=v*.5,d=i?Math.round((v/D[i-1][1]-1)*100):0;return `<text x="178" y="${y+25}" font-size="16" text-anchor="end" fill="var(--ink)" ${F}>${l}</text><rect x="192" y="${y}" width="${w}" height="38" rx="7" fill="var(${i===2?'--bad':'--acc'})"/><text x="${204+w}" y="${y+25}" font-size="16" fill="var(--ink)" ${F}><tspan font-weight="700">${v}</tspan>${i?`<tspan fill="var(--mut)" dx="8">${String(d).replace('-','−')} %</tspan>`:''}</text>`}).join('')}</script>
 <h3>Опишите событие так</h3>
 <table class="stack"><tr><th>Имя</th><th>Когда шлём</th><th>Что внутри</th><th>На какой вопрос отвечает</th></tr>
-<tr><td>passport_opened</td><td>Экран показался</td><td>Шаг, откуда пришёл</td><td>Сколько дошли?</td></tr>
+<tr><td><dfn>passport_opened</dfn></td><td>Экран показался</td><td>Шаг, откуда пришёл</td><td>Сколько дошли?</td></tr>
 <tr><td>passport_failed</td><td>Снимок не принят</td><td>Причина: размыто, блик, формат</td><td>Почему уходят?</td></tr>
 <tr><td>passport_done</td><td>Сервер принял</td><td>Сколько попыток, сколько секунд</td><td>Легко ли?</td></tr></table>
 <p>Начинайте с <b>последнего столбца</b>. Нет вопроса — не нужно и событие. Иначе через год их будет две тысячи, и никто не вспомнит, чем button_click_2 отличается от button_click_new.</p>

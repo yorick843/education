@@ -1,7 +1,7 @@
 <section class="mod wide" id="word" data-title="Из Word и Confluence" data-group="Часть 2. Переезд" data-desc="Перевод документа, что теряется молча и в каком порядке переезжать">
 <h2>Из Word и Confluence</h2>
 <p class="lead">Команда из одной строки превратила BRD в Markdown за секунду. А через неделю заметили, что предел в нём другой.</p>
-<p>Переводит документы бесплатная программа <b>pandoc</b>. Она хорошая. Но у неё есть привычки, о которых она не предупреждает.</p>
+<p>Переводит документы бесплатная программа <b><dfn>pandoc</dfn></b>. Она хорошая. Но у неё есть привычки, о которых она не предупреждает.</p>
 <pre>pandoc BRD.docx -t gfm --wrap=none --extract-media=media -o brd.md</pre>
 <p><code>gfm</code> — вид Markdown, который понимают GitLab и Bitbucket. <code>--wrap=none</code> запрещает резать строки по ширине: иначе дифф потом будет нечитаемым. <code>--extract-media</code> складывает картинки в папку.</p>
 <h3>Что пропадает молча</h3>

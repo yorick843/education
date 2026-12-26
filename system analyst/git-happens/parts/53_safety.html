@@ -21,7 +21,7 @@
 <h3>Где лежит ваш вход</h3>
 <table class="stack">
 <tr><th>Место</th><th>Хорошо или плохо</th></tr>
-<tr><td data-l="Место">Менеджер учётных данных: Git Credential Manager в Windows, Связка ключей в macOS</td><td data-l="Оценка"><b>Хорошо.</b> Токен зашифрован, система отдаёт его только вам</td></tr>
+<tr><td data-l="Место"><dfn>Менеджер учётных данных</dfn>: Git Credential Manager в Windows, Связка ключей в macOS</td><td data-l="Оценка"><b>Хорошо.</b> Токен зашифрован, система отдаёт его только вам</td></tr>
 <tr><td data-l="Место"><code>git config credential.helper store</code></td><td data-l="Оценка"><b>Плохо.</b> Токен лежит открытым текстом в файле <code>~/.git-credentials</code></td></tr>
 <tr><td data-l="Место">Токен прямо в адресе: <code>https://имя:токен@сервер/…</code></td><td data-l="Оценка"><b>Плохо.</b> Он осядет в <code>.git/config</code>, в истории терминала и на снимках экрана</td></tr>
 <tr><td data-l="Место">Заметки, чат с собой, файл «пароли.txt»</td><td data-l="Оценка"><b>Плохо.</b> Держите в менеджере паролей, который разрешила компания</td></tr>

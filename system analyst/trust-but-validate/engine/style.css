@@ -62,6 +62,7 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 @media(max-width:700px){.mermaid svg.big{min-width:620px}}
 .stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
 /* термины */
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}

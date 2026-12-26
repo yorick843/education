@@ -51,6 +51,7 @@ details summary{cursor:pointer;font-weight:600}
 .fun{border-left:3px solid var(--ink);padding:4px 0 4px 16px;margin:20px 0;font-size:15.5px;max-width:72ch}
 .fun>b:first-child{display:block;font-family:var(--hd);font-size:19px;margin-bottom:2px}.fun>b:first-child::before{content:"Курьёз · ";color:var(--acc)}
 .fun small{display:block;color:var(--mut);margin-top:4px;font-size:13.5px}
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help;border-radius:2px}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#tip .th b{font-size:16px}

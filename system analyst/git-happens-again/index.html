@@ -103,6 +103,7 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 @media(max-width:700px){.mermaid svg.big{min-width:620px}}
 .stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
 /* термины */
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
@@ -335,7 +336,7 @@ const PRE=[
 <section class="mod wide" id="one" data-title="Один главный экземпляр" data-group="Часть 1. Где правда" data-desc="Git главный, Confluence показывает копию, Jira ведёт работу">
 <h2>Один главный экземпляр</h2>
 <p class="lead">«Давайте вести и там и там, на переходный период». Переходный период длится третий год.</p>
-<p>Две копии расходятся всегда. Не потому, что люди ленивы, а потому, что вторую копию никто не проверяет. Выход один: у каждого сведения есть <b>один главный адрес</b>, а всё остальное — либо ссылка на него, либо копия, которую делает робот.</p>
+<p>Две копии расходятся всегда. Не потому, что люди ленивы, а потому, что вторую копию никто не проверяет. Выход один: у каждого сведения есть <b>один <dfn>главный адрес</dfn></b>, а всё остальное — либо ссылка на него, либо копия, которую делает робот.</p>
 <div class="fig"><div class="cap">Кто за что отвечает</div>
 <pre class="mermaid">flowchart LR
   J["Jira<br/>кто, когда, зачем"] -- "номер задачи" --> G["<b>Git</b><br/>что именно:<br/>текст требования"]
@@ -459,7 +460,7 @@ const PRE=[
 Предложить правку: раздел «Как предложить» ниже.
 Читать без git: страница «Вывод денег» в Confluence.</pre>
 <p>Первые две строки закрывают вопрос, с которого начался курс. Остальное можно дописать потом.</p>
-<div class="deep"><b>Записка о решении</b>Файл в <code>decisions</code> короткий: что решили, из чего выбирали, чем платим. Его не правят. Передумали — пишут новый и ставят в старом ссылку. В архитектуре такое зовут ADR.</div>
+<div class="deep"><b><dfn>Записка о решении</dfn></b>Файл в <code>decisions</code> короткий: что решили, из чего выбирали, чем платим. Его не правят. Передумали — пишут новый и ставят в старом ссылку. В архитектуре такое зовут ADR.</div>
 <div class="ana"><b>Аналогия</b>Шкаф на кухне. Кастрюли рядом с плитой, чашки рядом с чайником, хотя по алфавиту было бы красивее.<small>Где аналогия хромает: чашку можно поставить в два шкафа. Требование — нет, иначе снова будет две версии.</small></div>
 <div class="quiz" data-q="tree"></div>
 </section>
@@ -467,7 +468,7 @@ const PRE=[
 <section class="mod wide" id="word" data-title="Из Word и Confluence" data-group="Часть 2. Переезд" data-desc="Перевод документа, что теряется молча и в каком порядке переезжать">
 <h2>Из Word и Confluence</h2>
 <p class="lead">Команда из одной строки превратила BRD в Markdown за секунду. А через неделю заметили, что предел в нём другой.</p>
-<p>Переводит документы бесплатная программа <b>pandoc</b>. Она хорошая. Но у неё есть привычки, о которых она не предупреждает.</p>
+<p>Переводит документы бесплатная программа <b><dfn>pandoc</dfn></b>. Она хорошая. Но у неё есть привычки, о которых она не предупреждает.</p>
 <pre>pandoc BRD.docx -t gfm --wrap=none --extract-media=media -o brd.md</pre>
 <p><code>gfm</code> — вид Markdown, который понимают GitLab и Bitbucket. <code>--wrap=none</code> запрещает резать строки по ширине: иначе дифф потом будет нечитаемым. <code>--extract-media</code> складывает картинки в папку.</p>
 <h3>Что пропадает молча</h3>
@@ -638,7 +639,7 @@ g('lyR').onclick=()=>{A.fill('');ck=false;R.querySelectorAll('select').forEach(s
 git pull
 git switch -c TG-140-limit</pre></div></li>
 <li><div><b>Правка.</b> Одна тема на ветку. Нашли по дороге чужую ошибку — запишите, исправьте отдельно.</div></li>
-<li><div><b>Черновик PR.</b> Откройте его сразу, хоть после первого коммита. Он говорит: «я здесь, раздел занят». Согласовывать ещё рано, зато робот уже проверяет ссылки.</div></li>
+<li><div><b><dfn>Черновик PR</dfn>.</b> Откройте его сразу, хоть после первого коммита. Он говорит: «я здесь, раздел занят». Согласовывать ещё рано, зато робот уже проверяет ссылки.</div></li>
 <li><div><b>Перечитать свою правку.</b> Глазами чужого, прямо в диффе на странице PR. Половина замечаний исчезнет до первого ревьюера.</div></li>
 <li><div><b>Ревью.</b> Правки по замечаниям — новыми коммитами в ту же ветку. Тогда ревьюер видит, что изменилось с прошлого раза.</div></li>
 <li><div><b>Слияние.</b> Ветка удалена, робот обновил копию в Confluence, в задаче появилась ссылка.</div></li>
@@ -903,7 +904,7 @@ git push origin v1.4.0</pre>
 <h3>Обычный случай</h3>
 <p>Часть правок не успела. Есть три выхода:</p>
 <table class="stack"><tr><th>Выход</th><th>Как</th><th>Когда годится</th></tr>
-<tr><td><b>Ветка выпуска</b></td><td>Отойти от прошлой метки и взять только сделанное</td><td>Не успело много или правки независимы</td></tr>
+<tr><td><b><dfn>Ветка выпуска</dfn></b></td><td>Отойти от прошлой метки и взять только сделанное</td><td>Не успело много или правки независимы</td></tr>
 <tr><td><b>Отмена в ветке выпуска</b></td><td>Отойти от main и отменить лишнее через <code>git revert</code></td><td>Не успели одну-две правки</td></tr>
 <tr><td><b>Пометка в тексте</b></td><td>«С версии 1.5: предел 700 000 ₽»</td><td>Правка большая и растянута на несколько выпусков</td></tr></table>
 <p>Первый выход целиком:</p>
@@ -911,7 +912,7 @@ git push origin v1.4.0</pre>
 git cherry-pick 77b01fd a1c9e02
 git tag -a v1.4.0 -m "Выпуск 1.4, у клиентов с 01.02.2027"
 git push origin release/1.4 v1.4.0</pre>
-<p><code>cherry-pick</code> берёт коммиты по одному и повторяет их в ветке выпуска. Порядок важен: <b>от старых к новым</b>, как они шли в main. Здесь и пригодился squash: одна задача — один коммит, и брать его удобно.</p>
+<p><code>cherry-pick</code> берёт коммиты по одному и повторяет их в ветке выпуска. Порядок важен: <b>от старых к новым</b>, как они шли в main. Здесь и пригодился <dfn>squash</dfn>: одна задача — один коммит, и брать его удобно.</p>
 <div class="warn"><b>Правки держатся друг за друга</b>TG-133 переименовала статус «Отказ» в «Отклонён». TG-146 добавила к «Отклонён» срок. Возьмёте вторую без первой, и будет конфликт. А если они в разных файлах, конфликта не будет, просто требования заговорят о статусе, которого нет. Поэтому после сборки ветку выпуска читают целиком.</div>
 <h3>Список изменений</h3>
 <p>Файл <code>CHANGELOG.md</code> отвечает поддержке, тестировщику и вам через год. Пишут его словами клиента, а не номерами коммитов:</p>
@@ -1028,7 +1029,7 @@ PR:       TG-140 Предел вывода: 500 000 → 600 000 ₽ за сут�
 <pre>TG-140 #comment Согласовано с банком, дополнение 4
 TG-140 #time 1h 30m
 TG-140 #in-review</pre>
-<p>Это smart commits. Bitbucket передаст комментарий, время и смену статуса в Jira. Работает, если администратор включил, а почта в git совпадает с почтой в Jira. Приём удобный, но не стройте на нём процесс: опечатку в команде никто не покажет, она просто не сработает.</p>
+<p>Это <dfn>smart commits</dfn>. Bitbucket передаст комментарий, время и смену статуса в Jira. Работает, если администратор включил, а почта в git совпадает с почтой в Jira. Приём удобный, но не стройте на нём процесс: опечатку в команде никто не покажет, она просто не сработает.</p>
 <h3>Статусы: не множьте их</h3>
 <div class="fig"><div class="cap">Задача на требование</div>
 <pre class="mermaid">flowchart LR
@@ -1239,7 +1240,7 @@ cd ../agent-TG-140</pre>
 <tr><td><b>Меняется через PR</b></td><td>Одна строка в нём меняет всю будущую работу. У файла должен быть владелец</td></tr></table>
 <p>Побочная польза: новичок-человек прочтёт этот файл охотнее, чем регламент на сорок страниц.</p>
 <h3>Скилл: инструкция на случай</h3>
-<p>Правила читаются всегда. А подробный порядок для редкой работы — «проверить полноту требования», «сделать выжимку для тестировщика» — держат отдельно, в <b>скилле</b>. Это папка с файлом <code>SKILL.md</code>: когда применять и что делать по шагам. Агент открывает её, только когда случай подошёл.</p>
+<p>Правила читаются всегда. А подробный порядок для редкой работы — «проверить полноту требования», «сделать выжимку для тестировщика» — держат отдельно, в <b><dfn>скилле</dfn></b>. Это папка с файлом <code>SKILL.md</code>: когда применять и что делать по шагам. Агент открывает её, только когда случай подошёл.</p>
 <table class="stack"><tr><th></th><th>AGENTS.md</th><th>Скилл</th></tr>
 <tr><td>Когда читается</td><td>Каждый раз</td><td>Когда задача похожа на описание</td></tr>
 <tr><td>Что внутри</td><td>Запреты, слова, устройство папок</td><td>Пошаговая работа, образцы, скрипты</td></tr>
@@ -1605,9 +1606,17 @@ $$('.quiz').forEach(x=>drawQuiz(x));
 const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
 if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
 /* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
 const SKIP='script,style,pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
-learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
- for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),near=new Set(),H=$$('h3',sec);let hi=0;const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){while(H[hi]&&H[hi].compareDocumentPosition(n)&4){hi++;near.clear()}for(;;){let b=null;for(const t of RX){if(used.has(t.i)||near.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;if(told(n,b.x,b.l)){near.add(b.i);n=n.splitText(b.x+b.l);continue}used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}}});
 const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
 function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
 function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';

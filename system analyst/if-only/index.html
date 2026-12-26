@@ -103,6 +103,7 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 @media(max-width:700px){.mermaid svg.big{min-width:620px}}
 .stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
 /* термины */
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
@@ -366,7 +367,7 @@ R.onclick=e=>{const k=e.target.dataset.k;if(!k)return;k==='a'?a=1-a:b=1-b;d()};d
 <h3>Нужно и достаточно</h3>
 <table class="stack"><tr><th>Говорят</th><th>Что это значит</th></tr>
 <tr><td>«Вывод возможен, <b>если</b> анкета заполнена»</td><td>Анкеты <b>достаточно</b>. Больше ничего не проверяем</td></tr>
-<tr><td>«Вывод возможен, <b>только если</b> анкета заполнена»</td><td>Анкета <b>необходима</b>, но может понадобиться что-то ещё</td></tr>
+<tr><td>«Вывод возможен, <b>только если</b> анкета заполнена»</td><td>Анкета <b><dfn>необходима</dfn></b>, но может понадобиться что-то ещё</td></tr>
 <tr><td>«Вывод возможен <b>тогда и только тогда, когда</b>…»</td><td>И то и другое: перечислено всё</td></tr></table>
 <div class="warn"><b>Самая дорогая пропажа</b>Слово «только» легко теряется при пересказе. Было «без анкеты нельзя», стало «с анкетой можно всем», и арестованный счёт прошёл. Встретили «если» — спросите: «Этого хватит или бывает что-то ещё?»</div>
 <div class="note"><b>И не забудьте «иначе»</b>У каждого «если» есть вторая дорога. Не написали её — разработчик придумает сам.</div>
@@ -417,7 +418,7 @@ R.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){S[
 <tr><td>Новые</td><td>10 из 100 — <b>10 %</b></td><td>108 из 900 — <b>12 %</b></td></tr>
 <tr><td>Вернувшиеся</td><td>450 из 900 — <b>50 %</b></td><td>55 из 100 — <b>55 %</b></td></tr>
 <tr><td>Все вместе</td><td>460 из 1000 — <b>46 %</b></td><td>163 из 1000 — <b>16,3 %</b></td></tr></table>
-<p>Всё верно. Изменился <b>состав</b>: реклама привела толпу новых, а они открывают счёт реже. Это <b>парадокс Симпсона</b>. Поэтому, увидев одно общее число, спросите, из каких групп оно сложено и не поменялись ли их размеры.</p>
+<p>Всё верно. Изменился <b>состав</b>: реклама привела толпу новых, а они открывают счёт реже. Это <b><dfn>парадокс Симпсона</dfn></b>. Поэтому, увидев одно общее число, спросите, из каких групп оно сложено и не поменялись ли их размеры.</p>
 <h3>Как проверить вывод за минуту</h3>
 <ol class="steps">
 <li><div>Запишите его как «если… то…». Половина ошибок видна уже здесь.</div></li>
@@ -531,9 +532,9 @@ AN('stA',['для каждой сделки:','  доля = сбор × вес �
 
 <section class="mod wide" id="search" data-title="Поиск и сортировка" data-group="Часть 2. Алгоритмы" data-desc="Как найти одно из миллиона за двадцать шагов и почему порядок при равных — это требование">
 <h2>Поиск и сортировка</h2>
-<p class="lead">Загадайте число от 1 до миллиона. Я угадаю за двадцать вопросов, если вы будете отвечать «больше» или «меньше». Это не фокус, это алгоритм.</p>
+<p class="lead">Загадайте число от 1 до миллиона. Я угадаю за двадцать вопросов, если вы будете отвечать «больше» или «меньше». Это не фокус, это <dfn>алгоритм</dfn>.</p>
 <h3>Перебор и деление пополам</h3>
-<p><b>Перебор</b> смотрит всё подряд. Работает всегда, в худшем случае проверит каждого. <b>Деление пополам</b> смотрит в середину и выбрасывает половину. Но у него есть условие: список <b>отсортирован</b>. Ищем заявку № 62:</p>
+<p><b><dfn>Перебор</dfn></b> смотрит всё подряд. Работает всегда, в худшем случае проверит каждого. <b><dfn>Деление пополам</dfn></b> смотрит в середину и выбрасывает половину. Но у него есть условие: список <b>отсортирован</b>. Ищем заявку № 62:</p>
 <div id="seA"></div>
 <div class="fig"><div class="cap">Деление пополам схемой</div><pre class="mermaid">flowchart LR
   A([Весь список]) --> B{Что-то<br/>осталось?}
@@ -543,7 +544,7 @@ AN('stA',['для каждой сделки:','  доля = сбор × вес �
   D -- да --> Y([Нашли])
   D -- нет --> E[Оставить половину,<br/>где она может быть]
   E --> B</pre>
-<p class="how">Как читать: слева направо. Два ромба — два вопроса, и из каждого два выхода. Стрелка назад — это цикл. Конец тоже не один: «нашли» и «нет такого», и второй забывают чаще.</p></div>
+<p class="how">Как читать: слева направо. Два ромба — два вопроса, и из каждого два выхода. Стрелка назад — это <dfn>цикл</dfn>. Конец тоже не один: «нашли» и «нет такого», и второй забывают чаще.</p></div>
 <p>Было 15 — хватило четырёх взглядов. Для миллиона хватит 20, для миллиарда — 30. Каждый новый взгляд <b>удваивает</b> список, с которым вы справитесь.</p>
 <div class="fun"><b>Простой алгоритм, в котором ошибались все</b>Деление пополам впервые описали в 1946 году, а версия, верная для любых размеров списка, появилась только в 1962-м. Джон Бентли давал эту задачу опытным программистам, и около 90 % ошибались. А в 2006 году Джошуа Блох нашёл ошибку в версии, которая девять лет жила в стандартной библиотеке Java: на огромных списках ломалось сложение двух чисел при поиске середины.<small>Источник: блог Google Research, 2 июня 2006 года; Джон Бентли, «Жемчужины программирования». Проверено 23.12.2026.</small></div>
 <p>Мораль не про Java. Идея может быть простой, а края — нет: пустой список, один элемент, искомого нет, слишком много всего.</p>
@@ -574,7 +575,7 @@ AN('srA',['первую карту взять в руку','для каждой 
 <table class="stack"><tr><th>Способ</th><th>Как идёт</th><th>Сколько взглядов</th></tr>
 <tr><td><b>Каждый с каждым</b></td><td>Для каждого нашего платежа пролистать весь список банка</td><td>Строк × строк</td></tr>
 <tr><td><b>Сначала отсортировать оба</b></td><td>Потом идти по двум спискам рядом, как двумя пальцами</td><td>Строк × немножко</td></tr>
-<tr><td><b>Словарь</b></td><td>Разложить банк по ячейкам с номерами. Для каждого нашего открыть одну ячейку</td><td>Примерно две на строку</td></tr></table>
+<tr><td><b><dfn>Словарь</dfn></b></td><td>Разложить банк по ячейкам с номерами. Для каждого нашего открыть одну ячейку</td><td>Примерно две на строку</td></tr></table>
 <div class="gw widget" id="spW"></div>
 <h3>Посмотрите сами</h3>
 <p>Наши платежи и список банка. Нужно найти, чего нет у нас и чего нет у них. Сначала <b>двумя пальцами</b>: оба списка по порядку, палец стоит на первой строке каждого.</p>
@@ -593,7 +594,7 @@ AN('srA',['первую карту взять в руку','для каждой 
 <p class="how">Как читать: слева направо. Средняя часть — круг, его проходят для каждого нашего платежа. Последний блок легко забыть, и тогда лишние платежи банка не найдёт никто.</p></div>
 <h3>Как называют рост</h3>
 <table class="stack"><tr><th>Запись</th><th>Данных вдвое больше — времени…</th><th>Пример</th></tr>
-<tr><td>O(1)</td><td>Столько же</td><td>Открыть ячейку словаря</td></tr>
+<tr><td><dfn>O(1)</dfn></td><td>Столько же</td><td>Открыть ячейку словаря</td></tr>
 <tr><td>O(log n)</td><td>На один шаг больше</td><td>Деление пополам</td></tr>
 <tr><td>O(n)</td><td>Вдвое больше</td><td>Пролистать список</td></tr>
 <tr><td>O(n log n)</td><td>Чуть больше, чем вдвое</td><td>Хорошая сортировка</td></tr>
@@ -604,9 +605,9 @@ AN('srA',['первую карту взять в руку','для каждой 
 <table class="stack"><tr><th>Полка</th><th>Умеет быстро</th><th>Где встретите</th></tr>
 <tr><td><b>Список</b></td><td>Пройти подряд, взять десятый</td><td>История операций</td></tr>
 <tr><td><b>Словарь</b></td><td>Найти по ключу</td><td>Клиент по номеру, сверка</td></tr>
-<tr><td><b>Очередь</b></td><td>Взять того, кто пришёл первым</td><td>Заявки, сообщения</td></tr>
-<tr><td><b>Стопка (стек)</b></td><td>Взять того, кто пришёл последним</td><td>Кнопка «Отменить», «Назад»</td></tr>
-<tr><td><b>Дерево</b></td><td>Найти, что лежит между А и Б</td><td>Индекс в базе, папки</td></tr></table>
+<tr><td><b><dfn>Очередь</dfn></b></td><td>Взять того, кто пришёл первым</td><td>Заявки, сообщения</td></tr>
+<tr><td><b><dfn>Стопка</dfn> (стек)</b></td><td>Взять того, кто пришёл последним</td><td>Кнопка «Отменить», «Назад»</td></tr>
+<tr><td><b><dfn>Дерево</dfn></b></td><td>Найти, что лежит между А и Б</td><td>Индекс в базе, папки</td></tr></table>
 <p>Выбирает полку разработчик. От вас ему нужны три ответа: <b>сколько данных сейчас и через год, что с ними делают чаще всего и по какому признаку ищут</b>.</p>
 <div class="warn"><b>«Быстро» — не всегда надо</b>Если строк всегда двадцать, подойдёт любой способ, и лучший из них — самый понятный. Беспокоиться стоит там, где данные растут сами: платежи, клиенты, журнал событий.</div>
 <div class="ana"><b>Аналогия</b>Гардероб. Без номерков гардеробщик ходит вдоль всех пальто. С номерком идёт прямо к крючку.<small>Где аналогия хромает: номерок помогает, только если спросили по номеру. «Найдите синее пальто» — и он снова идёт вдоль всех.</small></div>
@@ -626,10 +627,10 @@ AN('dcA',['разложить список банка по ячейкам','дл
 <h2>Маршруты, вложенность, жадность</h2>
 <p class="lead">Портфель внутри портфеля, перевод через три банка, сдача мелочью. Задачи разные, а приёмов на них всего три.</p>
 <h3>Граф: точки и связи</h3>
-<p>Нарисуйте кружки и соедините линиями. Готово, это <b>граф</b>. Метро, статусы заявки, друзья друзей, кто кому платит — всё он. Как найти путь с наименьшим числом пересадок? Идти <b>волной</b>: сначала все соседи, потом соседи соседей.</p>
+<p>Нарисуйте кружки и соедините линиями. Готово, это <b><dfn>граф</dfn></b>. Метро, статусы заявки, друзья друзей, кто кому платит — всё он. Как найти путь с наименьшим числом пересадок? Идти <b>волной</b>: сначала все соседи, потом соседи соседей.</p>
 <div id="grA"></div>
 <p>Здесь работает очередь с прошлой страницы. И главное правило: <b>отмечайте, где уже были</b>. Без этого волна вечно ходит по кругу.</p>
-<p>Если у линий разная цена, километры или комиссия, волны мало. Тогда берут алгоритм Дейкстры: каждый раз идти из самой дешёвой точки, до которой уже добрались.</p>
+<p>Если у линий разная цена, километры или комиссия, волны мало. Тогда берут <dfn>алгоритм Дейкстры</dfn>: каждый раз идти из самой дешёвой точки, до которой уже добрались.</p>
 <div class="fun"><b>Изобретение за чашкой кофе</b>В 1956 году Эдсгер Дейкстра с невестой ходил по магазинам в Амстердаме. Устали, сели на террасе кафе. Там, за двадцать минут и без карандаша, он придумал, как искать кратчайший путь. Опубликовал через три года. Потомки этого алгоритма строят маршруты и в навигаторах, и в сетях.<small>Источник: интервью Дейкстры, Communications of the ACM, август 2010 года. Проверено 23.12.2026.</small></div>
 <h3>Рекурсия: матрёшка</h3>
 <p>Сколько стоит портфель, если в нём акции и ещё один портфель, а в том — третий? Правило короткое, потому что ссылается само на себя. Такой приём и зовут рекурсией:</p>
@@ -645,7 +646,7 @@ AN('dcA',['разложить список банка по ячейкам','дл
 <p class="how">Как читать: сначала спускаемся до дна, потом собираем ответы по дороге наверх.</p></div>
 <div class="warn"><b>Два вопроса к вложенности</b>Где дно? И может ли что-то оказаться внутри самого себя? Если портфель А лежит в Б, а Б в А, программа будет спускаться, пока не упадёт. Запретите такое в требованиях или попросите отмечать пройденное.</div>
 <h3>Жадный выбор</h3>
-<p>Жадный алгоритм на каждом шаге берёт то, что лучше <b>прямо сейчас</b>, и не передумывает. Сдача рублями: сначала крупные монеты. С нашими 1, 2, 5, 10 это даёт меньше всего монет. А если монеты 1, 3 и 4, и сдать надо 6?</p>
+<p><dfn>Жадный алгоритм</dfn> на каждом шаге берёт то, что лучше <b>прямо сейчас</b>, и не передумывает. Сдача рублями: сначала крупные монеты. С нашими 1, 2, 5, 10 это даёт меньше всего монет. А если монеты 1, 3 и 4, и сдать надо 6?</p>
 <table class="stack"><tr><th>Способ</th><th>Монеты</th><th>Сколько</th></tr>
 <tr><td>Жадный: берём 4, остаётся 2</td><td>4 + 1 + 1</td><td>3</td></tr>
 <tr><td>Подумав</td><td>3 + 3</td><td><b>2</b></td></tr></table>
@@ -892,9 +893,17 @@ $$('.quiz').forEach(x=>drawQuiz(x));
 const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
 if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
 /* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
 const SKIP='script,style,pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
-learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
- for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),near=new Set(),H=$$('h3',sec);let hi=0;const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){while(H[hi]&&H[hi].compareDocumentPosition(n)&4){hi++;near.clear()}for(;;){let b=null;for(const t of RX){if(used.has(t.i)||near.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;if(told(n,b.x,b.l)){near.add(b.i);n=n.splitText(b.x+b.l);continue}used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}}});
 const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
 function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
 function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';

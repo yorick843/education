@@ -1,6 +1,6 @@
 <section class="mod wide" id="http" data-title="Как устроены запрос и ответ" data-group="Часть 1. Основы" data-desc="HTTP без магии: метод, адрес, заголовки, тело и код ответа">
 <h2>Как устроены запрос и ответ</h2>
-<p class="lead">Почти все API, с которыми вы встретитесь, ездят по HTTP — тому же протоколу, по которому открываются сайты. Разберём одно письмо и ответ на него.</p>
+<p class="lead">Почти все API, с которыми вы встретитесь, ездят по <dfn>HTTP</dfn> — тому же протоколу, по которому открываются сайты. Разберём одно письмо и ответ на него.</p>
 <div class="fig"><div class="cap">Инвестор нажал «Купить»: что происходит между программами</div><pre class="mermaid">
 sequenceDiagram
   participant A as Приложение
@@ -26,12 +26,12 @@ Idempotency-Key: 7c1e0a52-9f0b-4d53-8a0e-3f6f0c1d2b11
   "limitPrice": { "amount": "200.50", "currency": "RUB" }
 }</pre>
 <table class="stack"><tr><th>Часть</th><th>В примере</th><th>На что отвечает</th></tr>
-<tr><td>Метод</td><td><code>POST</code></td><td>Что сделать</td></tr>
+<tr><td><dfn>Метод</dfn></td><td><code>POST</code></td><td>Что сделать</td></tr>
 <tr><td>Адрес (путь)</td><td><code>/v1/orders</code></td><td>С чем сделать</td></tr>
 <tr><td>Параметры адреса</td><td>здесь нет; бывает <code>?status=filled&amp;limit=50</code></td><td>Как отобрать</td></tr>
-<tr><td>Заголовки</td><td><code>Authorization</code>, <code>Content-Type</code></td><td>Кто просит, в каком виде данные, служебные пометки</td></tr>
+<tr><td><dfn>Заголовки</dfn></td><td><code>Authorization</code>, <code>Content-Type</code></td><td>Кто просит, в каком виде данные, служебные пометки</td></tr>
 <tr><td>Тело</td><td>всё в фигурных скобках</td><td>Подробности. У <code>GET</code> тела нет</td></tr></table>
-<p>Тело записано в формате JSON: имя поля в кавычках, двоеточие, значение. Значением бывает строка, число, <code>true</code> или <code>false</code>, <code>null</code>, список в квадратных скобках или вложенный объект.</p>
+<p>Тело записано в формате <dfn>JSON</dfn>: имя поля в кавычках, двоеточие, значение. Значением бывает строка, число, <code>true</code> или <code>false</code>, <code>null</code>, список в квадратных скобках или вложенный объект.</p>
 <h3>Методы</h3>
 <table class="stack"><tr><th>Метод</th><th>Обычный смысл</th><th>Меняет данные</th><th>Повтор безопасен</th></tr>
 <tr><td><code>GET</code></td><td>Прочитать</td><td>Нет</td><td>Да</td></tr>

@@ -57,7 +57,7 @@ flowchart TD
 <p>Settings → Repository → Protected branches. Для каждой ветки или шаблона (<code>release/*</code>) задаётся, кто может сливать (Allowed to merge) и кто может пушить (Allowed to push and merge): обычно «Maintainers» и «No one». Отдельно — разрешён ли force push. Защищённые теги (Protected tags) не дают создать или удалить тег версии кому попало.</p>
 
 <h3>GitLab CI/CD</h3>
-<p>Главная сила GitLab. Конвейер описывается в <code>.gitlab-ci.yml</code> в корне репозитория. Задачи (jobs) выполняют раннеры (runners) — машины, которые администраторы подключают к GitLab.</p>
+<p>Главная сила GitLab. Конвейер описывается в <code>.gitlab-ci.yml</code> в корне репозитория. Задачи (jobs) выполняют <dfn>раннеры</dfn> (runners) — машины, которые администраторы подключают к GitLab.</p>
 <div class="fig"><div class="cap">Конвейер GitLab</div><pre class="mermaid">
 flowchart LR
   P["push / MR"] --> S1["stage: lint"] --> S2["stage: test"] --> S3["stage: build"] --> S4["stage: deploy<br/>(test-стенд)"] --> S5["stage: deploy<br/>(prod, вручную)"]

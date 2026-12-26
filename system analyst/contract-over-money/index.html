@@ -102,6 +102,7 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 @media(max-width:700px){.mermaid svg.big{min-width:620px}}
 .stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
 /* термины */
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
@@ -227,7 +228,7 @@ flowchart LR
   class A,B,C act
   class K q
   class S,D step
-</pre><p class="how">Как читать: слева те, кто вызывает, их называют клиентами или потребителями. Справа тот, кто отвечает. Правую часть можно переписать целиком, и слева не заметят, пока цел контракт.</p></div>
+</pre><p class="how">Как читать: слева те, кто вызывает, их называют клиентами или <dfn>потребителями</dfn>. Справа тот, кто отвечает. Правую часть можно переписать целиком, и слева не заметят, пока цел контракт.</p></div>
 <p>Слово «клиент» здесь означает программу, а не человека. Человека, у которого есть счёт, в курсе я называю инвестором.</p>
 <h3>Из чего состоит договор</h3>
 <table class="stack"><tr><th>О чём договорились</th><th>Плохо</th><th>Хорошо</th></tr>
@@ -252,7 +253,7 @@ flowchart LR
 
 <section class="mod wide" id="http" data-title="Как устроены запрос и ответ" data-group="Часть 1. Основы" data-desc="HTTP без магии: метод, адрес, заголовки, тело и код ответа">
 <h2>Как устроены запрос и ответ</h2>
-<p class="lead">Почти все API, с которыми вы встретитесь, ездят по HTTP — тому же протоколу, по которому открываются сайты. Разберём одно письмо и ответ на него.</p>
+<p class="lead">Почти все API, с которыми вы встретитесь, ездят по <dfn>HTTP</dfn> — тому же протоколу, по которому открываются сайты. Разберём одно письмо и ответ на него.</p>
 <div class="fig"><div class="cap">Инвестор нажал «Купить»: что происходит между программами</div><pre class="mermaid">
 sequenceDiagram
   participant A as Приложение
@@ -278,12 +279,12 @@ Idempotency-Key: 7c1e0a52-9f0b-4d53-8a0e-3f6f0c1d2b11
   "limitPrice": { "amount": "200.50", "currency": "RUB" }
 }</pre>
 <table class="stack"><tr><th>Часть</th><th>В примере</th><th>На что отвечает</th></tr>
-<tr><td>Метод</td><td><code>POST</code></td><td>Что сделать</td></tr>
+<tr><td><dfn>Метод</dfn></td><td><code>POST</code></td><td>Что сделать</td></tr>
 <tr><td>Адрес (путь)</td><td><code>/v1/orders</code></td><td>С чем сделать</td></tr>
 <tr><td>Параметры адреса</td><td>здесь нет; бывает <code>?status=filled&amp;limit=50</code></td><td>Как отобрать</td></tr>
-<tr><td>Заголовки</td><td><code>Authorization</code>, <code>Content-Type</code></td><td>Кто просит, в каком виде данные, служебные пометки</td></tr>
+<tr><td><dfn>Заголовки</dfn></td><td><code>Authorization</code>, <code>Content-Type</code></td><td>Кто просит, в каком виде данные, служебные пометки</td></tr>
 <tr><td>Тело</td><td>всё в фигурных скобках</td><td>Подробности. У <code>GET</code> тела нет</td></tr></table>
-<p>Тело записано в формате JSON: имя поля в кавычках, двоеточие, значение. Значением бывает строка, число, <code>true</code> или <code>false</code>, <code>null</code>, список в квадратных скобках или вложенный объект.</p>
+<p>Тело записано в формате <dfn>JSON</dfn>: имя поля в кавычках, двоеточие, значение. Значением бывает строка, число, <code>true</code> или <code>false</code>, <code>null</code>, список в квадратных скобках или вложенный объект.</p>
 <h3>Методы</h3>
 <table class="stack"><tr><th>Метод</th><th>Обычный смысл</th><th>Меняет данные</th><th>Повтор безопасен</th></tr>
 <tr><td><code>GET</code></td><td>Прочитать</td><td>Нет</td><td>Да</td></tr>
@@ -504,7 +505,7 @@ $('lCn').onclick=()=>{const i=c.length?db.indexOf(c[c.length-1])+1:0;c.push(...d
   "items": [ { "id": "ord-58213", … }, … ],
   "nextCursor": "b3JkLTU4MTYz"
 }</pre>
-<p>Список лежит в поле <code>items</code>, а не занимает весь ответ: рядом останется место для служебных полей. Нет <code>nextCursor</code> — дошли до конца. Курсор для клиента — непрозрачная строка: разбирать и собирать её самому нельзя, и это тоже записывают в контракт.</p>
+<p>Список лежит в поле <code>items</code>, а не занимает весь ответ: рядом останется место для служебных полей. Нет <code>nextCursor</code> — дошли до конца. <dfn>Курсор</dfn> для клиента — непрозрачная строка: разбирать и собирать её самому нельзя, и это тоже записывают в контракт.</p>
 <h3>Чего обычно не хватает в постановке</h3>
 <table class="stack"><tr><th>Вопрос</th><th>Пример ответа</th></tr>
 <tr><td>Размер страницы по умолчанию и предел</td><td>50, не больше 200. Просят больше — отдаём 200 или отказываем с 400: выберите и запишите</td></tr>
@@ -564,8 +565,8 @@ sequenceDiagram
   S-->>A: 200, статус ready, ссылка на файл
 </pre><p class="how">Как читать: код 202 означает «принято, но не сделано», успехом его считать рано. Дальше приложение само спрашивает о готовности. Код второго ответа — 200, потому что вопрос «как там отчёт?» получил ответ.</p></div>
 <table class="stack"><tr><th>Способ узнать о готовности</th><th>Плюс</th><th>Минус</th><th>Кому</th></tr>
-<tr><td>Опрос: клиент спрашивает сам</td><td>Просто, работает везде</td><td>Лишние запросы, задержка</td><td>Приложение, веб</td></tr>
-<tr><td>Вебхук: сервис зовёт клиента</td><td>Сразу и без лишних запросов</td><td>Клиенту нужен свой адрес в сети</td><td>Партнёр</td></tr>
+<tr><td><dfn>Опрос</dfn>: клиент спрашивает сам</td><td>Просто, работает везде</td><td>Лишние запросы, задержка</td><td>Приложение, веб</td></tr>
+<tr><td><dfn>Вебхук</dfn>: сервис зовёт клиента</td><td>Сразу и без лишних запросов</td><td>Клиенту нужен свой адрес в сети</td><td>Партнёр</td></tr>
 <tr><td>Событие в очереди</td><td>Не теряется, много получателей</td><td>Нужна общая инфраструктура</td><td>Внутренние сервисы</td></tr></table>
 <div class="warn"><b>Долгой операции нужен конец</b>Статусов как минимум три: в работе, готово, не получилось. Команды часто забывают третий, и приложение вечно крутит колёсико. Укажите и предел: «если через 15 минут не готово — статус <code>failed</code>».</div>
 <h3>Чужая правка поверх вашей</h3>
@@ -746,7 +747,7 @@ components:
 <h2>Версии и вывод из работы</h2>
 <p class="lead">Поле назвали неудачно. Переименовать — пять минут работы. И полгода переписки с теми, у кого после этого всё упало.</p>
 <h3>Совместимо или нет</h3>
-<p>Изменение <b>совместимо</b>, если клиент, который ничего не трогал, продолжает работать правильно. Именно правильно, а не просто без ошибок.</p>
+<p>Изменение <b><dfn>совместимо</dfn></b>, если клиент, который ничего не трогал, продолжает работать правильно. Именно правильно, а не просто без ошибок.</p>
 <table class="stack"><tr><th>Изменение</th><th>Ответ сервиса</th><th>Запрос клиента</th></tr>
 <tr><td>Добавить необязательное поле</td><td>Совместимо, если клиенты пропускают незнакомое</td><td>Совместимо</td></tr>
 <tr><td>Добавить обязательное поле</td><td>То же самое</td><td><b>Ломает:</b> старые клиенты его не пришлют</td></tr>
@@ -910,7 +911,7 @@ message Order {
 <div class="note"><b>Коды ответа в GraphQL</b>Долго считалось, что GraphQL «всегда отвечает 200». Первая официальная редакция правил GraphQL over HTTP вышла только 12 ноября 2026 года, и коды в ней зависят от формата ответа. Серверы переходят постепенно. Поэтому пишите в постановке: «успех проверяем по полю <code>errors</code>, а не только по коду» — и уточните редакцию у разработчиков.</div>
 <div class="fun"><b>«Теперь всё будет 500»</b>1 апреля 2026 года в блоге GraphQL объявили: раз всех раздражает код 200 при ошибке, отныне любой ответ будет приходить с кодом 500. Каждый, без исключений. Посмотрите на дату ещё раз.<small>Источник: graphql.org, «A new era for GraphQL observability», 1 апреля 2026 года.</small></div>
 <h3>SOAP: старый, строгий, живой</h3>
-<p>SOAP встречается в давних банковских и государственных системах. Контракт — файл WSDL: операции и типы, до ограничений на длину строки. По нему программы сами собирают код вызова.</p>
+<p><dfn>SOAP</dfn> встречается в давних банковских и государственных системах. Контракт — файл WSDL: операции и типы, до ограничений на длину строки. По нему программы сами собирают код вызова.</p>
 <table class="stack"><tr><th>Что непривычно</th><th>Что делать аналитику</th></tr>
 <tr><td>Всё уходит одним методом <code>POST</code> на один адрес</td><td>Смысл ищите в теле, а не в адресе</td></tr>
 <tr><td>Ошибка — элемент <code>Fault</code> внутри конверта</td><td>Опишите, какие коды бывают и что с ними делать</td></tr>
@@ -944,7 +945,7 @@ flowchart TD
 <section class="mod wide" id="webhooks" data-title="Вебхуки" data-group="Часть 4. Другие виды API" data-desc="Когда сервис сам зовёт клиента: подпись, повторы, порядок">
 <h2>Вебхуки</h2>
 <p class="lead">«Компас» каждую минуту спрашивает о двухстах тысячах заявок: не изменилось ли что? Почти всегда ответ — нет.</p>
-<p><b>Вебхук</b> (webhook) переворачивает разговор. Партнёр один раз оставляет адрес, а «Тихая гавань» сама присылает туда запрос, когда заявка изменилась. Контракт тоже переворачивается: теперь вы описываете запрос, который отправляете вы, и ответ, которого ждёте от партнёра.</p>
+<p><b><dfn>Вебхук</dfn></b> (webhook) переворачивает разговор. Партнёр один раз оставляет адрес, а «Тихая гавань» сама присылает туда запрос, когда заявка изменилась. Контракт тоже переворачивается: теперь вы описываете запрос, который отправляете вы, и ответ, которого ждёте от партнёра.</p>
 <div class="fig"><div class="cap">Уведомление, сбой и повтор</div><pre class="mermaid">
 sequenceDiagram
   participant G as Тихая гавань
@@ -1293,9 +1294,17 @@ $$('.quiz').forEach(x=>drawQuiz(x));
 const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
 if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
 /* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
 const SKIP='script,style,pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
-learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
- for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),near=new Set(),H=$$('h3',sec);let hi=0;const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){while(H[hi]&&H[hi].compareDocumentPosition(n)&4){hi++;near.clear()}for(;;){let b=null;for(const t of RX){if(used.has(t.i)||near.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;if(told(n,b.x,b.l)){near.add(b.i);n=n.splitText(b.x+b.l);continue}used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}}});
 const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
 function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
 function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';

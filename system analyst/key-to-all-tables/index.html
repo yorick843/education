@@ -103,6 +103,7 @@ pre.mermaid{background:none;color:var(--ink);padding:0;margin:0;font:inherit;bor
 @media(max-width:700px){.mermaid svg.big{min-width:620px}}
 .stepper .st{display:none}.stepper .st.on{display:block}.stepper .sn{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
 /* термины */
+dfn{font-style:normal}
 .tm{border-bottom:1.5px dotted currentColor;cursor:help}.tm:hover,.tm[aria-expanded=true]{background:var(--soft)}
 #tip{position:absolute;z-index:40;width:min(360px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:15px;line-height:1.5}
 #tip .th{display:flex;justify-content:space-between;gap:10px}#tip .tx{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;flex:none}#tip .tj{color:var(--mut);font-size:13.5px}
@@ -232,7 +233,7 @@ addEventListener('hashchange',()=>setTimeout(go));document.readyState==='loading
 <div class="fun"><b>Шестнадцать тысяч больных за краем листа</b>Осенью 2020 года в Англии почти 16 тысяч положительных тестов на коронавирус не попали в сводку вовремя. Лаборатории присылали данные в текстовых файлах, а их автоматически складывали в старый формат Excel, где на листе помещается около 65 тысяч строк. Лишнее молча отрезалось. База в такой ситуации отказалась бы принять данные и сообщила об ошибке.<small>Источник: BBC News, октябрь 2020 года.</small></div>
 <h3>Что такое база на самом деле</h3>
 <p>Под словом «база» смешивают три вещи.</p>
-<div class="cards"><div class="card"><h4>Данные</h4><p>Сами строки: клиенты, заявки, сделки.</p></div><div class="card"><h4>СУБД</h4><p>Программа, которая хранит строки и отвечает на запросы. PostgreSQL и MS SQL Server — это СУБД.</p></div><div class="card"><h4>SQL</h4><p>Язык, на котором с этой программой разговаривают.</p></div></div>
+<div class="cards"><div class="card"><h4>Данные</h4><p>Сами строки: клиенты, заявки, сделки.</p></div><div class="card"><h4>СУБД</h4><p>Программа, которая хранит строки и отвечает на запросы. PostgreSQL и MS SQL Server — это <dfn>СУБД</dfn>.</p></div><div class="card"><h4>SQL</h4><p>Язык, на котором с этой программой разговаривают.</p></div></div>
 <div class="ana"><b>Аналогия</b>Библиотека. Книги — данные. Библиотекарь — СУБД: в хранилище ходит только он. SQL — бланк заказа. Вы пишете, <i>что</i> вам нужно, а не каким проходом идти и на какой полке искать. Дорогу библиотекарь выберет сам.<small>Где хромает: книгу выдают одному читателю, а строку база покажет тысяче сразу. И библиотекарь иногда выбирает плохую дорогу — об этом модуль о планах запросов.</small></div>
 <p>В этом главная особенность SQL. Программист обычно описывает шаги: открой, перебери, сравни. В SQL описывают результат. Поэтому язык можно освоить за пару недель, не умея программировать.</p>
 <h3>Где это в работе аналитика</h3>
@@ -268,7 +269,7 @@ I["instruments<br/>бумаги"] -->|"на бумагу много заявок
 O -->|"заявка исполняется частями"| T["trades<br/>сделки"]
 O -->|"комиссии биржи и брокера"| F["fees<br/>комиссии"]
 class C,A,I,O,T,F step
-</pre><p class="how">Как читать: стрелка идёт от «одного» ко «многим». Внешний ключ всегда лежит там, куда она пришла: номер клиента — в счёте, номер счёта — в заявке. Клиент ещё ссылается на другого клиента, который его привёл: столбец referrer_id.</p></div>
+</pre><p class="how">Как читать: стрелка идёт от «одного» ко «многим». <dfn>Внешний ключ</dfn> всегда лежит там, куда она пришла: номер клиента — в счёте, номер счёта — в заявке. Клиент ещё ссылается на другого клиента, который его привёл: столбец referrer_id.</p></div>
 <p>Все строки целиком. К ним стоит возвращаться: любой запрос курса можно проверить пальцем по экрану.</p>
 <div id="allT"></div>
 <div class="note"><b>Как читать столбцы</b>В <code>accounts</code> вид счёта <code>kind</code> — брокерский или ИИС, а пустой <code>closed_on</code> значит, что счёт открыт. В <code>orders</code> сторона <code>side</code> — <code>buy</code> (покупка) или <code>sell</code> (продажа), <code>qty</code> — количество, <code>status</code> — <code>new</code>, <code>done</code> или <code>cancelled</code>. В <code>trades</code> лежат сделки: заявку 501 биржа исполнила двумя кусками, заявку 510 — тремя.</div>
@@ -1005,7 +1006,7 @@ WHERE account_id = 71
 <table class="stack"><tr><th>Способ</th><th>Как работает</th><th>Когда брать</th></tr>
 <tr><td>Версии с датами</td><td>Своя таблица и свои правила. Работает в любой базе</td><td>Период задаёт бизнес, иногда заранее: «с 1 января новый тариф»</td></tr>
 <tr><td>Временные таблицы MS SQL (temporal)</td><td>База сама складывает прежние версии строк в соседнюю таблицу. Спросить прошлое можно словами <code>FOR SYSTEM_TIME AS OF</code></td><td>Нужно знать, что было записано в базе в момент X</td></tr>
-<tr><td>Журнал изменений на триггерах</td><td>При каждом изменении база пишет строку в журнал</td><td>Основной путь в PostgreSQL: встроенного аналога temporal там нет</td></tr>
+<tr><td>Журнал изменений на <dfn>триггерах</dfn></td><td>При каждом изменении база пишет строку в журнал</td><td>Основной путь в PostgreSQL: встроенного аналога temporal там нет</td></tr>
 <tr><td>Журнал в программе</td><td>Пишет сервис. Знает пользователя и причину</td><td>Важно, кто и зачем. Но правку мимо сервиса он не увидит</td></tr></table>
 <div class="note"><b>Два времени</b>«Тариф действует с 1 ноября» и «запись об этом внесли 5 ноября» — разные даты. Если отчёт за 3 ноября уже отправлен, объяснить его смогут только обе. Так бывает с исправлениями задним числом, спросите о них отдельно.</div>
 <h3>Удалять или помечать</h3>
@@ -1121,7 +1122,7 @@ const reset=()=>{P=Q.map(()=>null);$('bS').textContent='';draw(0)};$('bR').oncli
 <p class="how">Границы на рисунке округлены.</p></div>
 <h3>Два устройства таблицы</h3>
 <table class="stack"><tr><th></th><th>PostgreSQL</th><th>MS SQL Server</th></tr>
-<tr><td>Как лежат строки</td><td>В куче, где нашлось место. Все индексы отдельно</td><td>Обычно в самом первичном ключе: он и есть таблица, это кластерный индекс</td></tr>
+<tr><td>Как лежат строки</td><td>В куче, где нашлось место. Все индексы отдельно</td><td>Обычно в самом первичном ключе: он и есть таблица, это <dfn>кластерный индекс</dfn></td></tr>
 <tr><td>Что в обычном индексе</td><td>Значение и адрес строки</td><td>Значение и первичный ключ, по которому ещё раз спускаются по дереву</td></tr>
 <tr><td>Следствие для ключа</td><td>Случайный UUID раздувает индекс</td><td>Случайный UUID разбрасывает саму таблицу, и ещё длинный ключ повторяется в каждом индексе</td></tr></table>
 <h3>Когда индекс не поможет</h3>
@@ -1212,7 +1213,7 @@ class B,D,F q
 <h3>Четыре обещания: ACID</h3>
 <p>Транзакция даёт четыре гарантии. По первым буквам английских слов их называют ACID.</p>
 <table class="stack"><tr><th>Буква</th><th>Обещание</th><th>Что было бы без него</th></tr>
-<tr><td><b>A</b>, атомарность</td><td>Всё или ничего</td><td>Списали, но не зачислили</td></tr>
+<tr><td><b>A</b>, <dfn>атомарность</dfn></td><td>Всё или ничего</td><td>Списали, но не зачислили</td></tr>
 <tr><td><b>C</b>, согласованность</td><td>Ограничения базы не нарушены</td><td>Заявка по несуществующему счёту</td></tr>
 <tr><td><b>I</b>, изоляция</td><td>Соседние транзакции не мешают друг другу. Насколько — вы выбираете</td><td>Отчёт увидел перевод на середине</td></tr>
 <tr><td><b>D</b>, долговечность</td><td>После COMMIT данные переживут выключение сервера</td><td>Клиенту сказали «исполнено», а утром записи нет</td></tr></table>
@@ -1235,7 +1236,7 @@ class B,D,F q
 <div class="note"><b>Настройка, о которой стоит спросить</b>В MS SQL есть параметр базы <code>READ_COMMITTED_SNAPSHOT</code>. Если он включён, читатели получают прежнюю версию строки и не ждут, как в PostgreSQL. На собственных серверах он по умолчанию выключен. Спросите администратора, как у вас: от ответа зависит, почему «всё зависло».</div>
 <div class="warn"><b>Осторожно: NOLOCK</b>В старых запросах к MS SQL часто стоит <code>WITH (NOLOCK)</code> «для скорости». Он читает незакреплённое, может пропустить строку или посчитать её дважды. Для прикидки годится, для финансового отчёта — нет.</div>
 <h3>Откуда берётся прежняя версия</h3>
-<p>PostgreSQL при UPDATE не переписывает строку, а кладёт рядом новую. Старая остаётся для тех, кто начал читать раньше. Это многоверсионность, MVCC. Когда старые версии никому не нужны, их убирает фоновая уборка, <b>vacuum</b>.</p>
+<p>PostgreSQL при UPDATE не переписывает строку, а кладёт рядом новую. Старая остаётся для тех, кто начал читать раньше. Это многоверсионность, MVCC. Когда старые версии никому не нужны, их убирает фоновая уборка, <b><dfn>vacuum</dfn></b>.</p>
 <p>Отсюда неожиданное следствие: транзакция, забытая открытой на сутки, никого не блокирует, но не даёт убрать мусор во всей базе. Таблицы пухнут, запросы замедляются. MS SQL хранит прежние версии отдельно, и там от забытой транзакции растёт это хранилище.</p>
 <h3>Что писать в постановке</h3>
 <ul><li>Какие изменения обязаны случиться вместе: «заявка, резерв денег и запись для отправки события — одной транзакцией».</li>
@@ -1247,7 +1248,7 @@ class B,D,F q
 <section class="mod" id="locks" data-title="Блокировки: кто кого ждёт" data-group="Часть 4. Под капотом" data-desc="Почему система замирает без ошибок, взаимная блокировка и четыре способа списать деньги верно">
 <h2>Блокировки: кто кого ждёт</h2>
 <p class="lead">Когда двое меняют одну строку, второй ждёт первого. Это не поломка, а порядок. Поломка начинается, когда ждут слишком долго.</p>
-<p>Понедельник, 10:00. Экран заявок не открывается, ошибок нет, процессор почти свободен. Через сорок минут всё ожило само. Так выглядит блокировка: кто-то открыл транзакцию, изменил строки и не закрыл её.</p>
+<p>Понедельник, 10:00. Экран заявок не открывается, ошибок нет, процессор почти свободен. Через сорок минут всё ожило само. Так выглядит <dfn>блокировка</dfn>: кто-то открыл транзакцию, изменил строки и не закрыл её.</p>
 <h3>Кто кого ждёт</h3>
 <table class="stack"><tr><th>Первый делает</th><th>Второй хочет</th><th>PostgreSQL</th><th>MS SQL с настройками по умолчанию</th></tr>
 <tr><td>Меняет строку</td><td>Изменить её же</td><td>Ждёт</td><td>Ждёт</td></tr>
@@ -1270,7 +1271,7 @@ Note over A: Теперь нужен счёт 73.<br/>Он занят: ждёт 
 Note over B: Теперь нужен счёт 71.<br/>Он занят: ждёт Анну
 Note over A,B: Каждый держит то, что нужно другому
 </pre><p class="how">Как читать: сверху вниз по времени. Стрелки — то, что получилось. Надписи под участниками — чего каждому не хватает. Сами они ждали бы вечно, поэтому база находит такой круг и отменяет одного из двоих.</p></div>
-<p>Это <b>deadlock</b>. PostgreSQL проверяет ожидание через секунду, MS SQL — в пределах нескольких секунд, ошибка 1205. Отменённая транзакция ничего не испортила: её надо просто повторить.</p>
+<p>Это <b><dfn>deadlock</dfn></b>. PostgreSQL проверяет ожидание через секунду, MS SQL — в пределах нескольких секунд, ошибка 1205. Отменённая транзакция ничего не испортила: её надо просто повторить.</p>
 <div class="note"><b>Как избежать</b>Все запирают строки в одном порядке, например по возрастанию номера счёта. Тогда второй встанет в очередь уже на первом шаге, и круг не замкнётся.</div>
 <div class="ana"><b>Аналогия</b>Двое в узком коридоре с коробками. Каждый ждёт, пока другой отойдёт. Если все договорились держаться правой стороны, они разойдутся.<small>Где хромает: люди как-нибудь договорятся на месте. Базе проще: она выбирает одного и отправляет назад вместе с коробкой.</small></div>
 <h3>Списать деньги и не ошибиться</h3>
@@ -1441,7 +1442,7 @@ $('gA').onclick=()=>step('A');$('gB').onclick=()=>step('B');$('lZ').onclick=rese
 <p>Обе базы курса умеют и то и другое, пока данных немного. У MS SQL есть столбцовые индексы (columnstore), для PostgreSQL — расширения. Когда отчёты начинают мешать торговле, данные увозят в отдельное хранилище: ClickHouse, Greenplum или облачное.</p>
 <div class="ana"><b>Аналогия</b>Касса и бухгалтерия. Кассир обслуживает очередь и не считает годовую выручку между покупателями. Бухгалтер получает чеки вечером и раскладывает как ему удобно.<small>Где хромает: чеки бухгалтеру приносят раз в день, а данные можно передавать непрерывно. Вопрос в том, сколько это стоит и нужно ли.</small></div>
 <h3>Факты и измерения</h3>
-<p>Витрину чаще всего строят звездой. В центре — таблица фактов: что случилось и сколько. Вокруг — <b>измерения</b>: кто, что, когда, где.</p>
+<p>Витрину чаще всего строят звездой. В центре — <dfn>таблица фактов</dfn>: что случилось и сколько. Вокруг — <b>измерения</b>: кто, что, когда, где.</p>
 <div class="fig"><div class="cap">Витрина сделок «Тихой гавани»</div><pre class="mermaid">
 flowchart LR
 D["dim_date<br/>день, месяц, квартал, рабочий ли"] --> F["fact_trades<br/>количество, сумма, комиссия"]
@@ -1457,7 +1458,7 @@ class D,C,I,A q
 <h3>Прошлое клиента</h3>
 <p>Борис переехал из Казани в Тверь. К какому городу отнести его прошлогодние сделки? Ответа два, и оба бывают нужны.</p>
 <div class="cards"><div class="card"><h4>По нынешнему городу</h4><p>В измерении одна строка, город перезаписали. Прошлый отчёт изменится задним числом.</p></div><div class="card"><h4>По тогдашнему</h4><p>В измерении две строки с периодами, как версии тарифа. Прошлые отчёты не меняются.</p></div></div>
-<p>Второй способ называют медленно меняющимся измерением второго типа, SCD 2. Спросите заказчика отчёта прямо: «Если клиент переедет, старый отчёт должен измениться?»</p>
+<p>Второй способ называют медленно меняющимся измерением второго типа, <dfn>SCD 2</dfn>. Спросите заказчика отчёта прямо: «Если клиент переедет, старый отчёт должен измениться?»</p>
 <h3>Как данные попадают в витрину</h3>
 <div class="fig"><div class="cap">Путь сделки до отчёта</div><pre class="mermaid">
 flowchart LR
@@ -2037,9 +2038,17 @@ $$('.quiz').forEach(x=>drawQuiz(x));
 const gk=g=>g.t.replace(/^[^\p{L}]+/u,'').toLowerCase(),GS=[...GLOSS].sort((a,b)=>gk(a).localeCompare(gk(b),KEY&&document.documentElement.lang));
 if($('#gloss')){const draw=(q='')=>$('#gloss').innerHTML='<table class="stack"><tr><th>Термин</th><th>Жаргон</th><th>Значение</th></tr>'+GS.filter(g=>(g.t+' '+(g.j||'')+' '+g.d).toLowerCase().includes(q.toLowerCase())).map(g=>`<tr><td data-l=""><b>${esc(g.t)}</b></td><td data-l="Жаргон">${esc(g.j||'—')}</td><td data-l="">${esc(g.d)}</td></tr>`).join('')+'</table>';draw();$('#glq')?.addEventListener('input',e=>draw(e.target.value))}
 /* Подчёркивается первое упоминание термина в модуле: пунктир в каждой строке мешает читать. */
+/* Рядом с объяснением подсказка лишняя: «Репозиторий (repository) — обычная папка…». Узнаём обычную запись определения:
+   термин в начале предложения и тире, термин жирным и двоеточие, «это называется…», пояснение в скобках сразу за термином.
+   Объяснено иначе — автор ставит вокруг термина <dfn>. Правило ошиблось — <span data-term>, и подсказка останется. До конца подраздела термин больше не подчёркивается. */
+function told(node,x,len){const el=node.parentElement;if(el.closest('dfn'))return true;if(el.closest('[data-term]'))return false;const box=el.closest('p,li,td,dd,div,section'),r=document.createRange();
+ r.selectNodeContents(box);r.setEnd(node,x);const pre=r.toString();r.selectNodeContents(box);r.setStart(node,x+len);const post=r.toString().replace(/\s+/g,' ');
+ const b=el.closest('b,strong'),tail='^(?: ?\\([^)]{1,90}\\))?',first=/(^|[.!?:;»…])\s*$/.test(pre)||b&&b.textContent.trim().toLowerCase().startsWith(node.nodeValue.slice(x,x+len).toLowerCase());
+ if(first&&new RegExp(tail+' ?[—–] [^\\d]').test(post)||first&&b&&new RegExp(tail+':').test(post)||/(называ[а-яё]*|зовут|зов[её]тся) [«"]?$/.test(pre))return true;
+ const br=/^ ?\(([^)]+)\)/.exec(post);return!!br&&!/\d|^это /.test(br[1])&&(br[1].match(/[а-яё]{3,}/gi)||[]).length>1}
 const SKIP='script,style,pre,code,h1,h2,h3,h4,h5,button,a,svg,summary,th,small,input,textarea,.mermaid,.quiz,.cap,.stepper,.widget,.done-row,.hero,.legend,.tm',RX=GLOSS.map((g,i)=>g.re?{i,r:new RegExp(`(?<![\\p{L}\\p{N}_/.-])(?:${g.re})(?![\\p{L}\\p{N}_])`,g.cs?'gu':'giu')}:null).filter(Boolean);
-learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
- for(let n of ns)for(;;){let b=null;for(const t of RX){if(used.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}});
+learn.filter(s=>!('noterms'in s.dataset)).forEach(sec=>{const used=new Set(),near=new Set(),H=$$('h3',sec);let hi=0;const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){while(H[hi]&&H[hi].compareDocumentPosition(n)&4){hi++;near.clear()}for(;;){let b=null;for(const t of RX){if(used.has(t.i)||near.has(t.i))continue;t.r.lastIndex=0;const m=t.r.exec(n.nodeValue);if(m&&(!b||m.index<b.x||m.index===b.x&&m[0].length>b.l))b={x:m.index,l:m[0].length,i:t.i}}if(!b)break;if(told(n,b.x,b.l)){near.add(b.i);n=n.splitText(b.x+b.l);continue}used.add(b.i);const mid=n.splitText(b.x),rest=mid.splitText(b.l),sp=document.createElement('span');sp.className='tm';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-expanded','false');sp.dataset.g=b.i;sp.textContent=mid.nodeValue;mid.replaceWith(sp);n=rest}}});
 const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.append(tip);let cur=null,Z=1;
 function closeTip(){if(cur){cur.setAttribute('aria-expanded','false');tip.hidden=true;cur=null}}
 function openTip(el){if(cur===el)return closeTip();closeTip();const g=GLOSS[+el.dataset.g];cur=el;el.setAttribute('aria-expanded','true');tip.setAttribute('aria-label',g.t);tip.innerHTML=`<div class="th"><b>${esc(g.t)}</b><button type="button" class="tx" aria-label="Закрыть">×</button></div>${g.j?`<div class="tj">Жаргон: ${esc(g.j)}</div>`:''}<p>${esc(g.d)}</p>`;tip.hidden=false;tip.style.zoom=Z;tip.style.left=tip.style.top='0px';
